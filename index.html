@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سامانه مدیریت، ارزیابی و توسعه کارشناسان آرمان موتور (نسخه ۲)</title>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+      --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-alt: #1a2642;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #263452;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.15);
+      --shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="emerald"] {
+      --bg: #f0fdf8;
+      --surface: #ffffff;
+      --surface-alt: #ecfdf5;
+      --text: #064e3b;
+      --muted: #4b7365;
+      --border: #d1fae5;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-soft: #d1fae5;
+    }
+
+    [data-theme="royal"] {
+      --bg: #f5f3ff;
+      --surface: #ffffff;
+      --surface-alt: #faf5ff;
+      --text: #1e1b4b;
+      --muted: #635c8a;
+      --border: #e9d5ff;
+      --primary: #7c3aed;
+      --primary-hover: #6d28d9;
+      --primary-soft: #ede9fe;
+    }
+
+    * { box-sizing: border-box; font-family: 'Vazirmatn', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; transition: background 0.25s, color 0.25s; }
+    a, button, input, select, textarea { font-family: inherit; }
+
+    .login-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: radial-gradient(circle at top right, var(--primary-soft), transparent 45%), var(--bg);
+    }
+    .login-card {
+      width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px; padding: 36px 28px; box-shadow: var(--shadow);
+    }
+    .brand-badge {
+      width: 56px; height: 56px; border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), #0ea5e9);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 20px; margin: 0 auto 14px;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+    }
+
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 270px; background: var(--surface); border-left: 1px solid var(--border);
+      padding: 20px 14px; display: flex; flex-direction: column; gap: 6px;
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 40;
+      transition: transform 0.25s ease; overflow-y: auto;
+    }
+    .main-area { flex: 1; margin-right: 270px; padding: 20px 24px 40px; min-width: 0; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 18px; margin-bottom: 20px; box-shadow: var(--shadow);
+    }
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 11px 14px; border: none; border-radius: 12px;
+      background: transparent; color: var(--muted); font-size: 13.5px; font-weight: 500;
+      cursor: pointer; text-align: right; transition: all 0.2s;
+    }
+    .nav-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+    .mobile-menu-btn { display: none; }
+
+    .grid { display: grid; gap: 16px; }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+    }
+    .kpi-value { font-size: 28px; font-weight: 800; margin: 6px 0 2px; }
+    .kpi-label { font-size: 13px; color: var(--muted); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    }
+    .b-blue { background: var(--primary-soft); color: var(--primary); }
+    .b-green { background: rgba(16,185,129,0.14); color: var(--success); }
+    .b-amber { background: rgba(245,158,11,0.15); color: var(--warning); }
+    .b-red { background: rgba(239,68,68,0.14); color: var(--danger); }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    .input, .select, .textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      font-size: 13.5px; outline: none; transition: border 0.2s;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); background: var(--surface); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: 10px; border: 1px solid transparent;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-alt); }
+    .btn-danger { background: rgba(239,68,68,0.12); color: var(--danger); }
+    .btn-success { background: rgba(16,185,129,0.14); color: var(--success); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th, td { padding: 11px 10px; border-bottom: 1px solid var(--border); text-align: right; font-size: 12.5px; vertical-align: middle; }
+    th { color: var(--muted); font-weight: 600; background: var(--surface-alt); }
+    tr:hover td { background: var(--surface-alt); }
+
+    .progress { width: 100%; height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .progress-bar { height: 100%; background: var(--primary); border-radius: 999px; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-alt); color: var(--muted); cursor: pointer; font-size: 13px; font-weight: 600;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface); border-radius: 20px; padding: 24px; border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 20px; z-index: 80;
+      background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 12px;
+      font-size: 13px; box-shadow: var(--shadow); display: none;
+    }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
+    .flex { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    @media (max-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { margin-right: 0; padding: 14px; }
+      .mobile-menu-btn { display: inline-flex; }
+      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .sidebar, .topbar, .no-print { display: none !important; }
+      .main-area { margin: 0 !important; padding: 0 !important; }
+      .card { box-shadow: none !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div id="loginScreen" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-badge">AM</div>
+      <h2 style="text-align:center; margin:0 0 6px;">سامانه توسعه کارشناسان آرمان موتور</h2>
+      <p class="muted" style="text-align:center; font-size:13px; margin:0 0 24px;">ارزیابی ۵بُعدی، تحلیل تناسب شغلی و روحیه، نیازسنجی آموزشی و مسیر رشد</p>
+
+      <div class="form-group">
+        <label>شناسه کاربری</label>
+        <input id="loginUsername" class="input" type="text" placeholder="مثلاً: admin" autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label>رمز عبور</label>
+        <input id="loginPassword" class="input" type="password" placeholder="رمز عبور خود را وارد کنید" autocomplete="current-password" />
+      </div>
+      <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="handleLogin()">ورود به سامانه</button>
+
+      <div style="margin-top:16px; padding:12px; border-radius:12px; background:var(--surface-alt); font-size:12px;" class="muted">
+        حساب اولیه مدیر کل: <strong>admin</strong> / رمز عبور: <strong>admin123</strong><br>
+        (در اولین ورود، تغییر رمز عبور الزامی است)
+      </div>
+
+      <div class="flex" style="justify-content:center; margin-top:16px;">
+        <button class="btn btn-outline btn-sm" onclick="setTheme('light')">روشن</button>
+        <button class="btn btn-outline btn-sm" onclick="setTheme('dark')">تیره</button>
+        <button class="btn btn-outline btn-sm" onclick="setTheme('emerald')">زمردی</button>
+        <button class="btn btn-outline btn-sm" onclick="setTheme('royal')">بنفش</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Force Password Change Modal -->
+  <div id="forcePassModal" class="modal-backdrop">
+    <div class="modal" style="max-width:420px;">
+      <h3 style="margin-top:0;">تغییر رمز عبور اولیه</h3>
+      <p class="muted" style="font-size:13px;">برای امنیت حساب مدیر کل، لطفاً در اولین ورود یک رمز عبور جدید تعیین کنید.</p>
+      <div class="form-group">
+        <label>رمز عبور جدید</label>
+        <input id="newAdminPass" type="password" class="input" placeholder="حداقل ۶ کاراکتر" />
+      </div>
+      <div class="form-group">
+        <label>تکرار رمز عبور جدید</label>
+        <input id="confirmAdminPass" type="password" class="input" placeholder="تکرار رمز عبور" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="submitFirstPasswordChange()">ذخیره و ورود به داشبورد</button>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="appShell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="flex" style="padding:4px 6px 16px; border-bottom:1px solid var(--border); margin-bottom:10px;">
+        <div class="brand-badge" style="width:40px;height:40px;margin:0;font-size:15px;">AM</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">آرمان موتور</div>
+          <div class="muted" style="font-size:11px;">پورتال توسعه کارشناسان v2</div>
+        </div>
+      </div>
+
+      <button class="nav-btn active" data-page="dashboard" onclick="navigate('dashboard')">📊 نمای کلی مدیریتی</button>
+      <button class="nav-btn" data-page="experts" onclick="navigate('experts')">👥 مدیریت کارشناسان</button>
+      <button class="nav-btn" data-page="assessments" onclick="navigate('assessments')">📝 ارزیابی ۵بُعدی و آزمون‌ها</button>
+      <button class="nav-btn" data-page="growth" onclick="navigate('growth')">🚀 رشد، تناسب و ارتقا</button>
+      <button class="nav-btn" data-page="training" onclick="navigate('training')">🎓 نیازسنجی آموزشی</button>
+      <button class="nav-btn" data-page="qbank" onclick="navigate('qbank')">🗂️ مدیریت بانک سؤالات</button>
+      <button class="nav-btn" data-page="reports" onclick="navigate('reports')">📑 گزارش‌ها و خروجی اکسل</button>
+      <button class="nav-btn" data-page="settings" onclick="navigate('settings')">⚙️ تنظیمات و مدیریت کاربران</button>
+
+      <div style="margin-top:auto; padding-top:14px; border-top:1px solid var(--border);">
+        <div style="font-size:12px; padding:8px 10px; background:var(--surface-alt); border-radius:10px; margin-bottom:8px;">
+          <div id="sidebarUserName" style="font-weight:700;">—</div>
+          <div id="sidebarUserRole" class="muted" style="font-size:11px;">—</div>
+        </div>
+        <button class="btn btn-danger" style="width:100%;" onclick="logout()">خروج از حساب</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="flex">
+          <button class="btn btn-outline btn-sm mobile-menu-btn" onclick="toggleSidebar()">☰ منو</button>
+          <div>
+            <h2 id="pageTitle" style="margin:0; font-size:18px;">نمای کلی مدیریتی</h2>
+            <div id="pageSubtitle" class="muted" style="font-size:12px;">خلاصه وضعیت واحد فنی و مهندسی آرمان موتور</div>
+          </div>
+        </div>
+        <div class="flex">
+          <select id="themeSwitcher" class="select" style="width:auto; padding:6px 10px; font-size:12px;" onchange="setTheme(this.value)">
+            <option value="light">تم روشن سازمانی</option>
+            <option value="dark">تم تیره مدرن</option>
+            <option value="emerald">تم سبز زمردی</option>
+            <option value="royal">تم بنفش اقیانوسی</option>
+          </select>
+          <span class="badge b-blue">ذخیره‌سازی محلی (آماده Firebase)</span>
+        </div>
+      </header>
+
+      <div id="pageContent"></div>
+    </main>
+  </div>
+
+  <!-- Generic Modal -->
+  <div id="genericModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="flex-between" style="margin-bottom:16px;">
+        <h3 id="modalTitle" style="margin:0;">عنوان</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">✕ بستن</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'arman_talent_hub_v2_data';
+    const SESSION_KEY = 'arman_talent_hub_v2_session';
+    const THEME_KEY = 'arman_talent_hub_v2_theme';
+
+    const ROLES = {
+      admin: 'مدیر کل سامانه',
+      hr: 'ادمین منابع انسانی',
+      manager: 'مدیر واحد',
+      expert: 'کارشناس',
+      guest: 'مهمان (متقاضی جذب)'
+    };
+
+    const INITIAL_QUESTIONS = [
+      // ۱. روانشناسی الگوهای رفتاری (۸ سؤال - بدون پاسخ غلط، دارای تگ سبک رفتاری)
+      { id:'bp1', category:'behavior_pattern', targetId:'all', text:'وقتی در خط تولید با یک مشکل تکراری و پیچیده روبه‌رو می‌شوید که راهکار فوری ندارد، اولین الگوی رفتاری شما چیست؟', options:['حفظ آرامش و شروع به دسته‌بندی فرضیه‌ها','پیگیری سریع و پرفشار تا رسیدن به یک پاسخ موقت','مشورت فوری با همکاران باتجربه برای شنیدن دیدگاه آن‌ها','بررسی مستندات و سوابق قبلی برای یافتن ریشه مشکل'], traits:['تحلیل‌گر','نتیجه‌گرا','تعامل‌محور','ساختارمند'] },
+      { id:'bp2', category:'behavior_pattern', targetId:'all', text:'در شرایطی که حجم کار ناگهان دو برابر می‌شود، عملکرد شما معمولاً چگونه تغییر می‌کند؟', options:['اولویت‌بندی می‌کنم و روی مهم‌ترین کار تمرکز می‌کنم','سعی می‌کنم همه کارها را هم‌زمان و با سرعت بالا جلو ببرم','برای هماهنگی و تقسیم کار با دیگران وارد گفتگو می‌شوم','ممکن است برای حفظ دقت، سرعت کارم کاهش یابد'], traits:['تحلیل‌گر','نتیجه‌گرا','تعامل‌محور','ساختارمند'] },
+      { id:'bp3', category:'behavior_pattern', targetId:'all', text:'وقتی همکار شما اشتباهی انجام می‌دهد که روی خروجی کار شما اثر می‌گذارد، چه واکنشی نشان می‌دهید؟', options:['مستقیم و محترمانه موضوع را برای اصلاح با خودش مطرح می‌کنم','فقط روی اصلاح خروجی کار خودم تمرکز می‌کنم','موضوع را برای جلوگیری از تکرار به مدیر واحد گزارش می‌دهم','سعی می‌کنم با همدلی دلیل اشتباه را بفهمم و کمکش کنم'], traits:['نتیجه‌گرا','ساختارمند','تحلیل‌گر','تعامل‌محور'] },
+      { id:'bp4', category:'behavior_pattern', targetId:'all', text:'اگر درباره یک تصمیم فنی با مدیرتان اختلاف نظر داشته باشید:', options:['نظرم را با داده و استدلال شفاف بیان می‌کنم و نتیجه را می‌پذیرم','به دلیل احترام به جایگاه مدیر، نظرش را بدون بحث اجرا می‌کنم','تلاش می‌کنم با مثال‌های عملی نظر او را عوض کنم','نظر خودم را در گزارش مکتوب ثبت می‌کنم تا سابقه بماند'], traits:['تحلیل‌گر','ساختارمند','نتیجه‌گرا','ساختارمند'] },
+      { id:'bp5', category:'behavior_pattern', targetId:'all', text:'در پروژه‌هایی که قوانین و جزئیات آن هنوز کاملاً مشخص نیست، چطور کار می‌کنید؟', options:['خودم چارچوب اولیه را تعریف می‌کنم و کار را جلو می‌برم','منتظر می‌مانم تا دستورالعمل شفاف از بالا ابلاغ شود','با تیم جلسه می‌گذارم تا مشترکاً راه را پیدا کنیم','با تست‌های کوچک و گام‌به‌گام ریسک را کم می‌کنم'], traits:['نتیجه‌گرا','ساختارمند','تعامل‌محور','تحلیل‌گر'] },
+      { id:'bp6', category:'behavior_pattern', targetId:'all', text:'بیشترین انگیزه شما در محیط کار از چه چیزی تأمین می‌شود؟', options:['حل کردن مسائل پیچیده و یادگیری مهارت جدید','دیده‌شدن نتیجه کار و دریافت بازخورد مثبت','ثبات، نظم و شفافیت در وظایف روزانه','اختیار عمل و امکان تأثیرگذاری بر تصمیمات'], traits:['تحلیل‌گر','تعامل‌محور','ساختارمند','نتیجه‌گرا'] },
+      { id:'bp7', category:'behavior_pattern', targetId:'all', text:'پس از دریافت یک انتقاد صریح درباره عملکردتان، واکنش درونی و عملی شما چیست؟', options:['انتقاد را تحلیل می‌کنم تا اگر درست است اصلاح کنم','در لحظه ناراحت می‌شوم اما سریع به حالت عادی برمی‌گردم','برای روشن شدن موضوع، درخواست مثال‌های دقیق‌تر می‌کنم','تمام تلاشم را می‌کنم که در کار بعدی بی‌نقص ظاهر شوم'], traits:['تحلیل‌گر','تعامل‌محور','نتیجه‌گرا','ساختارمند'] },
+      { id:'bp8', category:'behavior_pattern', targetId:'all', text:'هنگام کار روی یک پروژه طولانی، چه زمانی بیشترین بازدهی را دارید؟', options:['وقتی هدف نهایی و مهلت تحویل کاملاً روشن باشد','وقتی کار را به مراحل کوچک و روزانه تقسیم کرده باشم','وقتی در یک تیم پویا و در تعامل با دیگران باشم','وقتی در محیطی آرام و بدون وقفه تمرکز کنم'], traits:['نتیجه‌گرا','ساختارمند','تعامل‌محور','تحلیل‌گر'] },
+
+      // ۲. شناسایی تیپ شخصیتی (۸ سؤال)
+      { id:'pt1', category:'personality', targetId:'all', text:'در جلسات کاری، انرژی شما بیشتر از کجا تأمین می‌شود؟', options:['از بحث گروهی و تبادل ایده با دیگران','از فکر کردن عمیق و گوش دادن قبل از صحبت'], traits:['برون‌گرا','درون‌گرا'] },
+      { id:'pt2', category:'personality', targetId:'all', text:'هنگام بررسی یک گزارش فنی، ابتدا به چه چیزی توجه می‌کنید؟', options:['به اعداد، جزئیات واقعی و شواهد عینی','به روند کلی، الگوی پشت اعداد و آینده ماجرا'], traits:['حسی/جزئی‌نگر','شهودی/کل‌نگر'] },
+      { id:'pt3', category:'personality', targetId:'all', text:'در تصمیم‌گیری‌های حساس پرسنلی یا کاری، کدام معیار وزن بیشتری دارد؟', options:['منطق، عدالت و قوانین یکسان برای همه','شرایط انسانی، همدلی و حفظ آرامش تیم'], traits:['منطقی','همدل/احساسی'] },
+      { id:'pt4', category:'personality', targetId:'all', text:'میز کار و برنامه روزانه شما معمولاً چطور است؟', options:['منظم، برنامه‌ریزی‌شده و دارای چک‌لیست مشخص','منعطف و قابل تغییر بر اساس شرایط لحظه‌ای'], traits:['منظم/برنامه‌ریز','منعطف/پویا'] },
+      { id:'pt5', category:'personality', targetId:'all', text:'کدام نقش را در یک پروژه جدید ترجیح می‌دهید؟', options:['هدایت، پیگیری و رساندن پروژه به نتیجه','ایجاد انگیزه، ارتباط‌سازی و هماهنگی بین افراد','پشتیبانی پایدار و اجرای بدون حاشیه وظایف','کنترل کیفیت، دقت در جزئیات و رعایت استاندارد'], traits:['D (رهبری)','I (تأثیرگذاری)','S (پایداری)','C (دقت و کیفیت)'] },
+      { id:'pt6', category:'personality', targetId:'all', text:'در شروع یک کار جدید، معمولاً کدام جمله بیشتر توصیف‌گر شماست؟', options:['بیایید همین الان شروع کنیم و در مسیر اصلاح کنیم.','بیایید قبل از شروع همه جوانب و ریسک‌ها را بسنجیم.'], traits:['عمل‌گرا','محتاط/سنجیده'] },
+      { id:'pt7', category:'personality', targetId:'all', text:'وقتی به پایان یک روز کاری پرفشار می‌رسید، چه چیزی بیشتر خسته‌تان می‌کند؟', options:['جلسات طولانی و سروصدای زیاد','کارهای تکراری، بدون تنوع و تنهایی'], traits:['درون‌گرا','برون‌گرا'] },
+      { id:'pt8', category:'personality', targetId:'all', text:'دوست دارید همکارانتان شما را بیشتر با کدام ویژگی بشناسند؟', options:['فردی دقیق، قابل اعتماد و تحلیل‌گر','فردی پرانرژی، خلاق و ارتباط‌گیرنده'], traits:['C (دقت و کیفیت)','I (تأثیرگذاری)'] },
+
+      // ۳. رفتار سازمانی (۸ سؤال - دارای پاسخ صحیح)
+      { id:'ob1', category:'org_behavior', targetId:'all', text:'مهم‌ترین معیار شما برای احترام گذاشتن به قوانین و دستورالعمل‌های کارخانه چیست؟', options:['رعایت آن‌ها ضامن ایمنی، کیفیت و نظم کل سیستم است','تا زمانی که ناظر حضور داشته باشد باید رعایت شوند','فقط قوانینی که با نظر شخصی من موافق باشند','تا زمانی که کار را کند نکنند'], answer:0 },
+      { id:'ob2', category:'org_behavior', targetId:'all', text:'اگر یک اشتباه کوچک در گزارش ارسالی خودتان پیدا کنید که احتمالاً کسی متوجه آن نمی‌شود:', options:['بلافاصله اصلاح می‌کنم و به مسئول مربوطه اطلاع می‌دهم','منتظر می‌مانم تا اگر کسی پرسید توضیح دهم','بی‌سر و صدا در گزارش بعدی جبرانش می‌کنم','چون بی‌اهمیت است، تغییری نمی‌دهم'], answer:0 },
+      { id:'ob3', category:'org_behavior', targetId:'all', text:'در تعامل بین دو واحد (مثلاً تولید و کنترل کیفیت)، بهترین رفتار سازمانی چیست؟', options:['نگاه سیستمی و تلاش برای حل مشترک مشکل محصول','دفاع از آمار و عملکرد واحد خود در برابر واحد دیگر','ارجاع تمام اختلافات به مدیرعامل','نادیده گرفتن ایرادات کوچک برای حفظ دوستی'], answer:0 },
+      { id:'ob4', category:'org_behavior', targetId:'all', text:'به نظر شما نقش جلسات هماهنگی بین‌واحدی چیست؟', options:['هم‌راستا کردن اهداف و رفع سریع گلوگاه‌ها','فقط گزارش دادن کارهای انجام‌شده','محلی برای پیدا کردن مقصر مشکلات','اتلاف وقت در شرایطی که کار زیاد است'], answer:0 },
+      { id:'ob5', category:'org_behavior', targetId:'all', text:'وقتی تغییر جدیدی (مثل یک نرم‌افزار یا فرم جدید) در شرکت معرفی می‌شود:', options:['سعی می‌کنم سریع یاد بگیرم و به همکارانم هم کمک کنم','با احتیاط نگاه می‌کنم تا ببینم بقیه چطور کار می‌کنند','اگر کارم را سخت کند، نسبت به آن مقاومت می‌کنم','تا زمانی که اجباری نشود استفاده نمی‌کنم'], answer:0 },
+      { id:'ob6', category:'org_behavior', targetId:'all', text:'در صورت مشاهده یک رفتار غیرایمن یا خلاف استاندارد در محیط کار، اولین اقدام شما چیست؟', options:['تذکر محترمانه و در صورت تکرار اطلاع به مسئول ایمنی/کیفیت','بی‌تفاوتی چون جزو وظایف مستقیم من نیست','صحبت کردن درباره آن فقط بین همکاران','فیلم گرفتن و ارسال در گروه‌های غیررسمی'], answer:0 },
+      { id:'ob7', category:'org_behavior', targetId:'all', text:'معنی «پاسخگویی» در کار برای شما چیست؟', options:['پذیرش مسئولیت کامل نتیجه کار، چه موفق و چه ناموفق','انجام دادن کارهایی که دقیقاً در شرح وظایف نوشته شده','پیدا کردن دلایل بیرونی در زمان بروز تأخیر','فقط گزارش دادن وضعیت به مدیر'], answer:0 },
+      { id:'ob8', category:'org_behavior', targetId:'all', text:'بهترین روش برای حفظ اعتماد در محیط کار کدام است؟', options:['صداقت، شفافیت و عمل به تعهدات در زمان مقرر','دوری از هرگونه بحث و اختلاف نظر','پنهان کردن نقاط ضعف واحد در جلسات','انجام دادن کارها بدون اطلاع دیگران'], answer:0 },
+
+      // ۴. جنبه‌های شغلی - رسته d1: مهندسی محصول و صنایع (۱۰ سؤال)
+      { id:'d1_1', category:'job_role', targetId:'d1', text:'هدف اصلی از بالانس خط (Line Balancing) در مونتاژ چیست؟', options:['کاهش زمان بیکاری ایستگاه‌ها و یکنواختی جریان تولید','افزایش تعداد اپراتورها','حذف بازرسی کیفیت','افزایش موجودی پای خط'], answer:0 },
+      { id:'d1_2', category:'job_role', targetId:'d1', text:'شاخص Takt Time بر اساس چه نسبتی محاسبه می‌شود؟', options:['زمان در دسترس تولید تقسیم بر تقاضای مشتری','تعداد ضایعات تقسیم بر کل تولید','ظرفیت انبار تقسیم بر تعداد شیفت','هزینه کل تقسیم بر تعداد محصول'], answer:0 },
+      { id:'d1_3', category:'job_role', targetId:'d1', text:'در زمان‌سنجی با کرنومتر، تفاوت زمان عادی و زمان استاندارد چیست؟', options:['لحاظ کردن ضرایب استراحت و اتلاف‌های مجاز (Allowances)','حذف زمان حمل‌ونقل','ضرب زمان در ۲','ثبت زمان بدون توجه به ریتم اپراتور'], answer:0 },
+      { id:'d1_4', category:'job_role', targetId:'d1', text:'کدام ابزار برای شناسایی هفت نوع اتلاف (Muda) در کارگاه کاربرد مستقیم دارد؟', options:['نمودار جریان ارزش (VSM)','نمودار گانت','قرارداد پرسنلی','لیست حضور و غیاب'], answer:0 },
+      { id:'d1_5', category:'job_role', targetId:'d1', text:'اگر راندمان یک ایستگاه کاری گلوگاه ۷۰ درصد باشد، افزایش سرعت سایر ایستگاه‌ها چه اثری بر کل خروجی خط دارد؟', options:['هیچ اثری ندارد، تا زمانی که گلوگاه اصلاح نشود','خروجی کل را ۲ برابر می‌کند','ضایعات را صفر می‌کند','کیفیت را خودکار بالا می‌برد'], answer:0 },
+      { id:'d1_6', category:'job_role', targetId:'d1', text:'چیدمان سلولی (Cellular Layout) برای چه نوع تولیدی مناسب‌تر است؟', options:['تولید قطعات هم‌خانواده با تنوع متوسط','تولید کاملاً سفارشی تک‌تک','انبارش طولانی‌مدت','فقط خطوط شیمیایی'], answer:0 },
+      { id:'d1_7', category:'job_role', targetId:'d1', text:'مفهوم SMED در مهندسی صنایع به چه معناست؟', options:['کاهش زمان تعویض قالب و آماده‌سازی به زیر ۱۰ دقیقه','افزایش سرعت پرس','حذف برنامه‌ریزی تولید','کاهش حقوق اپراتور'], answer:0 },
+      { id:'d1_8', category:'job_role', targetId:'d1', text:'در ساختار BOM (لیست مواد)، تغییر در یک زیرمجموعه چگونه باید مدیریت شود؟', options:['از طریق فرآیند تغییر مهندسی (ECR/ECN)','تغییر شفاهی در خط تولید','حذف رکورد قبلی بدون سابقه','اطلاع فقط به نگهبانی'], answer:0 },
+      { id:'d1_9', category:'job_role', targetId:'d1', text:'در محاسبه OEE (اثربخشی کلی تجهیزات)، کدام سه عامل در هم ضرب می‌شوند؟', options:['دسترس‌پذیری × عملکرد × کیفیت','سرعت × دما × فشار','هزینه × زمان × نیرو','تعداد شیفت × تعداد دستگاه × ضایعات'], answer:0 },
+      { id:'d1_10', category:'job_role', targetId:'d1', text:'هدف از تحلیل پارتو (۸۰/۲۰) در پروژه‌های بهبود چیست؟', options:['تمرکز منابع بر ۲۰ درصد عللی که ۸۰ درصد مشکلات را می‌سازند','بررسی تمام مشکلات با اولویت برابر','حذف ۲۰ درصد پرسنل','افزایش ۸۰ درصدی موجودی'], answer:0 },
+
+      // رسته d2: مهندسی تولید و فرایند (۱۰ سؤال)
+      { id:'d2_1', category:'job_role', targetId:'d2', text:'مهم‌ترین خروجی Process Flow Chart چیست؟', options:['نمایش گام‌به‌گام توالی عملیات، بازرسی، حمل و انبارش','محاسبه حقوق پرسنل','نقشه ساختمان اداری','گزارش فروش سالانه'], answer:0 },
+      { id:'d2_2', category:'job_role', targetId:'d2', text:'در مستندات APQP، ارتباط مستقیم بین PFMEA و Control Plan چیست؟', options:['کنترل ریسک‌های شناسایی‌شده در PFMEA داخل طرح کنترل تعریف می‌شود','هیچ ارتباطی ندارند','طرح کنترل جایگزین نقشه قطعه است','PFMEA فقط برای واحد مالی است'], answer:0 },
+      { id:'d2_3', category:'job_role', targetId:'d2', text:'دستورالعمل کار استاندارد (SWI) باید چه ویژگی‌هایی داشته باشد؟', options:['شفاف، تصویری، قابل اجرا در خط و منطبق با کنترل پلن','بسیار طولانی و کاملاً تئوری','فقط به زبان لاتین','بدون هیچ تصویری'], answer:0 },
+      { id:'d2_4', category:'job_role', targetId:'d2', text:'در صورت بروز تغییر در روش جوشکاری یا خمکاری یک قطعه، اولین اقدام مهندسی فرآیند چیست؟', options:['به‌روزرسانی مدارک APQP و انجام تست نمونه اولیه','تولید انبوه بدون هماهنگی','حذف بازرسی کیفی','تغییر قیمت فروش'], answer:0 },
+      { id:'d2_5', category:'job_role', targetId:'d2', text:'منظور از Poka-Yoke (خطاناپذیرسازی) در فرآیند تولید چیست؟', options:['طراحی مکانیزمی که امکان بروز یا عبور خطای اپراتوری را به صفر برساند','جریمه کردن اپراتور','توقف دائمی خط تولید','اضافه کردن انبار واسط'], answer:0 },
+      { id:'d2_6', category:'job_role', targetId:'d2', text:'پارامترهای KCC چه تفاوتی با KPC دارند؟', options:['KCC مربوط به تنظیمات فرآیند است و KPC مربوط به ویژگی محصول','هر دو یکی هستند','KCC مربوط به فروش است','KPC مربوط به حضور و غیاب است'], answer:0 },
+      { id:'d2_7', category:'job_role', targetId:'d2', text:'در تست یک‌روزه خط تولید (مصرف یک روز خط) چه چیزی ارزیابی می‌شود؟', options:['ظرفیت واقعی، نرخ ضایعات و آمادگی فرآیند برای تولید انبوه','وضعیت تهویه ساختمان اداری','میزان رضایت مشتریان نهایی','قرارداد حمل‌ونقل'], answer:0 },
+      { id:'d2_8', category:'job_role', targetId:'d2', text:'برای کاهش زمان توقف ناشی از تنظیمات نادرست دستگاه، کدام اقدام مؤثرتر است؟', options:['ایجاد چک‌لیست ستاپ و نشانه‌گذاری بصری روی تجهیزات','افزایش تعداد بازرسان','انتظار برای خرابی کامل دستگاه','کاهش سرعت تولید'], answer:0 },
+      { id:'d2_9', category:'job_role', targetId:'d2', text:'در تحلیل ریشه‌ای مشکلات فرآیندی، ۵ چرا (5 Whys) برای چه منظوری به کار می‌رود؟', options:['رسیدن از علامت ظاهری مشکل به ریشه اصلی','پیدا کردن مقصر برای تنبیه','حذف مستندسازی','تعداد جلسات در هفته'], answer:0 },
+      { id:'d2_10', category:'job_role', targetId:'d2', text:'شاخص CPK در قابلیت فرآیند چه چیزی را نشان می‌دهد؟', options:['توانایی فرآیند در تولید قطعات داخل محدوده تلرانس با توجه به مرکزیت داده‌ها','تعداد کل قطعات تولیدی','زمان توقف دستگاه','مقدار انرژی مصرفی'], answer:0 },
+
+      // رسته d3: مهندسی ابزار (۱۰ سؤال)
+      { id:'d3_1', category:'job_role', targetId:'d3', text:'هدف اصلی از طراحی جیگ (Jig) در خطوط تولید و جوشکاری چیست؟', options:['نگهداری قطعه و هدایت دقیق ابزار','فقط رنگ‌آمیزی قطعه','بسته‌بندی نهایی','وزن‌کشی محصول'], answer:0 },
+      { id:'d3_2', category:'job_role', targetId:'d3', text:'تفاوت اصلی فیکسچر (Fixture) با جیگ در چیست؟', options:['فیکسچر فقط قطعه را مهار می‌کند و ابزار را هدایت نمی‌کند','فیکسچر فقط برای پلاستیک است','جیگ ثابت نیست','هیچ تفاوتی ندارند'], answer:0 },
+      { id:'d3_3', category:'job_role', targetId:'d3', text:'در طراحی قالب‌های پرسکاری (برش)، عامل اصلی تعیین‌کننده لقی (Clearance) چیست؟', options:['ضخامت و جنس ورق','رنگ دستگاه پرس','تعداد اپراتورها','دمای سالن'], answer:0 },
+      { id:'d3_4', category:'job_role', targetId:'d3', text:'در جوشکاری قطعات فلزی، استفاده از کلمپ‌های مناسب روی فیکسچر چه تأثیری دارد؟', options:['جلوگیری از اعوجاج حرارتی و حفظ تلرانس‌های ابعادی','افزایش مصرف گاز محافظ','کند شدن سرعت جوشکاری','کاهش سختی قطعه'], answer:0 },
+      { id:'d3_5', category:'job_role', targetId:'d3', text:'کدام عملیات حرارتی برای افزایش سختی سطحی قطعات ابزار با حفظ چقرمگی مغز استفاده می‌شود؟', options:['سخت‌کاری سطحی / سمانتاسیون','آنیل کامل','ذوب مجدد','خشک‌کردن در هوا'], answer:0 },
+      { id:'d3_6', category:'job_role', targetId:'d3', text:'دلیل اصلی سایش زودرس سنبه در قالب‌های برش ورق چیست؟', options:['لقی نامناسب، عدم هم‌راستایی یا سختی نامناسب','کمیِ نور سالن','استفاده از هوای فشرده','تغییر شیفت'], answer:0 },
+      { id:'d3_7', category:'job_role', targetId:'d3', text:'در نگهداری پیشگیرانه (PM) قالب‌ها، چه اقدامی اولویت دارد؟', options:['بازدید دوره‌ای، تیزکاری، روان‌کاری و چک کردن فنرها و پین‌ها','انتظار برای شکستن قالب','رنگ کردن بدنه قالب','افزایش ضربه پرس'], answer:0 },
+      { id:'d3_8', category:'job_role', targetId:'d3', text:'در قالب‌گیری فوم، هواگیری مناسب قالب (Venting) چه نقشی دارد؟', options:['جلوگیری از حبس هوا و ایجاد حفره/نقص در سطح فوم','سرد کردن سریع‌تر رنگ','افزایش وزن فوم','تغییر رنگ روکش'], answer:0 },
+      { id:'d3_9', category:'job_role', targetId:'d3', text:'برای اندازه‌گیری دقیق موقعیت سوراخ‌ها روی یک فیکسچر، کدام مفهوم نقشه مهم‌تر است؟', options:['تلرانس‌های هندسی (GD&T)','لوگوی شرکت','قیمت متریال','تاریخ چاپ نقشه'], answer:0 },
+      { id:'d3_10', category:'job_role', targetId:'d3', text:'قبل از تحویل یک ابزار یا قالب جدید به خط تولید، کدام مرحله الزامی است؟', options:['تست نمونه اولیه، تأیید ابعادی قطعه و صحه‌گذاری ایمنی ابزار','شروع فوری تولید ۳ شیفت','بسته‌بندی قالب','حذف نقشه‌های طراحی'], answer:0 },
+
+      // رسته d4: مهندسی کیفیت و QC اقلام ورودی (۱۰ سؤال)
+      { id:'d4_1', category:'job_role', targetId:'d4', text:'در بازرسی نمونه‌برداری اقلام ورودی، شاخص AQL نشان‌دهنده چیست؟', options:['حد کیفیت قابل قبول برای پذیرش یا رد یک محموله','حداکثر زمان تحویل کالا','تعداد کل قطعات انبار','نرخ ضایعات سالانه'], answer:0 },
+      { id:'d4_2', category:'job_role', targetId:'d4', text:'اگر محموله‌ای در بازرسی ورودی رد (Reject) شود، اولین اقدام استاندارد چیست؟', options:['قرنطینه فیزیکی، برچسب‌گذاری عدم انطباق و صدور گزارش NCR','ارسال مستقیم به خط تولید','دور انداختن بدون ثبت','نگهداری در کنار اقلام سالم'], answer:0 },
+      { id:'d4_3', category:'job_role', targetId:'d4', text:'کدام ابزار برای سنجش خطای سیستم اندازه‌گیری و اپراتورها به کار می‌رود؟', options:['Gage R&R (تحلیل سیستم اندازه‌گیری)','نمودار پارتو','چارت سازمانی','فرم مرخصی'], answer:0 },
+      { id:'d4_4', category:'job_role', targetId:'d4', text:'تفاوت ممیزی محصول با ممیزی فرآیند در چیست؟', options:['ممیزی محصول خروجی نهایی را می‌سنجد و ممیزی فرآیند انطباق روش اجرا را','هر دو یکی هستند','ممیزی محصول مربوط به حسابداری است','ممیزی فرآیند فقط برای انبار است'], answer:0 },
+      { id:'d4_5', category:'job_role', targetId:'d4', text:'در فرم 8D برای رسیدگی به عدم انطباق تأمین‌کننده، گام D3 چیست؟', options:['اقدام مهارکننده موقت (Containment Action)','تشکیل تیم','بستن پرونده','تشکر از تأمین‌کننده'], answer:0 },
+      { id:'d4_6', category:'job_role', targetId:'d4', text:'مدرک PPAP از سوی تأمین‌کننده برای چه منظوری ارائه می‌شود؟', options:['اثبات توانایی تأمین‌کننده در تولید انبوه طبق مشخصات فنی','صدور فاکتور فروش','معرفی راننده حمل‌ونقل','ضمانت قیمت'], answer:0 },
+      { id:'d4_7', category:'job_role', targetId:'d4', text:'در بازرسی کولیس و میکرومتر، کالیبراسیون دوره‌ای به چه دلیلی انجام می‌شود؟', options:['اطمینان از صحت و دقت اندازه‌گیری و قابلیت ردیابی','زیبایی ابزار','افزایش سرعت اندازه‌گیری','جلوگیری از زنگ‌زدگی'], answer:0 },
+      { id:'d4_8', category:'job_role', targetId:'d4', text:'مفهوم FIFO (اولین ورودی، اولین خروجی) در انبار اقلام ورودی چه کمکی به کیفیت می‌کند؟', options:['جلوگیری از زنگ‌زدگی، تاریخ‌انقضا و آسیب اقلام قدیمی','افزایش قیمت کالا','کاهش دقت شمارش','تسهیل در دپوی بی‌نظم'], answer:0 },
+      { id:'d4_9', category:'job_role', targetId:'d4', text:'در طبقه‌بندی عیوب، عیب بحرانی (Critical Defect) به چه عیبی گفته می‌شود؟', options:['عیبی که مستقیماً ایمنی کاربر را به خطر می‌اندازد','یک خط و خش بسیار کوچک در پشت قطعه','تفاوت جزئی در بسته‌بندی','نقص ظاهری غیرقابل مشاهده'], answer:0 },
+      { id:'d4_10', category:'job_role', targetId:'d4', text:'گواهی آنالیز متریال (Mill Test Certificate) در تحویل ورق‌های فلزی چه چیزی را تأیید می‌کند؟', options:['ترکیب شیمیایی و خواص مکانیکی ورق','تعداد پالت‌ها','رنگ ورق','نام انباردار'], answer:0 },
+
+      // رسته d5: کنترل کیفیت دراپ، روکش، فوم و مونتاژ صندلی (۱۰ سؤال)
+      { id:'d5_1', category:'job_role', targetId:'d5', text:'مهم‌ترین عیب ظاهری در تولید فوم صندلی ناشی از هواگیری نامناسب قالب چیست؟', options:['ایجاد حفره، پوست‌پوست شدن یا کم‌پُری','تغییر رنگ نخ دوخت','شُل شدن پیچ اکسل','تابیدگی فریم فلزی'], answer:0 },
+      { id:'d5_2', category:'job_role', targetId:'d5', text:'در سالن روکش و خیاطی، کدام عامل بیشترین اثر را بر کیفیت نهایی ظاهر صندلی دارد؟', options:['دقت الگوبرداری، کشش یکنواخت دوخت و عدم چروکیدگی','نوع رنگ کف سالن','سرعت فن تهویه','مدل میز برش'], answer:0 },
+      { id:'d5_3', category:'job_role', targetId:'d5', text:'در بازرسی مونتاژ صندلی، تست عملکردی ریکلانیر (مکانیزم خواباندن پشتی) چه چیزی را بررسی می‌کند؟', options:['روانی حرکت، قفل شدن ایمن و نبود صدای غیرعادی','رنگ روکش','وزن کلی صندلی','ضخامت کارتن بسته‌بندی'], answer:0 },
+      { id:'d5_4', category:'job_role', targetId:'d5', text:'دلیل اصلی سفتی یا نرمی غیراستاندارد فوم چیست؟', options:['نسبت نادرست اختلاط مواد شیمیایی یا دمای نامناسب پخت','نوع دوخت روکش','نحوه حمل پالت','ضخامت سیم‌پیچی'], answer:0 },
+      { id:'d5_5', category:'job_role', targetId:'d5', text:'در کنترل کیفیت خط دراپ/درس‌آپ داشبورد و اکسل، چه نوع بازرسی حیاتی‌تر است؟', options:['چک کردن گشتاور بستن پیچ‌ها و اتصال صحیح خارها و سوکت‌ها','وزن کارتن‌ها','نام اپراتور شیفت قبل','رنگ برچسب انبار'], answer:0 },
+      { id:'d5_6', category:'job_role', targetId:'d5', text:'اگر در خط مونتاژ صندلی نشتی چسب یا لکه چربی روی روکش دیده شود، اقدام درست چیست؟', options:['توقف جریان قطعه معیوب، اصلاح ریشه‌ای منبع آلودگی و قرنطینه','ارسال به انبار محصول نهایی','پوشاندن با برچسب','بی‌توجهی در صورت کم بودن تعداد'], answer:0 },
+      { id:'d5_7', category:'job_role', targetId:'d5', text:'هدف از تست نمونه شاهد (First Piece Approval) در ابتدای هر شیفت چیست؟', options:['اطمینان از سلامت تنظیمات دستگاه‌ها و متریال قبل از تولید انبوه','پر کردن زمان اول شیفت','افزایش ضایعات','جایگزینی برای بازرسی حین تولید'], answer:0 },
+      { id:'d5_8', category:'job_role', targetId:'d5', text:'در کنترل کیفیت مونتاژ اتصالات ایمنی، استفاده از رنگ علامت‌گذاری (Torque Seal) چه کاربردی دارد؟', options:['تأیید بصری آچارکشی و مشخص شدن باز شدن احتمالی پیچ','زیبایی ظاهر پیچ','ضدزنگ کردن مهره','افزایش اصطکاک'], answer:0 },
+      { id:'d5_9', category:'job_role', targetId:'d5', text:'مهم‌ترین شاخص کیفی در دوخت صنعتی روکش صندلی چیست؟', options:['طول گام دوخت، عدم پارگی نخ و استحکام درز','تعداد رنگ‌های نخ در انبار','مدل قیچی اپراتور','وزن چرخ خیاطی'], answer:0 },
+      { id:'d5_10', category:'job_role', targetId:'d5', text:'در صورت افزایش ضایعات فوم در یک شیفت، اولین اطلاعاتی که بازرس QC باید ثبت کند چیست؟', options:['شماره قالب، بچ مواد، دما و زمان وقوع عیب','تعداد پرسنل غایب','نام پیمانکار حمل','شماره پلاک خودروی باربری'], answer:0 },
+
+      // رسته d6: کنترل کیفیت فلزکاری و جوشکاری (۱۰ سؤال)
+      { id:'d6_1', category:'job_role', targetId:'d6', text:'در جوشکاری MIG/MAG (CO2)، پاشش بیش از حد جوش (Spatter) معمولاً ناشی از چیست؟', options:['تنظیم نامناسب ولتاژ/آمپر یا زاویه مشعل','کمبود نور سالن','رنگ میز جوشکاری','مدت زمان استراحت اپراتور'], answer:0 },
+      { id:'d6_2', category:'job_role', targetId:'d6', text:'مهم‌ترین عیب زیرسوختگی (Undercut) در لبه جوش چه خطری دارد؟', options:['کاهش سطح مقطع مفید و ایجاد تمرکز تنش و ترک','زیبایی بیشتر','افزایش وزن قطعه','کاهش مصرف سیم جوش'], answer:0 },
+      { id:'d6_3', category:'job_role', targetId:'d6', text:'برای بررسی کیفیت نفوذ جوش به‌صورت مخرب، کدام آزمون در کارگاه کاربرد بیشتری دارد؟', options:['آزمون خمش، شکست یا ماکرو اچ','اندازه‌گیری با متر نواری','تست چشمی ساده','وزن‌کشی قطعه'], answer:0 },
+      { id:'d6_4', category:'job_role', targetId:'d6', text:'در سالن فلزکاری و پرسکاری، بروز پلیسه (Burr) بیش از حد روی قطعه نشان‌دهنده چیست؟', options:['کند شدن لبه برش قالب یا لقی نامناسب','افزایش رطوبت هوا','نوع بسته‌بندی','رنگ ورق'], answer:0 },
+      { id:'d6_5', category:'job_role', targetId:'d6', text:'در جوشکاری فریم صندلی، تخلخل (Porosity) داخل جوش معمولاً به چه دلیل ایجاد می‌شود؟', options:['آلودگی روغن/زنگ روی قطعه یا کمبود گاز محافظ','دمای پایین سالن','وزن زیاد فیکسچر','رنگ الکترود'], answer:0 },
+      { id:'d6_6', category:'job_role', targetId:'d6', text:'اعوجاج و تابیدگی (Distortion) فریم فلزی پس از جوشکاری چگونه کنترل می‌شود؟', options:['ترتیب صحیح جوشکاری و مهار مناسب در فیکسچر','خاموش کردن هواکش','استفاده از رنگ غلیظ','کاهش طول قطعه'], answer:0 },
+      { id:'d6_7', category:'job_role', targetId:'d6', text:'در خمکاری لوله، چروک شدن سمت داخلی خم ناشی از چیست؟', options:['عدم تنظیم صحیح سنبه یا کفشک نگهدارنده','نوع رنگ لوله','طول انبارش','تعداد کارگران'], answer:0 },
+      { id:'d6_8', category:'job_role', targetId:'d6', text:'هنگام کنترل ابعادی قطعات جوشکاری‌شده با گیج کنترلی (Go/No-Go)، عدم عبور قطعه چه معنایی دارد؟', options:['قطعه خارج از تلرانس است و باید قرنطینه شود','قطعه بسیار باکیفیت است','گیج همیشه خراب است','باید با چکش داخل گیج زده شود'], answer:0 },
+      { id:'d6_9', category:'job_role', targetId:'d6', text:'در فرآیند جوشکاری اگزوز و قطعات ورق نازک، خطر اصلی بالا بودن آمپر چیست؟', options:['سوختن و سوراخ شدن ورق (Burn-through)','کاهش وزن جوش','افزایش مقاومت به زنگ','کاهش سرعت جوش'], answer:0 },
+      { id:'d6_10', category:'job_role', targetId:'d6', text:'کنترل نقاط جوش (Spot Welding) معمولاً با کدام تست ساده در خط تولید انجام می‌شود؟', options:['آزمون چکش و اسکنه یا تست کشش/برش نمونه','تست صوتی ساده','اندازه‌گیری با کولیس','تست نفوذ آب'], answer:0 },
+
+      // ۵. رشته تحصیلی - مکانیک (۱۰ سؤال)
+      { id:'m_mech_1', category:'major', targetId:'mech', text:'تفاوت اصلی فولاد زنگ‌نزن ۴۰۹ با فولاد کربنی معمولی در ساخت قطعات اگزوز چیست؟', options:['مقاومت بالاتر در برابر خوردگی و اکسیداسیون حرارتی','قیمت ارزان‌تر در تمام شرایط','نرم‌تر بودن شدید','وزن دو برابری'], answer:0 },
+      { id:'m_mech_2', category:'major', targetId:'mech', text:'در نمودار تنش-کرنش، نقطه تسلیم (Yield Point) بیانگر چیست؟', options:['شروع تغییر شکل پلاستیک و دائمی در ماده','لحظه ذوب شدن فلز','پایان محدوده پلاستیک','نقطه انجماد'], answer:0 },
+      { id:'m_mech_3', category:'major', targetId:'mech', text:'در نقشه‌خوانی صنعتی، علامت هم‌مرکزی (Concentricity) جزو کدام دسته تلرانس‌هاست؟', options:['تلرانس‌های موقعیتی در GD&T','تلرانس‌های حرارتی','استانداردهای بسته‌بندی','علائم جوشکاری'], answer:0 },
+      { id:'m_mech_4', category:'major', targetId:'mech', text:'در سیستم‌های هیدرولیک و پنوماتیک، تفاوت اصلی در رفتار سیال چیست؟', options:['روغن هیدرولیک تراکم‌ناپذیر و هوا تراکم‌پذیر است','هوا سنگین‌تر از روغن است','هر دو کاملاً تراکم‌پذیرند','روغن نیاز به پمپ ندارد'], answer:0 },
+      { id:'m_mech_5', category:'major', targetId:'mech', text:'برای انتقال توان در سرعت بالا و صدای کم، کدام نوع چرخ‌دنده مناسب‌تر است؟', options:['چرخ‌دنده مارپیچ (Helical)','چرخ‌دنده ساده دندانه درشت','چرخ‌زنجیر','کلاچ صفحه‌ای'], answer:0 },
+      { id:'m_mech_6', category:'major', targetId:'mech', text:'در انتقال حرارت، کدام روش نیاز به محیط مادی ندارد؟', options:['تابش (Radiation)','هدایت (Conduction)','جابه‌جایی (Convection)','ذوب'], answer:0 },
+      { id:'m_mech_7', category:'major', targetId:'mech', text:'مفهوم خستگی (Fatigue) در قطعات خودرویی به چه معناست؟', options:['شکست قطعه در اثر بارگذاری چرخه‌ای پایین‌تر از تنش تسلیم','زنگ‌زدگی سطحی','ذوب شدن در دمای بالا','خم شدن با دست'], answer:0 },
+      { id:'m_mech_8', category:'major', targetId:'mech', text:'چقرمگی (Toughness) یک ماده چه ویژگی را نشان می‌دهد؟', options:['توانایی جذب انرژی تا لحظه شکست','مقاومت در برابر خراش','قابلیت رسانایی الکتریکی','چگالی پایین'], answer:0 },
+      { id:'m_mech_9', category:'major', targetId:'mech', text:'در طراحی پیچ و مهره، استفاده از واشر فنری یا چسب رزوه چه هدفی دارد؟', options:['جلوگیری از شل شدن در اثر ارتعاش','کاهش وزن پیچ','زیبایی ظاهری','افزایش طول پیچ'], answer:0 },
+      { id:'m_mech_10', category:'major', targetId:'mech', text:'میکرومتر در مقایسه با کولیس معمولی چه مزیتی دارد؟', options:['دقت اندازه‌گیری بالاتر (معمولاً تا ۰.۰۱ یا ۰.۰۰۱ میلی‌متر)','قابلیت اندازه‌گیری طول‌های بالای ۲ متر','عدم نیاز به کالیبراسیون','قیمت کمتر'], answer:0 },
+
+      // رشته تحصیلی - صنایع (۱۰ سؤال)
+      { id:'m_ie_1', category:'major', targetId:'ie', text:'در برنامه‌ریزی تولید، تفاوت سیستم فشاری (Push) و کششی (Pull) چیست؟', options:['در سیستم کششی مانند کانبان، تولید بر اساس تقاضای واقعی مرحله بعد انجام می‌شود','هر دو کاملاً یکسان هستند','در سیستم کششی هیچ موجودی‌ای کنترل نمی‌شود','فشاری فقط برای خدمات است'], answer:0 },
+      { id:'m_ie_2', category:'major', targetId:'ie', text:'نقطه سر به سر (Break-Even Point) به چه معناست؟', options:['نقطه‌ای که درآمد کل برابر با هزینه کل است و سود صفر می‌شود','حداکثر ظرفیت تولید','زمان تعویض قالب','نقطه شروع ضایعات'], answer:0 },
+      { id:'m_ie_3', category:'major', targetId:'ie', text:'در کنترل موجودی، مفهوم موجودی اطمینان (Safety Stock) چیست؟', options:['ذخیره‌ای برای مقابله با نوسان تقاضا یا تأخیر تأمین‌کننده','کالای معیوب انبار','محصول نهایی فروخته‌شده','ابزارهای مستهلک'], answer:0 },
+      { id:'m_ie_4', category:'major', targetId:'ie', text:'روش مسیر بحرانی (CPM) در مدیریت پروژه چه چیزی را مشخص می‌کند؟', options:['طولانی‌ترین مسیر فعالیت‌ها که حداقل زمان اتمام پروژه را تعیین می‌کند','کم‌هزینه‌ترین تأمین‌کننده','تعداد پرسنل مورد نیاز','محل استقرار انبار'], answer:0 },
+      { id:'m_ie_5', category:'major', targetId:'ie', text:'در کنترل کیفیت آماری (SPC)، نمودار کنترل X-bar / R برای چه نوع داده‌ای استفاده می‌شود؟', options:['داده‌های متغیر و پیوسته','داده‌های کیفی و شمارشی','فقط نام پرسنل','گزارش‌های مالی'], answer:0 },
+      { id:'m_ie_6', category:'major', targetId:'ie', text:'هدف اصلی از ارگونومی در ایستگاه کاری چیست؟', options:['کاهش خستگی، آسیب‌های اسکلتی-عضلانی و افزایش بهره‌وری اپراتور','کاهش نور محیط','حذف زمان استراحت','افزایش ارتفاع میز'], answer:0 },
+      { id:'m_ie_7', category:'major', targetId:'ie', text:'شاخص FTY (First Time Yield) چه چیزی را می‌سنجد؟', options:['درصد قطعات سالمی که در همان بار اول بدون دوباره‌کاری از فرآیند خارج می‌شوند','تعداد کل ضایعات ماهانه','زمان توقف ماشین','ساعات اضافه‌کاری'], answer:0 },
+      { id:'m_ie_8', category:'major', targetId:'ie', text:'در تحقیق در عملیات (OR)، برنامه‌ریزی خطی برای چه کاری به کار می‌رود؟', options:['بهینه‌سازی یک تابع هدف با توجه به محدودیت‌های منابع','رسم نمودار گانت','طراحی قالب پرس','محاسبه تلرانس هندسی'], answer:0 },
+      { id:'m_ie_9', category:'major', targetId:'ie', text:'در پنج‌اس (5S)، مفهوم گام ساماندهی (Seiton) چیست؟', options:['جایی برای هر چیز و هر چیز در جای خودش','دور ریختن اقلام اضافه','تمیزکاری کف سالن','تدوین استاندارد مکتوب'], answer:0 },
+      { id:'m_ie_10', category:'major', targetId:'ie', text:'در شبیه‌سازی فرآیندها، صف (Queue) معمولاً در کجا ایجاد می‌شود؟', options:['زمانی که نرخ ورود قطعات به یک ایستگاه بیشتر از نرخ سرویس‌دهی آن باشد','وقتی دستگاه خاموش است','در انبار محصول نهایی','هنگام اتمام شیفت'], answer:0 }
+    ];
+
+    const DEFAULT_DATA = {
+      departments: [
+        { id: 'd1', name: 'مهندسی محصول و صنایع', manager: 'مجتبی هاوشکی' },
+        { id: 'd2', name: 'مهندسی تولید و فرایند', manager: 'مجتبی جلال‌الدنی' },
+        { id: 'd3', name: 'مهندسی ابزار', manager: 'مهدی قاسمی' },
+        { id: 'd4', name: 'مهندسی کیفیت و کنترل کیفیت اقلام ورودی', manager: 'مقدسه سالاری' },
+        { id: 'd5', name: 'کنترل کیفیت خط تولید سالن‌های دراپ، روکش، فوم و مونتاژ صندلی', manager: 'محمد اسحاقی' },
+        { id: 'd6', name: 'کنترل کیفیت خط تولید سالن فلزکاری و جوشکاری', manager: 'محمود دریجانی' }
+      ],
+      majors: [
+        { id: 'mech', name: 'مهندسی مکانیک' },
+        { id: 'ie', name: 'مهندسی صنایع' }
+      ],
+      questions: INITIAL_QUESTIONS,
+      users: [
+        { id: 'u_admin', username: 'admin', password: 'admin123', fullName: 'مدیر کل سامانه', role: 'admin', deptId: null, active: true, mustChangePass: true, createdAt: new Date().toISOString() },
+        { id: 'u_hr', username: 'hr_admin', password: '123', fullName: 'ادمین منابع انسانی', role: 'hr', deptId: null, active: true, mustChangePass: false, createdAt: new Date().toISOString() },
+        { id: 'u_m1', username: 'havashki', password: '123', fullName: 'مجتبی هاوشکی', role: 'manager', deptId: 'd1', active: true, mustChangePass: false, createdAt: new Date().toISOString() },
+        { id: 'u_m2', username: 'jalaloddini', password: '123', fullName: 'مجتبی جلال‌الدنی', role: 'manager', deptId: 'd2', active: true, mustChangePass: false, createdAt: new Date().toISOString() },
+        { id: 'u_m3', username: 'ghasemi', password: '123', fullName: 'مهدی قاسمی', role: 'manager', deptId: 'd3', active: true, mustChangePass: false, createdAt: new Date().toISOString() },
+        { id: 'u_m4', username: 'salari', password: '123', fullName: 'مقدسه سالاری', role: 'manager', deptId: 'd4', active: true, mustChangePass: false, createdAt: new Date().toISOString() },
+        { id: 'u_m5', username: 'eshaghi', password: '123', fullName: 'محمد اسحاقی', role: 'manager', deptId: 'd5', active: true, mustChangePass: false, createdAt: new Date().toISOString() },
+        { id: 'u_m6', username: 'darijani', password: '123', fullName: 'محمود دریجانی', role: 'manager', deptId: 'd6', active: true, mustChangePass: false, createdAt: new Date().toISOString() }
+      ],
+      experts: [
+        {
+          id: 'e1', fullName: 'امیرحسین مرادی', deptId: 'd1', majorId: 'ie', roleType: 'expert',
+          position: 'کارشناس مهندسی صنایع', hireDate: '1403/02/15', status: 'فعال',
+          interestTrack: 'مدیریتی', goals: 'تسلط کامل بر بالانس خط و سرپرستی تولید',
+          scores: { org_behavior: 88, job_role: 80, major: 85, behavior_pattern: 'تحلیل‌گر', personality: 'برون‌گرا / منطقی / D (رهبری)' },
+          history: [{ period: 'بهار ۱۴۰۳', job: 65, org: 75 }, { period: 'پاییز ۱۴۰۳', job: 74, org: 82 }, { period: 'بهار ۱۴۰۴', job: 80, org: 88 }]
+        },
+        {
+          id: 'e2', fullName: 'سارا کریمی', deptId: 'd4', majorId: 'mech', roleType: 'expert',
+          position: 'کارشناس کنترل کیفیت ورودی', hireDate: '1402/11/01', status: 'فعال',
+          interestTrack: 'تخصصی', goals: 'تبدیل شدن به ممیز ارشد کیفیت تامین‌کنندگان',
+          scores: { org_behavior: 90, job_role: 90, major: 80, behavior_pattern: 'ساختارمند', personality: 'درون‌گرا / دقیق / C (دقت و کیفیت)' },
+          history: [{ period: 'بهار ۱۴۰۳', job: 76, org: 84 }, { period: 'پاییز ۱۴۰۳', job: 84, org: 88 }, { period: 'بهار ۱۴۰۴', job: 90, org: 90 }]
+        },
+        {
+          id: 'e3', fullName: 'رضا محمدی', deptId: 'd6', majorId: 'mech', roleType: 'guest',
+          position: 'متقاضی کارشناس QC جوشکاری', hireDate: '—', status: 'مهمان / متقاضی جذب',
+          interestTrack: 'تخصصی', goals: 'ورود به تیم کنترل کیفیت خط جوشکاری',
+          scores: { org_behavior: 75, job_role: 65, major: 70, behavior_pattern: 'نتیجه‌گرا', personality: 'عمل‌گرا / منظم / S (پایداری)' },
+          history: [{ period: 'آزمون جذب', job: 65, org: 75 }]
+        }
+      ],
+      submissions: [],
+      auditLogs: [{ id: 'l1', time: new Date().toISOString(), actor: 'system', action: 'راه‌اندازی نسخه ۲ با بانک کامل سؤالات و موتور تحلیل ۵بُعدی' }]
+    };
+
+    const CAT_LABELS = {
+      behavior_pattern: 'روانشناسی الگوهای رفتاری',
+      personality: 'تیپ شخصیتی',
+      org_behavior: 'رفتار سازمانی',
+      job_role: 'جنبه‌های شغلی (رسته)',
+      major: 'رشته تحصیلی'
+    };
+
+    let db = loadDB();
+    let currentUser = loadSession();
+    let charts = [];
+    let qbankFilter = 'all';
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DATA));
+      return structuredClone(DEFAULT_DATA);
+    }
+    function saveDB() { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+    function loadSession() {
+      try { const raw = sessionStorage.getItem(SESSION_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+    }
+    function logAudit(action) {
+      db.auditLogs.unshift({ id: 'l_' + Date.now(), time: new Date().toISOString(), actor: currentUser ? currentUser.username : 'system', action });
+      if (db.auditLogs.length > 250) db.auditLogs.pop();
+      saveDB();
+    }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.style.display = 'none', 3200);
+    }
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem(THEME_KEY, theme);
+      const sw = document.getElementById('themeSwitcher');
+      if (sw) sw.value = theme;
+    }
+    setTheme(localStorage.getItem(THEME_KEY) || 'light');
+
+    function handleLogin() {
+      const u = document.getElementById('loginUsername').value.trim();
+      const p = document.getElementById('loginPassword').value;
+      const user = db.users.find(x => x.username === u && x.password === p);
+      if (!user) return toast('شناسه کاربری یا رمز عبور اشتباه است.');
+      if (!user.active) return toast('این حساب کاربری غیرفعال شده است.');
+      currentUser = user;
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
+      if (user.mustChangePass) return document.getElementById('forcePassModal').classList.add('open');
+      enterApp();
+    }
+    function submitFirstPasswordChange() {
+      const p1 = document.getElementById('newAdminPass').value;
+      const p2 = document.getElementById('confirmAdminPass').value;
+      if (p1.length < 6) return toast('رمز عبور باید حداقل ۶ کاراکتر باشد.');
+      if (p1 !== p2) return toast('تکرار رمز عبور مطابقت ندارد.');
+      const u = db.users.find(x => x.id === currentUser.id);
+      u.password = p1; u.mustChangePass = false;
+      currentUser = u; sessionStorage.setItem(SESSION_KEY, JSON.stringify(u));
+      logAudit('تغییر رمز عبور اولیه توسط مدیر کل');
+      document.getElementById('forcePassModal').classList.remove('open');
+      enterApp(); toast('رمز عبور با موفقیت تغییر یافت.');
+    }
+    function enterApp() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('sidebarUserName').textContent = currentUser.fullName;
+      document.getElementById('sidebarUserRole').textContent = ROLES[currentUser.role] || currentUser.role;
+      navigate('dashboard');
+    }
+    function logout() {
+      sessionStorage.removeItem(SESSION_KEY); currentUser = null;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('loginPassword').value = '';
+    }
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+    function getDeptName(id) { return (db.departments.find(x => x.id === id) || {}).name || 'نامشخص'; }
+    function getMajorName(id) { return (db.majors.find(x => x.id === id) || {}).name || 'نامشخص'; }
+    function getVisibleExperts() {
+      if (['admin', 'hr'].includes(currentUser.role)) return db.experts;
+      if (currentUser.role === 'manager') return db.experts.filter(e => e.deptId === currentUser.deptId);
+      return db.experts.filter(e => e.fullName === currentUser.fullName);
+    }
+    function clearCharts() { charts.forEach(c => c.destroy()); charts = []; }
+
+    // موتور تحلیل هوشمند (مشورتی - نیازمند بازبینی انسانی)
+    function analyzeExpert(e) {
+      const s = e.scores || {};
+      const job = s.job_role || 0;
+      const org = s.org_behavior || 0;
+      const maj = s.major || 0;
+      const pattern = s.behavior_pattern || 'نامشخص';
+      const pers = s.personality || 'نامشخص';
+
+      // تناسب توانمندی با شغل
+      const skillAvg = Math.round(job * 0.65 + maj * 0.35);
+      let skillFit = 'ناهمگون / نیازمند بازنگری';
+      let skillBadge = 'b-red';
+      if (skillAvg >= 78) { skillFit = 'هم‌راستا و قوی'; skillBadge = 'b-green'; }
+      else if (skillAvg >= 60) { skillFit = 'نیازمند تطبیق و آموزش'; skillBadge = 'b-amber'; }
+
+      // تناسب روحیه با شغل
+      let moodFit = 'نیازمند بررسی در مصاحبه';
+      let moodBadge = 'b-amber';
+      const isQC = ['d4','d5','d6'].includes(e.deptId);
+      if (isQC && (pattern.includes('ساختارمند') || pattern.includes('تحلیل') || pers.includes('دقت'))) {
+        moodFit = 'بسیار مناسب ماهیت کنترل کیفیت'; moodBadge = 'b-green';
+      } else if (!isQC && (pattern.includes('تعامل') || pattern.includes('تحلیل') || pattern.includes('نتیجه‌گرا') || pers.includes('رهبری'))) {
+        moodFit = 'مناسب پویایی مهندسی و تولید'; moodBadge = 'b-green';
+      } else if (org >= 75) {
+        moodFit = 'قابل انطباق با فرهنگ واحد'; moodBadge = 'b-blue';
+      }
+
+      // آمادگی ارتقا و مسیر رشد
+      let promo = 'مناسب حفظ جایگاه فعلی و پایش ۶ماهه';
+      let promoBadge = 'b-amber';
+      if (job >= 82 && org >= 82 && (pattern.includes('تعامل') || pers.includes('رهبری') || e.interestTrack === 'مدیریتی')) {
+        promo = 'آماده ارزیابی ارتقا به مسیر مدیریتی/سرپرستی'; promoBadge = 'b-green';
+      } else if (job >= 80 && maj >= 75) {
+        promo = 'آماده ارتقا به مسیر تخصصی (کارشناس ارشد/ممیز)'; promoBadge = 'b-blue';
+      } else if (job < 60) {
+        promo = 'نیازمند برنامه آموزش و بازآموزی پایه'; promoBadge = 'b-red';
+      }
+
+      // نیازهای آموزشی
+      const trainings = [];
+      if (job < 75) trainings.push(`دوره تخصصی تکمیلی ${getDeptName(e.deptId)}`);
+      if (maj < 75) trainings.push(`بازآموزی مبانی ${getMajorName(e.majorId)}`);
+      if (org < 75) trainings.push('کارگاه رفتار سازمانی، تعامل تیمی و پاسخگویی');
+      if (e.interestTrack === 'مدیریتی' && org >= 75) trainings.push('اصول سرپرستی و مدیریت تعارض در خط تولید');
+      if (!trainings.length) trainings.push('دوره پیشرفته ممیزی داخلی و منتورینگ');
+
+      return { skillAvg, skillFit, skillBadge, moodFit, moodBadge, promo, promoBadge, trainings };
+    }
+
+    function navigate(page) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+      document.getElementById('sidebar').classList.remove('open');
+      clearCharts();
+
+      const titles = {
+        dashboard: ['نمای کلی مدیریتی', 'خلاصه وضعیت توانمندی‌ها، ارزیابی ۵بُعدی و تناسب شغلی'],
+        experts: ['مدیریت کارشناسان', 'پرونده دیجیتال، تحلیل مشورتی تناسب توانمندی و روحیه با شغل'],
+        assessments: ['ارزیابی ۵بُعدی و آزمون‌ها', 'آزمون‌های غیرتخصصی (۱۰ دقیقه قابل ویرایش) و تخصصی (قفل فوری پس از ثبت)'],
+        growth: ['رشد، تناسب و ارتقا', 'پایش روند دوساله، آمادگی ارتقا به مسیر تخصصی یا مدیریتی'],
+        training: ['نیازسنجی آموزشی', 'استخراج خودکار شکاف‌های مهارتی و پیشنهاد دوره‌های متناسب'],
+        qbank: ['مدیریت بانک سؤالات', 'افزودن، ویرایش و حذف سؤال، رسته شغلی و رشته تحصیلی توسط ادمین'],
+        reports: ['گزارش‌ها و خروجی اکسل', 'خروجی Excel (.xlsx)، چاپ / PDF و فایل پشتیبان JSON'],
+        settings: ['تنظیمات و مدیریت کاربران', 'مدیریت حساب‌ها (بدون نیاز به ایمیل) و سوابق امنیتی (Audit Log)']
+      };
+      document.getElementById('pageTitle').textContent = titles[page][0];
+      document.getElementById('pageSubtitle').textContent = titles[page][1];
+
+      const map = { dashboard: renderDashboard, experts: renderExperts, assessments: renderAssessments, growth: renderGrowth, training: renderTraining, qbank: renderQBank, reports: renderReports, settings: renderSettings };
+      map[page]();
+    }
+
+    function renderDashboard() {
+      const list = getVisibleExperts();
+      const total = list.length;
+      const guests = list.filter(e => e.roleType === 'guest').length;
+      const avgJob = total ? Math.round(list.reduce((s, e) => s + ((e.scores||{}).job_role || 0), 0) / total) : 0;
+      const avgOrg = total ? Math.round(list.reduce((s, e) => s + ((e.scores||{}).org_behavior || 0), 0) / total) : 0;
+
+      document.getElementById('pageContent').innerHTML = `
+        <div class="grid grid-4" style="margin-bottom:18px;">
+          <div class="card"><div class="kpi-label">کل پرونده‌ها</div><div class="kpi-value">${total}</div><span class="badge b-blue">${guests} متقاضی مهمان</span></div>
+          <div class="card"><div class="kpi-label">میانگین جنبه شغلی</div><div class="kpi-value">${avgJob}%</div><div class="progress"><div class="progress-bar" style="width:${avgJob}%;background:var(--success)"></div></div></div>
+          <div class="card"><div class="kpi-label">میانگین رفتار سازمانی</div><div class="kpi-value">${avgOrg}%</div><div class="progress"><div class="progress-bar" style="width:${avgOrg}%"></div></div></div>
+          <div class="card"><div class="kpi-label">کل سؤالات فعال در بانک</div><div class="kpi-value">${db.questions.length}</div><span class="badge b-green">${db.departments.length} رسته | ${db.majors.length} رشته</span></div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card"><h3 style="margin-top:0;font-size:15px;">میانگین توانمندی شغلی بر اساس واحد</h3><canvas id="deptChart" height="210"></canvas></div>
+          <div class="card"><h3 style="margin-top:0;font-size:15px;">توزیع مسیر رشد مورد علاقه</h3><canvas id="trackChart" height="210"></canvas></div>
+        </div>
+      `;
+
+      const labels = db.departments.map(d => d.name.length > 22 ? d.name.slice(0, 22) + '...' : d.name);
+      const data = db.departments.map(d => {
+        const items = db.experts.filter(e => e.deptId === d.id);
+        return items.length ? Math.round(items.reduce((s, x) => s + ((x.scores||{}).job_role || 0), 0) / items.length) : 0;
+      });
+      charts.push(new Chart(document.getElementById('deptChart'), {
+        type: 'bar', data: { labels, datasets: [{ label: 'میانگین شغلی (%)', data, backgroundColor: '#2563eb', borderRadius: 8 }] },
+        options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
+      }));
+
+      const spec = list.filter(e => e.interestTrack === 'تخصصی').length;
+      const mgmt = list.filter(e => e.interestTrack === 'مدیریتی').length;
+      charts.push(new Chart(document.getElementById('trackChart'), {
+        type: 'doughnut', data: { labels: ['مسیر تخصصی', 'مسیر مدیریتی'], datasets: [{ data: [spec, mgmt], backgroundColor: ['#10b981', '#7c3aed'] }] },
+        options: { responsive: true }
+      }));
+    }
+
+    function renderExperts() {
+      const canEdit = ['admin', 'hr', 'manager'].includes(currentUser.role);
+      const list = getVisibleExperts();
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card">
+          <div class="flex-between" style="margin-bottom:14px;">
+            <input id="expertSearch" class="input" style="max-width:260px;" placeholder="جستجو..." oninput="filterExpertsTable()" />
+            <div class="flex">
+              <button class="btn btn-outline btn-sm" onclick="exportExpertsExcel()">📥 اکسل کارشناسان</button>
+              ${canEdit ? `<button class="btn btn-primary btn-sm" onclick="openAddExpertModal()">+ پرونده جدید</button>` : ''}
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>نام</th><th>واحد / رشته</th><th>نوع</th><th>شغلی</th><th>رشته</th><th>رفتاری</th><th>تناسب توانمندی</th><th>عملیات</th></tr></thead>
+              <tbody id="expertsTbody">
+                ${list.map(e => {
+                  const s = e.scores || {};
+                  const a = analyzeExpert(e);
+                  return `<tr data-search="${e.fullName} ${e.position}">
+                    <td><strong>${e.fullName}</strong><div class="muted" style="font-size:11px;">${e.position}</div></td>
+                    <td>${getDeptName(e.deptId)}<div class="muted" style="font-size:11px;">${getMajorName(e.majorId)}</div></td>
+                    <td>${e.roleType === 'guest' ? '<span class="badge b-amber">مهمان</span>' : '<span class="badge b-green">کارشناس</span>'}</td>
+                    <td>${s.job_role || 0}%</td><td>${s.major || 0}%</td><td>${s.org_behavior || 0}%</td>
+                    <td><span class="badge ${a.skillBadge}">${a.skillFit}</span></td>
+                    <td>
+                      <button class="btn btn-outline btn-sm" onclick="viewExpertProfile('${e.id}')">تحلیل کامل</button>
+                      ${e.roleType === 'guest' && ['admin','hr'].includes(currentUser.role) ? `<button class="btn btn-success btn-sm" onclick="promoteGuest('${e.id}')">استخدام</button>` : ''}
+                    </td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function filterExpertsTable() {
+      const q = document.getElementById('expertSearch').value.trim().toLowerCase();
+      document.querySelectorAll('#expertsTbody tr').forEach(tr => tr.style.display = tr.dataset.search.toLowerCase().includes(q) ? '' : 'none');
+    }
+
+    function openAddExpertModal() {
+      openModal('افزودن پرونده کارشناس / متقاضی', `
+        <div class="grid grid-2">
+          <div class="form-group"><label>نام و نام خانوادگی</label><input id="exName" class="input" /></div>
+          <div class="form-group"><label>سمت / شغل</label><input id="exPos" class="input" /></div>
+          <div class="form-group"><label>واحد (رسته شغلی)</label><select id="exDept" class="select">${db.departments.map(d => `<option value="${d.id}">${d.name}</option>`).join('')}</select></div>
+          <div class="form-group"><label>رشته تحصیلی</label><select id="exMajor" class="select">${db.majors.map(m => `<option value="${m.id}">${m.name}</option>`).join('')}</select></div>
+          <div class="form-group"><label>نوع پرونده</label><select id="exType" class="select"><option value="expert">کارشناس فعلی</option><option value="guest">مهمان (متقاضی جذب)</option></select></div>
+          <div class="form-group"><label>مسیر رشد مورد علاقه</label><select id="exTrack" class="select"><option value="تخصصی">تخصصی</option><option value="مدیریتی">مدیریتی</option></select></div>
+        </div>
+        <div class="form-group"><label>اهداف حرفه‌ای</label><textarea id="exGoals" class="textarea" rows="2"></textarea></div>
+        <button class="btn btn-primary" onclick="saveNewExpert()">ثبت پرونده</button>
+      `);
+    }
+
+    function saveNewExpert() {
+      const fullName = document.getElementById('exName').value.trim();
+      if (!fullName) return toast('نام الزامی است.');
+      db.experts.push({
+        id: 'e_' + Date.now(), fullName, position: document.getElementById('exPos').value.trim() || 'کارشناس',
+        deptId: document.getElementById('exDept').value, majorId: document.getElementById('exMajor').value,
+        roleType: document.getElementById('exType').value, interestTrack: document.getElementById('exTrack').value,
+        hireDate: new Date().toLocaleDateString('fa-IR'), status: document.getElementById('exType').value === 'guest' ? 'مهمان / متقاضی جذب' : 'فعال',
+        goals: document.getElementById('exGoals').value.trim(),
+        scores: { org_behavior: 0, job_role: 0, major: 0, behavior_pattern: 'ثبت نشده', personality: 'ثبت نشده' },
+        history: []
+      });
+      logAudit(`ایجاد پرونده برای ${fullName}`); closeModal(); renderExperts(); toast('پرونده ثبت شد.');
+    }
+
+    function promoteGuest(id) {
+      const ex = db.experts.find(x => x.id === id);
+      if (!ex) return;
+      ex.roleType = 'expert'; ex.status = 'فعال'; ex.hireDate = new Date().toLocaleDateString('fa-IR');
+      logAudit(`تبدیل وضعیت مهمان (${ex.fullName}) به کارشناس رسمی با حفظ کامل سوابق`);
+      renderExperts(); toast(`${ex.fullName} با حفظ سوابق به کارشناس تبدیل شد.`);
+    }
+
+    function viewExpertProfile(id) {
+      const e = db.experts.find(x => x.id === id);
+      if (!e) return;
+      const s = e.scores || {};
+      const a = analyzeExpert(e);
+      openModal(`تحلیل جامع پرونده: ${e.fullName}`, `
+        <div class="grid grid-2" style="margin-bottom:12px;">
+          <div><strong>واحد:</strong> ${getDeptName(e.deptId)}</div>
+          <div><strong>رشته تحصیلی:</strong> ${getMajorName(e.majorId)}</div>
+          <div><strong>الگوی رفتاری غالب:</strong> <span class="badge b-blue">${s.behavior_pattern || '—'}</span></div>
+          <div><strong>تیپ شخصیتی:</strong> <span class="badge b-blue">${s.personality || '—'}</span></div>
+        </div>
+        <div class="grid grid-3" style="margin-bottom:12px;">
+          <div class="card" style="padding:12px;background:var(--surface-alt);"><div class="kpi-label">جنبه شغلی</div><div style="font-size:20px;font-weight:800;">${s.job_role||0}%</div></div>
+          <div class="card" style="padding:12px;background:var(--surface-alt);"><div class="kpi-label">دانش رشته</div><div style="font-size:20px;font-weight:800;">${s.major||0}%</div></div>
+          <div class="card" style="padding:12px;background:var(--surface-alt);"><div class="kpi-label">رفتار سازمانی</div><div style="font-size:20px;font-weight:800;">${s.org_behavior||0}%</div></div>
+        </div>
+        <div class="card" style="background:var(--surface-alt);padding:14px;margin-bottom:12px;font-size:13px;">
+          <div style="margin-bottom:8px;"><strong>مناسب بودن توانمندی با شغل:</strong> <span class="badge ${a.skillBadge}">${a.skillFit} (${a.skillAvg}%)</span></div>
+          <div style="margin-bottom:8px;"><strong>مناسب بودن روحیه با شغل:</strong> <span class="badge ${a.moodBadge}">${a.moodFit}</span></div>
+          <div><strong>آمادگی ارتقا و مسیر رشد:</strong> <span class="badge ${a.promoBadge}">${a.promo}</span></div>
+        </div>
+        <div class="card" style="background:var(--primary-soft);border-color:transparent;padding:14px;font-size:13px;">
+          <strong>🎓 نیازهای آموزشی پیشنهادی (مشورتی — نیازمند بازبینی انسانی):</strong>
+          <ul style="margin:6px 0 0;padding-right:18px;">${a.trainings.map(t => `<li>${t}</li>`).join('')}</ul>
+        </div>
+      `);
+    }
+
+    function renderAssessments() {
+      const list = getVisibleExperts();
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card" style="margin-bottom:16px;">
+          <h3 style="margin-top:0;">اجرای ارزیابی ۵بُعدی هوشمند</h3>
+          <p class="muted" style="font-size:13px;">سؤالات «جنبه شغلی» و «رشته تحصیلی» به‌طور خودکار بر اساس واحد و رشته پرونده انتخاب می‌شوند. پاسخ‌های غیرتخصصی تا ۱۰ دقیقه قابل ویرایش و پاسخ‌های تخصصی بلافاصله قفل می‌شوند.</p>
+          <div class="grid grid-3">
+            <div class="form-group"><label>انتخاب کارشناس / متقاضی</label>
+              <select id="assessTarget" class="select">${list.map(e => `<option value="${e.id}">${e.fullName} — ${getDeptName(e.deptId)}</option>`).join('')}</select>
+            </div>
+            <div class="form-group"><label>نوع آزمون</label>
+              <select id="assessCat" class="select">
+                <option value="behavior_pattern">روانشناسی الگوهای رفتاری</option>
+                <option value="personality">شناسایی تیپ شخصیتی</option>
+                <option value="org_behavior">رفتار سازمانی</option>
+                <option value="job_role">جنبه‌های شغلی (اختصاصی واحد)</option>
+                <option value="major">دانش رشته تحصیلی (مکانیک / صنایع / ...)</option>
+              </select>
+            </div>
+            <div class="form-group" style="display:flex;align-items:flex-end;">
+              <button class="btn btn-primary" style="width:100%;" onclick="startQuiz()">شروع آزمون</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex-between" style="margin-bottom:12px;">
+            <h3 style="margin:0;">سوابق ثبت آزمون‌ها</h3>
+            <button class="btn btn-outline btn-sm" onclick="exportSubmissionsExcel()">📥 اکسل نتایج آزمون‌ها</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>نام</th><th>دسته آزمون</th><th>نتیجه</th><th>وضعیت قفل / ویرایش</th><th>زمان ثبت</th></tr></thead>
+              <tbody>
+                ${db.submissions.length ? db.submissions.map(s => {
+                  const isTech = ['job_role','major'].includes(s.category);
+                  const elapsedMin = (Date.now() - s.timestamp) / 60000;
+                  const canEdit = !isTech && elapsedMin <= 10;
+                  return `<tr>
+                    <td>${s.expertName}</td><td>${CAT_LABELS[s.category]}</td><td><strong>${s.result}</strong></td>
+                    <td>${canEdit ? `<span class="badge b-amber">قابل ویرایش (${Math.max(1, Math.ceil(10 - elapsedMin))} دقیقه)</span>` : '<span class="badge b-red">🔒 قفل شده</span>'}</td>
+                    <td>${new Date(s.timestamp).toLocaleString('fa-IR')}</td>
+                  </tr>`;
+                }).join('') : '<tr><td colspan="5" class="muted" style="text-align:center;">هنوز آزمونی ثبت نشده است.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function startQuiz() {
+      const exId = document.getElementById('assessTarget').value;
+      const cat = document.getElementById('assessCat').value;
+      const ex = db.experts.find(x => x.id === exId);
+      if (!ex) return toast('پرونده‌ای انتخاب نشده است.');
+
+      let qs = db.questions.filter(q => q.category === cat);
+      if (cat === 'job_role') qs = qs.filter(q => q.targetId === ex.deptId);
+      if (cat === 'major') qs = qs.filter(q => q.targetId === ex.majorId);
+
+      if (!qs.length) return toast('برای این واحد/رشته هنوز سؤالی در بانک سؤالات ثبت نشده است.');
+
+      openModal(`${CAT_LABELS[cat]} — ${ex.fullName} (${qs.length} سؤال)`, `
+        <form id="quizForm">
+          ${qs.map((q, i) => `
+            <div class="card" style="padding:12px;margin-bottom:10px;background:var(--surface-alt);">
+              <div style="font-weight:700;margin-bottom:8px;font-size:13px;">${i + 1}. ${q.text}</div>
+              ${q.options.map((opt, oi) => `
+                <label style="display:flex;align-items:center;gap:8px;margin-bottom:5px;font-weight:400;cursor:pointer;font-size:13px;">
+                  <input type="radio" name="q_${q.id}" value="${oi}" /> ${opt}
+                </label>
+              `).join('')}
+            </div>
+          `).join('')}
+          <button type="button" class="btn btn-primary" onclick="submitQuiz('${cat}', '${ex.id}')">ثبت نهایی پاسخ‌ها</button>
+        </form>
+      `);
+    }
+
+    function submitQuiz(cat, exId) {
+      const ex = db.experts.find(x => x.id === exId);
+      let qs = db.questions.filter(q => q.category === cat);
+      if (cat === 'job_role') qs = qs.filter(q => q.targetId === ex.deptId);
+      if (cat === 'major') qs = qs.filter(q => q.targetId === ex.majorId);
+
+      let resultText = '';
+      if (['behavior_pattern', 'personality'].includes(cat)) {
+        const counts = {};
+        for (const q of qs) {
+          const ch = document.querySelector(`input[name="q_${q.id}"]:checked`);
+          if (!ch) return toast('لطفاً به تمام سؤالات پاسخ دهید.');
+          const trait = (q.traits && q.traits[Number(ch.value)]) || 'نامشخص';
+          counts[trait] = (counts[trait] || 0) + 1;
+        }
+        const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        resultText = cat === 'behavior_pattern' ? sorted[0][0] : sorted.slice(0, 2).map(x => x[0]).join(' / ');
+        ex.scores[cat] = resultText;
+      } else {
+        let correct = 0;
+        for (const q of qs) {
+          const ch = document.querySelector(`input[name="q_${q.id}"]:checked`);
+          if (!ch) return toast('لطفاً به تمام سؤالات پاسخ دهید.');
+          if (Number(ch.value) === q.answer) correct++;
+        }
+        const score = Math.round((correct / qs.length) * 100);
+        ex.scores[cat] = score;
+        resultText = score + '%';
+        ex.history.push({ period: new Date().toLocaleDateString('fa-IR'), job: ex.scores.job_role || 0, org: ex.scores.org_behavior || 0 });
+      }
+
+      db.submissions.unshift({ id: 'sub_' + Date.now(), expertId: ex.id, expertName: ex.fullName, category: cat, result: resultText, timestamp: Date.now() });
+      logAudit(`ثبت آزمون ${CAT_LABELS[cat]} برای ${ex.fullName} با نتیجه: ${resultText}`);
+      closeModal(); renderAssessments(); toast(`آزمون ثبت شد. نتیجه: ${resultText}`);
+    }
+
+    function renderGrowth() {
+      const list = getVisibleExperts();
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card" style="margin-bottom:16px;">
+          <h3 style="margin-top:0;">روند پیشرفت دوساله کارشناسان</h3>
+          <canvas id="growthChart" height="100"></canvas>
+        </div>
+        <div class="grid grid-3">
+          ${list.map(e => {
+            const a = analyzeExpert(e);
+            return `<div class="card">
+              <div class="flex-between"><strong>${e.fullName}</strong><span class="badge b-blue">${e.interestTrack}</span></div>
+              <div class="muted" style="font-size:12px;margin:6px 0;">${getDeptName(e.deptId)}</div>
+              <div style="font-size:12px;margin-bottom:6px;">تناسب توانمندی: <span class="badge ${a.skillBadge}">${a.skillFit}</span></div>
+              <div style="font-size:12px;margin-bottom:6px;">تناسب روحیه: <span class="badge ${a.moodBadge}">${a.moodFit}</span></div>
+              <div style="font-size:12px;">ارتقا: <span class="badge ${a.promoBadge}">${a.promo}</span></div>
+            </div>`;
+          }).join('')}
+        </div>
+      `;
+      charts.push(new Chart(document.getElementById('growthChart'), {
+        type: 'line',
+        data: {
+          labels: ['دوره ۱', 'دوره ۲', 'دوره ۳'],
+          datasets: list.slice(0, 4).map((e, i) => ({
+            label: e.fullName, data: (e.history || []).slice(-3).map(h => h.job),
+            borderColor: ['#2563eb','#10b981','#7c3aed','#f59e0b'][i%4], tension: 0.35
+          }))
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
+      }));
+    }
+
+    function renderTraining() {
+      const list = getVisibleExperts();
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card">
+          <h3 style="margin-top:0;">ماتریس نیازسنجی آموزشی (مشورتی)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>کارشناس</th><th>واحد</th><th>تناسب توانمندی</th><th>دوره‌های پیشنهادی</th></tr></thead>
+              <tbody>
+                ${list.map(e => {
+                  const a = analyzeExpert(e);
+                  return `<tr><td><strong>${e.fullName}</strong></td><td>${getDeptName(e.deptId)}</td><td><span class="badge ${a.skillBadge}">${a.skillFit}</span></td><td>${a.trainings.map(t => `<span class="badge b-blue" style="margin:2px;">${t}</span>`).join('')}</td></tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // مدیریت بانک سؤالات، رسته‌ها و رشته‌ها (برای ادمین)
+    function renderQBank() {
+      const isAdmin = ['admin', 'hr'].includes(currentUser.role);
+      const filtered = qbankFilter === 'all' ? db.questions : db.questions.filter(q => q.category === qbankFilter);
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card" style="margin-bottom:16px;">
+          <div class="flex-between">
+            <div class="tabs" style="margin:0;">
+              <button class="tab-btn ${qbankFilter==='all'?'active':''}" onclick="qbankFilter='all';renderQBank()">همه (${db.questions.length})</button>
+              <button class="tab-btn ${qbankFilter==='behavior_pattern'?'active':''}" onclick="qbankFilter='behavior_pattern';renderQBank()">الگوهای رفتاری</button>
+              <button class="tab-btn ${qbankFilter==='personality'?'active':''}" onclick="qbankFilter='personality';renderQBank()">تیپ شخصیتی</button>
+              <button class="tab-btn ${qbankFilter==='org_behavior'?'active':''}" onclick="qbankFilter='org_behavior';renderQBank()">رفتار سازمانی</button>
+              <button class="tab-btn ${qbankFilter==='job_role'?'active':''}" onclick="qbankFilter='job_role';renderQBank()">جنبه شغلی</button>
+              <button class="tab-btn ${qbankFilter==='major'?'active':''}" onclick="qbankFilter='major';renderQBank()">رشته تحصیلی</button>
+            </div>
+            ${isAdmin ? `<div class="flex">
+              <button class="btn btn-outline btn-sm" onclick="openAddDeptModal()">+ رسته جدید</button>
+              <button class="btn btn-outline btn-sm" onclick="openAddMajorModal()">+ رشته جدید</button>
+              <button class="btn btn-primary btn-sm" onclick="openAddQuestionModal()">+ افزودن سؤال</button>
+            </div>` : ''}
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>دسته</th><th>مرتبط با</th><th>متن سؤال</th><th>عملیات</th></tr></thead>
+              <tbody>
+                ${filtered.map(q => {
+                  const target = q.targetId === 'all' ? 'عمومی' : (q.category === 'job_role' ? getDeptName(q.targetId) : getMajorName(q.targetId));
+                  return `<tr>
+                    <td><span class="badge b-blue">${CAT_LABELS[q.category]}</span></td>
+                    <td>${target}</td>
+                    <td>${q.text}</td>
+                    <td>${isAdmin ? `<button class="btn btn-danger btn-sm" onclick="deleteQuestion('${q.id}')">حذف</button>` : '—'}</td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAddQuestionModal() {
+      openModal('افزودن سؤال جدید به بانک سؤالات', `
+        <div class="grid grid-2">
+          <div class="form-group"><label>دسته سؤال</label>
+            <select id="nqCat" class="select">
+              <option value="behavior_pattern">روانشناسی الگوهای رفتاری</option>
+              <option value="personality">تیپ شخصیتی</option>
+              <option value="org_behavior">رفتار سازمانی</option>
+              <option value="job_role">جنبه شغلی (رسته)</option>
+              <option value="major">رشته تحصیلی</option>
+            </select>
+          </div>
+          <div class="form-group"><label>مرتبط با (برای شغلی/رشته)</label>
+            <select id="nqTarget" class="select">
+              <option value="all">عمومی (همه)</option>
+              ${db.departments.map(d => `<option value="${d.id}">رسته: ${d.name}</option>`).join('')}
+              ${db.majors.map(m => `<option value="${m.id}">رشته: ${m.name}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label>متن سؤال</label><textarea id="nqText" class="textarea" rows="2"></textarea></div>
+        <div class="grid grid-2">
+          <div class="form-group"><label>گزینه ۱</label><input id="nqOpt0" class="input" /></div>
+          <div class="form-group"><label>گزینه ۲</label><input id="nqOpt1" class="input" /></div>
+          <div class="form-group"><label>گزینه ۳ (اختیاری)</label><input id="nqOpt2" class="input" /></div>
+          <div class="form-group"><label>گزینه ۴ (اختیاری)</label><input id="nqOpt3" class="input" /></div>
+        </div>
+        <div class="form-group"><label>شماره گزینه صحیح (۰ تا ۳ برای سؤالات نمره‌دار)</label><input id="nqAns" type="number" min="0" max="3" value="0" class="input" /></div>
+        <button class="btn btn-primary" onclick="saveNewQuestion()">ذخیره سؤال</button>
+      `);
+    }
+
+    function saveNewQuestion() {
+      const text = document.getElementById('nqText').value.trim();
+      const opts = [0,1,2,3].map(i => document.getElementById('nqOpt'+i).value.trim()).filter(Boolean);
+      if (!text || opts.length < 2) return toast('متن سؤال و حداقل ۲ گزینه الزامی است.');
+      const cat = document.getElementById('nqCat').value;
+      db.questions.unshift({
+        id: 'q_' + Date.now(), category: cat, targetId: document.getElementById('nqTarget').value,
+        text, options: opts, answer: Number(document.getElementById('nqAns').value) || 0,
+        traits: ['تحلیل‌گر','نتیجه‌گرا','تعامل‌محور','ساختارمند']
+      });
+      logAudit(`افزودن سؤال جدید در دسته ${CAT_LABELS[cat]}`); closeModal(); renderQBank(); toast('سؤال با موفقیت اضافه شد.');
+    }
+
+    function deleteQuestion(id) {
+      db.questions = db.questions.filter(q => q.id !== id);
+      logAudit(`حذف سؤال ${id} از بانک سؤالات`); renderQBank(); toast('سؤال حذف شد.');
+    }
+
+    function openAddDeptModal() {
+      openModal('افزودن رسته / واحد سازمانی جدید', `
+        <div class="form-group"><label>نام واحد / رسته</label><input id="ndName" class="input" /></div>
+        <div class="form-group"><label>نام مدیر واحد</label><input id="ndMgr" class="input" /></div>
+        <button class="btn btn-primary" onclick="saveNewDept()">ثبت واحد</button>
+      `);
+    }
+    function saveNewDept() {
+      const name = document.getElementById('ndName').value.trim();
+      if (!name) return toast('نام واحد الزامی است.');
+      db.departments.push({ id: 'd_' + Date.now(), name, manager: document.getElementById('ndMgr').value.trim() || '—' });
+      logAudit(`افزودن واحد جدید: ${name}`); closeModal(); renderQBank(); toast('واحد جدید اضافه شد.');
+    }
+
+    function openAddMajorModal() {
+      openModal('افزودن رشته تحصیلی جدید', `
+        <div class="form-group"><label>نام رشته تحصیلی</label><input id="nmName" class="input" placeholder="مثلاً: مهندسی مواد و متالورژی" /></div>
+        <button class="btn btn-primary" onclick="saveNewMajor()">ثبت رشته</button>
+      `);
+    }
+    function saveNewMajor() {
+      const name = document.getElementById('nmName').value.trim();
+      if (!name) return toast('نام رشته الزامی است.');
+      db.majors.push({ id: 'maj_' + Date.now(), name });
+      logAudit(`افزودن رشته تحصیلی جدید: ${name}`); closeModal(); renderQBank(); toast('رشته جدید اضافه شد.');
+    }
+
+    // گزارش‌ها و خروجی اکسل (.xlsx)
+    function exportExpertsExcel() {
+      const rows = getVisibleExperts().map(e => {
+        const s = e.scores || {}; const a = analyzeExpert(e);
+        return {
+          'نام و نام خانوادگی': e.fullName, 'سمت': e.position, 'واحد': getDeptName(e.deptId), 'رشته تحصیلی': getMajorName(e.majorId),
+          'نوع پرونده': e.roleType === 'guest' ? 'مهمان' : 'کارشناس', 'جنبه شغلی (%)': s.job_role || 0,
+          'دانش رشته (%)': s.major || 0, 'رفتار سازمانی (%)': s.org_behavior || 0,
+          'الگوی رفتاری': s.behavior_pattern || '', 'تیپ شخصیتی': s.personality || '',
+          'تناسب توانمندی با شغل': a.skillFit, 'تناسب روحیه با شغل': a.moodFit,
+          'آمادگی ارتقا': a.promo, 'نیازهای آموزشی پیشنهادی': a.trainings.join(' | ')
+        };
+      });
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Experts_Analysis');
+      XLSX.writeFile(wb, `Arman_Experts_Report_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+
+    function exportSubmissionsExcel() {
+      const rows = db.submissions.map(s => ({
+        'نام': s.expertName, 'نوع آزمون': CAT_LABELS[s.category], 'نتیجه': s.result,
+        'زمان ثبت': new Date(s.timestamp).toLocaleString('fa-IR')
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Quiz_Results');
+      XLSX.writeFile(wb, `Arman_Quiz_Results_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+
+    function renderReports() {
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card">
+          <div class="flex-between" style="margin-bottom:14px;">
+            <h3 style="margin:0;">گزارش جامع مدیریتی و خروجی‌ها</h3>
+            <div class="flex no-print">
+              <button class="btn btn-success" onclick="exportExpertsExcel()">📥 خروجی اکسل تحلیل کارشناسان</button>
+              <button class="btn btn-outline" onclick="exportSubmissionsExcel()">📥 خروجی اکسل نتایج آزمون‌ها</button>
+              <button class="btn btn-primary" onclick="window.print()">🖨️ چاپ / PDF</button>
+              <button class="btn btn-outline" onclick="exportBackupJSON()">⬇️ پشتیبان JSON</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>واحد سازمانی</th><th>مدیر واحد</th><th>تعداد پرونده</th><th>میانگین شغلی</th><th>میانگین رفتار سازمانی</th></tr></thead>
+              <tbody>
+                ${db.departments.map(d => {
+                  const items = db.experts.filter(e => e.deptId === d.id);
+                  const aj = items.length ? Math.round(items.reduce((s, x) => s + ((x.scores||{}).job_role||0), 0) / items.length) : 0;
+                  const ao = items.length ? Math.round(items.reduce((s, x) => s + ((x.scores||{}).org_behavior||0), 0) / items.length) : 0;
+                  return `<tr><td><strong>${d.name}</strong></td><td>${d.manager}</td><td>${items.length}</td><td>${aj}%</td><td>${ao}%</td></tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSettings() {
+      const isAdmin = ['admin', 'hr'].includes(currentUser.role);
+      document.getElementById('pageContent').innerHTML = `
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="flex-between" style="margin-bottom:12px;">
+              <h3 style="margin:0;">مدیریت کاربران (بدون نیاز به ایمیل)</h3>
+              ${isAdmin ? `<button class="btn btn-primary btn-sm" onclick="openAddUserModal()">+ کاربر جدید</button>` : ''}
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>شناسه</th><th>نام</th><th>نقش</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+                <tbody>
+                  ${db.users.map(u => `<tr>
+                    <td><strong>${u.username}</strong></td><td>${u.fullName}</td><td>${ROLES[u.role]}</td>
+                    <td>${u.active ? '<span class="badge b-green">فعال</span>' : '<span class="badge b-red">غیرفعال</span>'}</td>
+                    <td>${isAdmin && u.username !== 'admin' ? `<button class="btn btn-outline btn-sm" onclick="toggleUserActive('${u.id}')">${u.active?'غیرفعال':'فعال'}</button> <button class="btn btn-outline btn-sm" onclick="resetUserPass('${u.id}')">ریست رمز</button>` : '—'}</td>
+                  </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">سوابق امنیتی (Audit Log)</h3>
+            <div style="max-height:320px;overflow-y:auto;">
+              ${db.auditLogs.slice(0, 30).map(l => `<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;"><strong>${l.actor}</strong>: ${l.action}<div class="muted" style="font-size:11px;">${new Date(l.time).toLocaleString('fa-IR')}</div></div>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAddUserModal() {
+      openModal('ایجاد حساب کاربری جدید', `
+        <div class="form-group"><label>شناسه کاربری (لاتین)</label><input id="nuUser" class="input" /></div>
+        <div class="form-group"><label>رمز عبور اولیه</label><input id="nuPass" class="input" type="password" value="123456" /></div>
+        <div class="form-group"><label>نام و نام خانوادگی</label><input id="nuName" class="input" /></div>
+        <div class="form-group"><label>نقش کاربری</label><select id="nuRole" class="select"><option value="expert">کارشناس</option><option value="guest">مهمان</option><option value="manager">مدیر واحد</option><option value="hr">ادمین منابع انسانی</option></select></div>
+        <div class="form-group"><label>واحد</label><select id="nuDept" class="select"><option value="">—</option>${db.departments.map(d => `<option value="${d.id}">${d.name}</option>`).join('')}</select></div>
+        <button class="btn btn-primary" onclick="saveNewUser()">ایجاد حساب</button>
+      `);
+    }
+    function saveNewUser() {
+      const username = document.getElementById('nuUser').value.trim();
+      const password = document.getElementById('nuPass').value;
+      const fullName = document.getElementById('nuName').value.trim();
+      if (!username || !password || !fullName) return toast('تمام فیلدها را پر کنید.');
+      if (db.users.some(u => u.username === username)) return toast('این شناسه تکراری است.');
+      db.users.push({ id: 'u_' + Date.now(), username, password, fullName, role: document.getElementById('nuRole').value, deptId: document.getElementById('nuDept').value || null, active: true, mustChangePass: true, createdAt: new Date().toISOString() });
+      logAudit(`ایجاد کاربر جدید: ${username}`); closeModal(); renderSettings(); toast('کاربر ایجاد شد.');
+    }
+    function toggleUserActive(id) {
+      const u = db.users.find(x => x.id === id); if (!u) return;
+      u.active = !u.active; logAudit(`${u.active?'فعال':'غیرفعال'} کردن حساب ${u.username}`); renderSettings();
+    }
+    function resetUserPass(id) {
+      const u = db.users.find(x => x.id === id); if (!u) return;
+      u.password = '123456'; u.mustChangePass = true; logAudit(`بازنشانی رمز ${u.username}`); toast('رمز به 123456 تغییر یافت.');
+    }
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = `arman-talent-v2-backup-${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(url);
+    }
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('genericModal').classList.add('open');
+    }
+    function closeModal() { document.getElementById('genericModal').classList.remove('open'); }
+
+    if (currentUser && !currentUser.mustChangePass) enterApp();
+  </script>
+</body>
+</html>
