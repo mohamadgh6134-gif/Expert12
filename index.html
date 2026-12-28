@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سامانه مدیریت، ارزیابی و توسعه کارشناسان آرمان موتور (نسخه ۲)</title>
+  <title>سامانه مدیریت، ارزیابی و توسعه کارشناسان آرمان موتور (نسخه ۲ - کامل)</title>
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
@@ -72,23 +72,23 @@
     .btn-success { background: rgba(16,185,129,0.14); color: var(--success); }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
     th, td { padding: 11px 10px; border-bottom: 1px solid var(--border); text-align: right; font-size: 12.5px; vertical-align: middle; }
     th { color: var(--muted); font-weight: 600; background: var(--surface-alt); }
     tr:hover td { background: var(--surface-alt); }
-    .progress { width: 100%; height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; }
-    .progress-bar { height: 100%; background: var(--primary); border-radius: 999px; }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     .tab-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--muted); cursor: pointer; font-size: 13px; font-weight: 600; }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto; background: var(--surface); border-radius: 20px; padding: 24px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+    .modal { width: 100%; max-width: 760px; max-height: 90vh; overflow-y: auto; background: var(--surface); border-radius: 20px; padding: 24px; border: 1px solid var(--border); box-shadow: var(--shadow); }
     .toast { position: fixed; bottom: 20px; left: 20px; z-index: 80; background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 13px; box-shadow: var(--shadow); display: none; }
     .hidden { display: none !important; }
     .muted { color: var(--muted); }
     .flex { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .option-card { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; background: var(--surface-alt); }
+    .option-card:hover { border-color: var(--primary); }
     @media (max-width: 1024px) { .grid-4, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 768px) { .sidebar { transform: translateX(100%); } .sidebar.open { transform: translateX(0); } .main-area { margin-right: 0; padding: 14px; } .mobile-menu-btn { display: inline-flex; } .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
     @media print { .sidebar, .topbar, .no-print { display: none !important; } .main-area { margin: 0 !important; padding: 0 !important; } .card { box-shadow: none !important; break-inside: avoid; } }
@@ -167,6 +167,7 @@
             <option value="emerald">تم سبز زمردی</option>
             <option value="royal">تم بنفش اقیانوسی</option>
           </select>
+          <button class="btn btn-outline btn-sm" onclick="syncCloudCollections(true)">🔄 همگام‌سازی ابری</button>
           <span class="badge b-green">متصل به Firebase (amc-qc)</span>
         </div>
       </header>
@@ -203,8 +204,7 @@
 
     const DEFAULT_EMAIL_DOMAIN = 'armanmotor.local';
     const USERNAME_EMAIL_MAP = {};
-
-    const STORAGE_KEY = 'arman_talent_hub_v2_data';
+    const STORAGE_KEY = 'arman_talent_hub_v2_data_full';
     const THEME_KEY = 'arman_talent_hub_v2_theme';
 
     const ROLES = {
@@ -215,6 +215,47 @@
       expert: 'کارشناس',
       guest: 'مهمان (متقاضی جذب)'
     };
+
+    const CAT_LABELS = {
+      behavior_pattern: 'روانشناسی الگوهای رفتاری',
+      personality: 'تیپ شخصیتی',
+      org_behavior: 'رفتار سازمانی',
+      job_role: 'جنبه‌های شغلی (رسته)',
+      major: 'رشته تحصیلی'
+    };
+
+    const INITIAL_QUESTIONS = [
+      { id: 'q1', category: 'behavior_pattern', text: 'در مواجهه با مغایرت ناگهانی در خط تولید چه واکنشی دارید؟', options: [
+        { label: 'ثبت سریع داده‌ها، ریشه‌یابی ساختارمند و توقف کنترل‌شده', score: 95, tag: 'ساختارمند و تحلیلی' },
+        { label: 'هماهنگی فوری با سرپرست و تیم برای رفع موقت', score: 80, tag: 'تعاملی و عملیاتی' },
+        { label: 'بررسی چند سناریو پیش از تصمیم‌گیری', score: 75, tag: 'محتاط' },
+        { label: 'انتظار برای دستور صریح مافوق', score: 45, tag: 'منفعل' }
+      ]},
+      { id: 'q2', category: 'personality', text: 'کدام ویژگی در کار روزانه شما پررنگ‌تر است؟', options: [
+        { label: 'دقت وسواس‌گونه در چک‌لیست‌ها و مستندات', score: 92, tag: 'دقت بالا' },
+        { label: 'هدایت جلسه، تقسیم کار و پیگیری نتیجه', score: 90, tag: 'رهبری' },
+        { label: 'تولید ایده‌های بهبود فرآیند و ابزار', score: 85, tag: 'خلاق و نوآور' },
+        { label: 'آرامش در فشار کاری و حل تعارض', score: 82, tag: 'متعادل' }
+      ]},
+      { id: 'q3', category: 'org_behavior', text: 'در صورت اختلاف‌نظر بین واحد کیفیت و تولید چگونه عمل می‌کنید؟', options: [
+        { label: 'مستندسازی شواهد و برگزاری جلسه مشترک با معیارهای کیفی', score: 95, tag: 'حرفه‌ای' },
+        { label: 'ارجاع فوری به مدیر واحد بدون مذاکره اولیه', score: 65, tag: 'رسمی' },
+        { label: 'امتیازدهی توافقی برای حفظ روابط', score: 72, tag: 'سازش‌کار' },
+        { label: 'نادیده گرفتن مغایرت جزئی', score: 35, tag: 'کم‌دقت' }
+      ]},
+      { id: 'q4', category: 'job_role', text: 'تسلط شما بر ابزارهای کنترلی (کنترل‌پلان، PFMEA، AQL و گزارش‌دهی) در چه سطحی است؟', options: [
+        { label: 'کاملاً مسلط و قادر به آموزش به دیگران', score: 96, tag: 'ارشد' },
+        { label: 'مسلط در اجرای روزانه با راهنمایی جزئی', score: 82, tag: 'میان‌رده' },
+        { label: 'آشنایی پایه و نیازمند تمرین عملی', score: 64, tag: 'مقدماتی' },
+        { label: 'نیازمند آموزش صفر تا صد', score: 40, tag: 'تازه‌کار' }
+      ]},
+      { id: 'q5', category: 'major', text: 'چقدر از مفاهیم رشته تحصیلی خود را در تحلیل‌های مهندسی و بهبود به کار می‌گیرید؟', options: [
+        { label: 'بسیار زیاد (مدل‌سازی، تحلیل آماری و بهینه‌سازی)', score: 94, tag: 'عالی' },
+        { label: 'زیاد (در پروژه‌های خاص و گزارش‌ها)', score: 80, tag: 'خوب' },
+        { label: 'متوسط', score: 65, tag: 'متوسط' },
+        { label: 'کم', score: 45, tag: 'ضعیف' }
+      ]}
+    ];
 
     const DEFAULT_DATA = {
       departments: [
@@ -229,28 +270,29 @@
         { id: 'mech', name: 'مهندسی مکانیک' },
         { id: 'ie', name: 'مهندسی صنایع' }
       ],
-      questions: [],
+      questions: INITIAL_QUESTIONS,
       experts: [],
       submissions: [],
+      usersMeta: [],
       auditLogs: []
-    };
-
-    const CAT_LABELS = {
-      behavior_pattern: 'روانشناسی الگوهای رفتاری',
-      personality: 'تیپ شخصیتی',
-      org_behavior: 'رفتار سازمانی',
-      job_role: 'جنبه‌های شغلی (رسته)',
-      major: 'رشته تحصیلی'
     };
 
     let db = loadLocalDB();
     let currentUser = null;
     let charts = [];
+    let qbankFilter = 'all';
 
     function loadLocalDB() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return { ...DEFAULT_DATA, ...JSON.parse(raw) };
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            ...DEFAULT_DATA,
+            ...parsed,
+            questions: (parsed.questions && parsed.questions.length) ? parsed.questions : INITIAL_QUESTIONS
+          };
+        }
       } catch (e) {}
       return structuredClone(DEFAULT_DATA);
     }
@@ -277,8 +319,15 @@
       return `${clean}@${DEFAULT_EMAIL_DOMAIN}`;
     }
 
-    function isAdminRole(role) {
-      return ['super_admin', 'admin', 'hr'].includes(role);
+    function isAdminRole(role) { return ['super_admin', 'admin', 'hr'].includes(role); }
+    function canManageBank(role) { return ['super_admin', 'admin', 'hr', 'manager'].includes(role); }
+
+    async function fetchUserProfile(uid) {
+      const uDoc = await dbCloud.collection('users').doc(uid).get().catch(() => null);
+      if (uDoc && uDoc.exists) return { source: 'users', ...uDoc.data() };
+      const hrDoc = await dbCloud.collection('hr_users').doc(uid).get().catch(() => null);
+      if (hrDoc && hrDoc.exists) return { source: 'hr_users', ...hrDoc.data() };
+      return {};
     }
 
     async function handleLogin() {
@@ -292,14 +341,11 @@
       try {
         const cred = await auth.signInWithEmailAndPassword(email, password);
         const uid = cred.user.uid;
-        const docSnap = await dbCloud.collection('users').doc(uid).get();
-        const profile = docSnap.exists ? docSnap.data() : {};
-
+        const profile = await fetchUserProfile(uid);
         if (profile.active === false) {
           await auth.signOut();
           return toast('حساب کاربری شما غیرفعال است.');
         }
-
         currentUser = {
           uid,
           email: cred.user.email,
@@ -308,34 +354,37 @@
           deptId: profile.unitId || profile.deptId || null,
           active: profile.active !== false
         };
-
         await syncCloudCollections();
         enterApp();
       } catch (err) {
-        const code = err && err.code ? err.code : '';
-        if (code === 'auth/invalid-credential' || code === 'auth/user-not-found' || code === 'auth/wrong-password') {
-          toast('حساب کاربری یا رمز عبور اشتباه است.');
-        } else if (code === 'auth/network-request-failed') {
-          toast('خطای شبکه در اتصال به Firebase.');
-        } else {
-          toast('خطای ورود: ' + (err.message || code));
-        }
+        toast('خطای ورود: ' + (err.message || err.code));
       } finally {
         btn.disabled = false; btn.textContent = 'ورود به سامانه';
       }
     }
 
-    async function syncCloudCollections() {
+    async function syncCloudCollections(showToast = false) {
       try {
-        const [expSnap, subSnap, qSnap] = await Promise.all([
+        const [expSnap, subSnap, qSnap, usersSnap, hrUsersSnap] = await Promise.all([
           dbCloud.collection('experts').get().catch(() => null),
-          dbCloud.collection('submissions').orderBy('timestamp', 'desc').limit(100).get().catch(() => null),
-          dbCloud.collection('questions').get().catch(() => null)
+          dbCloud.collection('submissions').orderBy('timestamp', 'desc').limit(200).get().catch(() => null),
+          dbCloud.collection('questions').get().catch(() => null),
+          dbCloud.collection('users').get().catch(() => null),
+          dbCloud.collection('hr_users').get().catch(() => null)
         ]);
         if (expSnap && !expSnap.empty) db.experts = expSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         if (subSnap && !subSnap.empty) db.submissions = subSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         if (qSnap && !qSnap.empty) db.questions = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const usersMap = new Map();
+        if (hrUsersSnap) hrUsersSnap.docs.forEach(d => usersMap.set(d.id, { uid: d.id, collection: 'hr_users', ...d.data() }));
+        if (usersSnap) usersSnap.docs.forEach(d => usersMap.set(d.id, { uid: d.id, collection: 'users', ...d.data() }));
+        db.usersMeta = Array.from(usersMap.values());
         saveLocalDB();
+        if (showToast) {
+          toast('همگام‌سازی با Firebase انجام شد.');
+          const activeBtn = document.querySelector('.nav-btn.active');
+          if (activeBtn) navigate(activeBtn.dataset.page);
+        }
       } catch (_) {}
     }
 
@@ -357,8 +406,7 @@
 
     auth.onAuthStateChanged(async (user) => {
       if (user && !currentUser) {
-        const docSnap = await dbCloud.collection('users').doc(user.uid).get().catch(() => null);
-        const profile = docSnap && docSnap.exists ? docSnap.data() : {};
+        const profile = await fetchUserProfile(user.uid);
         if (profile.active === false) { await auth.signOut(); return; }
         currentUser = {
           uid: user.uid,
@@ -373,10 +421,24 @@
       }
     });
 
+    async function addAuditLog(action, details) {
+      const entry = {
+        id: 'log_' + Date.now(),
+        actor: currentUser ? currentUser.email : 'system',
+        action,
+        details,
+        timestamp: new Date().toISOString()
+      };
+      db.auditLogs.unshift(entry);
+      saveLocalDB();
+      await dbCloud.collection('audit_logs').doc(entry.id).set(entry).catch(() => {});
+    }
+
     function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
     function getDeptName(id) { return (db.departments.find(x => x.id === id) || {}).name || 'نامشخص'; }
     function getMajorName(id) { return (db.majors.find(x => x.id === id) || {}).name || 'نامشخص'; }
     function getVisibleExperts() {
+      if (!currentUser) return [];
       if (isAdminRole(currentUser.role)) return db.experts;
       if (currentUser.role === 'manager') return db.experts.filter(e => e.deptId === currentUser.deptId);
       return db.experts.filter(e => e.email === currentUser.email || e.fullName === currentUser.fullName);
@@ -411,7 +473,29 @@
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
       document.getElementById('sidebar').classList.remove('open');
       clearCharts();
-      const map = { dashboard: renderDashboard, experts: renderExperts, assessments: renderAssessments, growth: renderGrowth, training: renderTraining, qbank: renderQBank, reports: renderReports, settings: renderSettings };
+      const titles = {
+        dashboard: ['نمای کلی مدیریتی', 'خلاصه وضعیت واحد فنی و مهندسی آرمان موتور'],
+        experts: ['مدیریت کارشناسان', 'ثبت، ویرایش، حذف و بررسی پرونده کارشناسان'],
+        assessments: ['ارزیابی ۵بُعدی و آزمون‌ها', 'اجرای آزمون‌های تخصصی، رفتاری و ثبت نتایج'],
+        growth: ['رشد، تناسب و ارتقا', 'تحلیل تناسب شغلی، روحیه و آمادگی ارتقا'],
+        training: ['نیازسنجی آموزشی', 'پیشنهاد دوره‌های آموزشی مبتنی بر شکاف امتیاز'],
+        qbank: ['مدیریت بانک سؤالات', 'افزودن، ویرایش و دسته‌بندی سؤالات ارزیابی'],
+        reports: ['گزارش‌ها و خروجی اکسل', 'گزارش‌گیری و خروجی XLSX / چاپ'],
+        settings: ['تنظیمات و مدیریت کاربران', 'مدیریت نقش‌ها، واحدها و سوابق ممیزی']
+      };
+      const [t, s] = titles[page] || ['سامانه', ''];
+      document.getElementById('pageTitle').textContent = t;
+      document.getElementById('pageSubtitle').textContent = s;
+      const map = {
+        dashboard: renderDashboard,
+        experts: renderExperts,
+        assessments: renderAssessments,
+        growth: renderGrowth,
+        training: renderTraining,
+        qbank: renderQBank,
+        reports: renderReports,
+        settings: renderSettings
+      };
       map[page]();
     }
 
@@ -451,30 +535,329 @@
 
     function renderExperts() {
       const list = getVisibleExperts();
+      const canEdit = isAdminRole(currentUser.role) || currentUser.role === 'manager';
       document.getElementById('pageContent').innerHTML = `
         <div class="card">
           <div class="flex-between" style="margin-bottom:14px;">
             <strong>پرونده کارشناسان (${list.length})</strong>
-            <button class="btn btn-outline btn-sm" onclick="exportExpertsExcel()">📥 اکسل</button>
+            <div class="flex">
+              ${canEdit ? '<button class="btn btn-primary btn-sm" onclick="openExpertModal()">+ پرونده جدید</button>' : ''}
+              <button class="btn btn-outline btn-sm" onclick="exportExpertsExcel()">📥 اکسل</button>
+            </div>
           </div>
-          <div class="table-wrap"><table><thead><tr><th>نام</th><th>واحد</th><th>شغلی</th><th>رفتاری</th><th>تناسب</th></tr></thead><tbody>
-            ${list.map(e => `<tr><td>${e.fullName}</td><td>${getDeptName(e.deptId)}</td><td>${(e.scores||{}).job_role||0}%</td><td>${(e.scores||{}).org_behavior||0}%</td><td><span class="badge ${analyzeExpert(e).skillBadge}">${analyzeExpert(e).skillFit}</span></td></tr>`).join('')}
+          <div class="table-wrap"><table><thead><tr><th>نام</th><th>ایمیل</th><th>واحد</th><th>رسته/مسیر</th><th>شغلی</th><th>رفتاری</th><th>تناسب</th><th>عملیات</th></tr></thead><tbody>
+            ${list.map(e => {
+              const an = analyzeExpert(e);
+              return `<tr>
+                <td><strong>${e.fullName || '—'}</strong></td>
+                <td class="muted">${e.email || '—'}</td>
+                <td>${getDeptName(e.deptId)}</td>
+                <td>${e.interestTrack || 'تخصصی'}</td>
+                <td>${(e.scores||{}).job_role||0}%</td>
+                <td>${(e.scores||{}).org_behavior||0}%</td>
+                <td><span class="badge ${an.skillBadge}">${an.skillFit}</span></td>
+                <td>
+                  <div class="flex">
+                    ${canEdit ? `<button class="btn btn-outline btn-sm" onclick="openExpertModal('${e.id}')">ویرایش</button>` : ''}
+                    ${isAdminRole(currentUser.role) ? `<button class="btn btn-danger btn-sm" onclick="deleteExpert('${e.id}')">حذف</button>` : ''}
+                  </div>
+                </td>
+              </tr>`;
+            }).join('') || '<tr><td colspan="8" style="text-align:center;">پرونده‌ای ثبت نشده است.</td></tr>'}
           </tbody></table></div>
         </div>`;
     }
 
+    function openExpertModal(id = null) {
+      const item = id ? db.experts.find(x => x.id === id) : null;
+      const scores = (item && item.scores) || {};
+      document.getElementById('modalTitle').textContent = item ? 'ویرایش پرونده کارشناس' : 'افزودن پرونده کارشناس';
+      document.getElementById('modalBody').innerHTML = `
+        <form onsubmit="saveExpert(event, '${id || ''}')">
+          <div class="grid grid-2">
+            <div class="form-group"><label>نام و نام خانوادگی</label><input id="expName" class="input" required value="${item ? (item.fullName || '') : ''}" /></div>
+            <div class="form-group"><label>ایمیل / شناسه</label><input id="expEmail" class="input" value="${item ? (item.email || '') : ''}" placeholder="name@armanmotor.local" /></div>
+            <div class="form-group"><label>واحد</label><select id="expDept" class="select">${db.departments.map(d => `<option value="${d.id}" ${item && item.deptId===d.id?'selected':''}>${d.name}</option>`).join('')}</select></div>
+            <div class="form-group"><label>رشته تحصیلی</label><select id="expMajor" class="select">${db.majors.map(m => `<option value="${m.id}" ${item && item.majorId===m.id?'selected':''}>${m.name}</option>`).join('')}</select></div>
+            <div class="form-group"><label>مسیر علاقه‌مندی</label><select id="expTrack" class="select"><option value="تخصصی" ${item && item.interestTrack==='تخصصی'?'selected':''}>تخصصی</option><option value="مدیریتی" ${item && item.interestTrack==='مدیریتی'?'selected':''}>مدیریتی</option></select></div>
+            <div class="form-group"><label>امتیاز شغلی (۰ تا ۱۰۰)</label><input id="expJob" class="input" type="number" min="0" max="100" value="${scores.job_role || 75}" /></div>
+            <div class="form-group"><label>امتیاز رفتار سازمانی (۰ تا ۱۰۰)</label><input id="expOrg" class="input" type="number" min="0" max="100" value="${scores.org_behavior || 75}" /></div>
+            <div class="form-group"><label>امتیاز رشته تحصیلی (۰ تا ۱۰۰)</label><input id="expMajScore" class="input" type="number" min="0" max="100" value="${scores.major || 75}" /></div>
+            <div class="form-group"><label>الگوی رفتاری</label><input id="expPattern" class="input" value="${scores.behavior_pattern || 'ساختارمند و تحلیلی'}" /></div>
+            <div class="form-group"><label>تیپ شخصیتی</label><input id="expPers" class="input" value="${scores.personality || 'دقت بالا'}" /></div>
+          </div>
+          <div class="flex" style="justify-content:flex-end; margin-top:12px;">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">انصراف</button>
+            <button type="submit" class="btn btn-primary">ذخیره در Firebase</button>
+          </div>
+        </form>
+      `;
+      openModal();
+    }
+
+    async function saveExpert(e, id) {
+      e.preventDefault();
+      const docId = id || ('exp_' + Date.now());
+      const record = {
+        id: docId,
+        fullName: document.getElementById('expName').value.trim(),
+        email: document.getElementById('expEmail').value.trim().toLowerCase(),
+        deptId: document.getElementById('expDept').value,
+        majorId: document.getElementById('expMajor').value,
+        interestTrack: document.getElementById('expTrack').value,
+        scores: {
+          job_role: Number(document.getElementById('expJob').value) || 0,
+          org_behavior: Number(document.getElementById('expOrg').value) || 0,
+          major: Number(document.getElementById('expMajScore').value) || 0,
+          behavior_pattern: document.getElementById('expPattern').value.trim(),
+          personality: document.getElementById('expPers').value.trim()
+        },
+        updatedAt: new Date().toISOString()
+      };
+      const idx = db.experts.findIndex(x => x.id === docId);
+      if (idx >= 0) db.experts[idx] = record; else db.experts.unshift(record);
+      saveLocalDB();
+      await dbCloud.collection('experts').doc(docId).set(record, { merge: true }).catch(err => toast('خطای ذخیره ابری: ' + err.message));
+      await addAuditLog(id ? 'update_expert' : 'create_expert', record.fullName);
+      closeModal();
+      toast('پرونده کارشناس ذخیره شد.');
+      renderExperts();
+    }
+
+    async function deleteExpert(id) {
+      if (!confirm('این پرونده حذف شود؟')) return;
+      db.experts = db.experts.filter(x => x.id !== id);
+      saveLocalDB();
+      await dbCloud.collection('experts').doc(id).delete().catch(() => {});
+      await addAuditLog('delete_expert', id);
+      toast('پرونده حذف شد.');
+      renderExperts();
+    }
+
     function renderAssessments() {
-      document.getElementById('pageContent').innerHTML = `<div class="card"><h3 style="margin-top:0;">سوابق آزمون‌ها</h3><div class="table-wrap"><table><thead><tr><th>نام</th><th>دسته</th><th>نتیجه</th></tr></thead><tbody>${db.submissions.map(s=>`<tr><td>${s.expertName}</td><td>${CAT_LABELS[s.category]||s.category}</td><td>${s.result}</td></tr>`).join('')||'<tr><td colspan="3">موردی ثبت نشده</td></tr>'}</tbody></table></div></div>`;
+      const experts = getVisibleExperts();
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card" style="margin-bottom:16px;">
+          <h3 style="margin-top:0;">شروع آزمون ارزیابی ۵بُعدی</h3>
+          <div class="grid grid-3">
+            <div class="form-group"><label>انتخاب کارشناس</label><select id="quizExpert" class="select">${experts.map(e => `<option value="${e.id}">${e.fullName}</option>`).join('')}</select></div>
+            <div class="form-group"><label>بُعد ارزیابی</label><select id="quizCat" class="select">${Object.entries(CAT_LABELS).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
+            <div class="form-group" style="display:flex;align-items:flex-end;"><button class="btn btn-primary" style="width:100%;" onclick="startQuiz()">شروع آزمون</button></div>
+          </div>
+          <div id="quizRunner"></div>
+        </div>
+        <div class="card"><h3 style="margin-top:0;">سوابق آزمون‌ها (${db.submissions.length})</h3><div class="table-wrap"><table><thead><tr><th>نام</th><th>دسته</th><th>امتیاز</th><th>نتیجه</th><th>تاریخ</th></tr></thead><tbody>${db.submissions.map(s=>`<tr><td>${s.expertName}</td><td>${CAT_LABELS[s.category]||s.category}</td><td>${s.score||0}%</td><td>${s.result}</td><td class="muted">${(s.timestamp||'').slice(0,10)}</td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center;">موردی ثبت نشده</td></tr>'}</tbody></table></div></div>
+      `;
     }
-    function renderGrowth() { document.getElementById('pageContent').innerHTML = `<div class="grid grid-3">${getVisibleExperts().map(e=>`<div class="card"><strong>${e.fullName}</strong><div class="muted" style="margin:6px 0;">${getDeptName(e.deptId)}</div><span class="badge ${analyzeExpert(e).promoBadge}">${analyzeExpert(e).promo}</span></div>`).join('')}</div>`; }
-    function renderTraining() { document.getElementById('pageContent').innerHTML = `<div class="card"><h3 style="margin-top:0;">نیازسنجی آموزشی</h3>${getVisibleExperts().map(e=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);"><strong>${e.fullName}:</strong> ${analyzeExpert(e).trainings.join('، ')}</div>`).join('')}</div>`; }
-    function renderQBank() { document.getElementById('pageContent').innerHTML = `<div class="card"><h3 style="margin-top:0;">بانک سؤالات (${db.questions.length})</h3></div>`; }
+
+    function startQuiz() {
+      const expId = document.getElementById('quizExpert').value;
+      const cat = document.getElementById('quizCat').value;
+      const qs = db.questions.filter(q => q.category === cat);
+      if (!qs.length) return toast('برای این دسته سؤالی ثبت نشده است.');
+      document.getElementById('quizRunner').innerHTML = `
+        <form onsubmit="submitQuiz(event, '${expId}', '${cat}')" style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px;">
+          ${qs.map((q, qi) => `
+            <div class="form-group">
+              <label>${qi + 1}. ${q.text}</label>
+              ${(q.options||[]).map((o, oi) => `
+                <label class="option-card">
+                  <input type="radio" name="q_${q.id}" value="${oi}" ${oi===0?'required':''} />
+                  <span>${o.label} <span class="badge b-blue">${o.tag || ''}</span></span>
+                </label>
+              `).join('')}
+            </div>
+          `).join('')}
+          <button type="submit" class="btn btn-success">ثبت نهایی و به‌روزرسانی پرونده</button>
+        </form>
+      `;
+    }
+
+    async function submitQuiz(e, expId, cat) {
+      e.preventDefault();
+      const qs = db.questions.filter(q => q.category === cat);
+      const exp = db.experts.find(x => x.id === expId);
+      let total = 0, tags = [];
+      qs.forEach(q => {
+        const chosen = document.querySelector(`input[name="q_${q.id}"]:checked`);
+        const opt = (q.options || [])[Number(chosen ? chosen.value : 0)] || { score: 0, tag: '' };
+        total += Number(opt.score || 0);
+        if (opt.tag) tags.push(opt.tag);
+      });
+      const avg = qs.length ? Math.round(total / qs.length) : 0;
+      const sub = {
+        id: 'sub_' + Date.now(),
+        expertId: expId,
+        expertName: exp ? exp.fullName : expId,
+        category: cat,
+        score: avg,
+        result: tags[0] || `${avg}%`,
+        timestamp: new Date().toISOString()
+      };
+      db.submissions.unshift(sub);
+      if (exp) {
+        exp.scores = exp.scores || {};
+        exp.scores[cat] = avg;
+        if (cat === 'behavior_pattern' && tags[0]) exp.scores.behavior_pattern = tags[0];
+        if (cat === 'personality' && tags[0]) exp.scores.personality = tags[0];
+        await dbCloud.collection('experts').doc(exp.id).set(exp, { merge: true }).catch(() => {});
+      }
+      saveLocalDB();
+      await dbCloud.collection('submissions').doc(sub.id).set(sub).catch(() => {});
+      toast('نتیجه آزمون ثبت شد.');
+      renderAssessments();
+    }
+
+    function renderGrowth() {
+      document.getElementById('pageContent').innerHTML = `<div class="grid grid-3">${getVisibleExperts().map(e => {
+        const an = analyzeExpert(e);
+        return `<div class="card"><strong>${e.fullName}</strong><div class="muted" style="margin:6px 0;">${getDeptName(e.deptId)}</div><div class="flex" style="margin-bottom:8px;"><span class="badge ${an.skillBadge}">${an.skillFit}</span><span class="badge ${an.moodBadge}">${an.moodFit}</span></div><span class="badge ${an.promoBadge}">${an.promo}</span></div>`;
+      }).join('') || '<div class="card">پرونده‌ای موجود نیست.</div>'}</div>`;
+    }
+
+    function renderTraining() {
+      document.getElementById('pageContent').innerHTML = `<div class="card"><h3 style="margin-top:0;">نیازسنجی آموزشی</h3>${getVisibleExperts().map(e => `<div style="padding:10px 0;border-bottom:1px solid var(--border);"><strong>${e.fullName}:</strong> ${analyzeExpert(e).trainings.join('، ')}</div>`).join('') || 'پرونده‌ای موجود نیست.'}</div>`;
+    }
+
+    function renderQBank() {
+      const canEdit = canManageBank(currentUser.role);
+      const list = qbankFilter === 'all' ? db.questions : db.questions.filter(q => q.category === qbankFilter);
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card">
+          <div class="flex-between" style="margin-bottom:12px;">
+            <div class="tabs" style="margin:0;">
+              <button class="tab-btn ${qbankFilter==='all'?'active':''}" onclick="qbankFilter='all';renderQBank()">همه (${db.questions.length})</button>
+              ${Object.entries(CAT_LABELS).map(([k,v]) => `<button class="tab-btn ${qbankFilter===k?'active':''}" onclick="qbankFilter='${k}';renderQBank()">${v}</button>`).join('')}
+            </div>
+            ${canEdit ? '<button class="btn btn-primary btn-sm" onclick="openQuestionModal()">+ افزودن سؤال</button>' : ''}
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>دسته</th><th>متن سؤال</th><th>تعداد گزینه</th><th>عملیات</th></tr></thead><tbody>
+            ${list.map(q => `<tr>
+              <td><span class="badge b-blue">${CAT_LABELS[q.category]||q.category}</span></td>
+              <td>${q.text}</td>
+              <td>${(q.options||[]).length}</td>
+              <td>${canEdit ? `<button class="btn btn-danger btn-sm" onclick="deleteQuestion('${q.id}')">حذف</button>` : '—'}</td>
+            </tr>`).join('')}
+          </tbody></table></div>
+        </div>
+      `;
+    }
+
+    function openQuestionModal() {
+      document.getElementById('modalTitle').textContent = 'افزودن سؤال جدید به بانک';
+      document.getElementById('modalBody').innerHTML = `
+        <form onsubmit="saveQuestion(event)">
+          <div class="form-group"><label>دسته</label><select id="qCat" class="select">${Object.entries(CAT_LABELS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+          <div class="form-group"><label>متن سؤال</label><textarea id="qText" class="textarea" rows="3" required></textarea></div>
+          <div class="grid grid-2">
+            <div class="form-group"><label>گزینه ۱ (امتیاز ۹۵)</label><input id="qOpt1" class="input" required value="عالی و ساختارمند" /></div>
+            <div class="form-group"><label>برچسب گزینه ۱</label><input id="qTag1" class="input" value="ساختارمند" /></div>
+            <div class="form-group"><label>گزینه ۲ (امتیاز ۷۰)</label><input id="qOpt2" class="input" required value="متوسط" /></div>
+            <div class="form-group"><label>برچسب گزینه ۲</label><input id="qTag2" class="input" value="متوسط" /></div>
+          </div>
+          <div class="flex" style="justify-content:flex-end;"><button type="submit" class="btn btn-primary">ذخیره سؤال</button></div>
+        </form>
+      `;
+      openModal();
+    }
+
+    async function saveQuestion(e) {
+      e.preventDefault();
+      const q = {
+        id: 'q_' + Date.now(),
+        category: document.getElementById('qCat').value,
+        text: document.getElementById('qText').value.trim(),
+        options: [
+          { label: document.getElementById('qOpt1').value.trim(), score: 95, tag: document.getElementById('qTag1').value.trim() },
+          { label: document.getElementById('qOpt2').value.trim(), score: 70, tag: document.getElementById('qTag2').value.trim() }
+        ]
+      };
+      db.questions.unshift(q);
+      saveLocalDB();
+      await dbCloud.collection('questions').doc(q.id).set(q).catch(() => {});
+      closeModal();
+      toast('سؤال ذخیره شد.');
+      renderQBank();
+    }
+
+    async function deleteQuestion(id) {
+      db.questions = db.questions.filter(q => q.id !== id);
+      saveLocalDB();
+      await dbCloud.collection('questions').doc(id).delete().catch(() => {});
+      toast('سؤال حذف شد.');
+      renderQBank();
+    }
+
     function exportExpertsExcel() {
-      const ws = XLSX.utils.json_to_sheet(getVisibleExperts().map(e => ({ نام: e.fullName, واحد: getDeptName(e.deptId), شغلی: (e.scores||{}).job_role||0 })));
-      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Experts'); XLSX.writeFile(wb, 'Experts.xlsx');
+      const rows = getVisibleExperts().map(e => {
+        const an = analyzeExpert(e);
+        return {
+          نام: e.fullName,
+          ایمیل: e.email,
+          واحد: getDeptName(e.deptId),
+          مسیر: e.interestTrack,
+          شغلی: (e.scores||{}).job_role||0,
+          رفتاری: (e.scores||{}).org_behavior||0,
+          تناسب: an.skillFit,
+          ارتقا: an.promo
+        };
+      });
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Experts');
+      XLSX.writeFile(wb, 'ArmanMotor_Experts.xlsx');
     }
-    function renderReports() { document.getElementById('pageContent').innerHTML = `<div class="card"><button class="btn btn-success" onclick="exportExpertsExcel()">📥 خروجی اکسل</button></div>`; }
-    function renderSettings() { document.getElementById('pageContent').innerHTML = `<div class="card"><strong>کاربر جاری:</strong> ${currentUser.email} <br><strong>نقش:</strong> ${currentUser.role} <br><strong>واحد:</strong> ${currentUser.deptId || '—'}</div>`; }
+
+    function renderReports() {
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card">
+          <h3 style="margin-top:0;">خروجی و گزارش‌گیری</h3>
+          <div class="flex">
+            <button class="btn btn-success" onclick="exportExpertsExcel()">📥 دانلود اکسل پرونده‌ها (.xlsx)</button>
+            <button class="btn btn-outline" onclick="window.print()">🖨️ چاپ گزارش</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSettings() {
+      const isSuper = isAdminRole(currentUser.role);
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card" style="margin-bottom:16px;">
+          <h3 style="margin-top:0;">اطلاعات حساب جاری</h3>
+          <div><strong>ایمیل:</strong> ${currentUser.email}</div>
+          <div><strong>نقش:</strong> ${ROLES[currentUser.role] || currentUser.role} (${currentUser.role})</div>
+          <div><strong>UID:</strong> <span class="muted">${currentUser.uid}</span></div>
+        </div>
+        ${isSuper ? `
+        <div class="card">
+          <h3 style="margin-top:0;">مدیریت نقش کاربران در Firestore (${db.usersMeta.length})</h3>
+          <div class="table-wrap"><table><thead><tr><th>UID</th><th>کالکشن</th><th>نام</th><th>نقش</th><th>وضعیت</th><th>تغییر نقش</th></tr></thead><tbody>
+            ${db.usersMeta.map(u => `<tr>
+              <td class="muted">${u.uid}</td>
+              <td><span class="badge b-blue">${u.collection}</span></td>
+              <td>${u.displayName || u.fullName || '—'}</td>
+              <td><strong>${u.role || 'expert'}</strong></td>
+              <td>${u.active === false ? 'غیرفعال' : 'فعال'}</td>
+              <td>
+                <select class="select" style="width:auto;padding:4px 8px;" onchange="updateUserRole('${u.uid}', '${u.collection}', this.value)">
+                  ${['super_admin','admin','hr','manager','expert'].map(r => `<option value="${r}" ${u.role===r?'selected':''}>${r}</option>`).join('')}
+                </select>
+              </td>
+            </tr>`).join('')}
+          </tbody></table></div>
+        </div>` : ''}
+      `;
+    }
+
+    async function updateUserRole(uid, colName, newRole) {
+      await dbCloud.collection(colName || 'users').doc(uid).set({ role: newRole, active: true }, { merge: true });
+      await addAuditLog('update_user_role', `${uid} -> ${newRole}`);
+      toast('نقش کاربر به‌روزرسانی شد.');
+      syncCloudCollections(true);
+    }
+
+    function openModal() { document.getElementById('genericModal').classList.add('open'); }
     function closeModal() { document.getElementById('genericModal').classList.remove('open'); }
   </script>
 </body>
