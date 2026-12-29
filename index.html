@@ -324,6 +324,7 @@
     }
 
     function normalizeUnitId(u) { return u ? String(u).trim().toLowerCase() : null; }
+    function getDocUnitId(d) { return normalizeUnitId(d?.deptId || d?.unitId) || ''; }
     function isSuperAdminRole(role) { return ['super_admin', 'admin'].includes(normalizeRole(role)); }
     function isHrRole(role) { return normalizeRole(role) === 'hr'; }
     function isAdminRole(role) { return isSuperAdminRole(role) || isHrRole(role); }
@@ -410,10 +411,7 @@
     function attachRealtimeListeners() {
       detachListeners();
       if (!currentUser) return;
-      const role = currentUser.role;
-      const isExam = isExamRole(role);
-      const canReadSubs = isAdminRole(role) || isManagerRole(role);
-      const health = { experts: 'pending', questions: 'pending', submissions: canReadSubs ? 'pending' : 'ok' };
+      const health = { experts: 'pending', questions: 'pending', submissions: 'pending' };
 
       const updateHealth = () => {
         const vals = Object.values(health);
@@ -430,38 +428,31 @@
         }
       };
 
-      const onSnapErr = (key, clearFn) => (err) => {
+      const onSnapErr = (key) => (err) => {
         console.error(`${key} snapshot error:`, err);
-        if (clearFn) clearFn();
         health[key] = (err && err.code === 'permission-denied') ? 'perm' : 'net';
         updateHealth();
       };
 
-      const expertsQuery = (isManagerRole(role) && currentUser.deptId)
-        ? dbCloud.collection('experts').where('deptId', '==', currentUser.deptId)
-        : dbCloud.collection('experts');
-
-      const u1 = expertsQuery.onSnapshot(snap => {
-        const rows = snap.docs.map(d => {
+      const u1 = dbCloud.collection('experts').onSnapshot(snap => {
+        db.experts = snap.docs.map(d => {
           const data = d.data() || {};
-          return { id: d.id, ...data, deptId: normalizeUnitId(data.deptId || data.unitId) || 'd1' };
+          const u = getDocUnitId(data) || 'd1';
+          return { id: d.id, ...data, deptId: u, unitId: u };
         });
-        db.experts = isManagerRole(role)
-          ? rows.filter(e => normalizeUnitId(e.deptId) === currentUser.deptId || e.createdByUid === currentUser.uid)
-          : rows;
         saveLocalDB();
         health.experts = 'ok';
         updateHealth();
         rerenderIfNeeded(['dashboard', 'experts', 'growth', 'training', 'assessments']);
-      }, onSnapErr('experts', () => { db.experts = []; }));
+      }, onSnapErr('experts'));
 
       const u2 = dbCloud.collection('questions').onSnapshot(snap => {
         if (!snap.empty) {
-          db.questions = snap.docs.map(d => ({
-            id: d.id,
-            ...d.data(),
-            unitId: d.data().unitId ? String(d.data().unitId).trim().toLowerCase() : 'all'
-          }));
+          db.questions = snap.docs.map(d => {
+            const data = d.data() || {};
+            const u = normalizeUnitId(data.unitId || data.deptId) || 'all';
+            return { id: d.id, ...data, unitId: u };
+          });
           saveLocalDB();
         }
         health.questions = 'ok';
@@ -469,66 +460,58 @@
         rerenderIfNeeded(['qbank', 'dashboard']);
       }, onSnapErr('questions'));
 
-      unsubscribes.push(u1, u2);
+      const u3 = dbCloud.collection('submissions').onSnapshot(snap => {
+        const rows = snap.docs.map(d => {
+          const data = d.data() || {};
+          const u = getDocUnitId(data);
+          return { id: d.id, ...data, unitId: u, deptId: u };
+        });
+        rows.sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
+        db.submissions = rows.slice(0, 300);
+        saveLocalDB();
+        health.submissions = 'ok';
+        updateHealth();
+        rerenderIfNeeded(['assessments', 'dashboard']);
+      }, onSnapErr('submissions'));
 
-      if (canReadSubs && !isExam) {
-        const u3 = dbCloud.collection('submissions').orderBy('timestamp', 'desc').limit(300).onSnapshot(snap => {
-          const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          db.submissions = isManagerRole(role)
-            ? rows.filter(s => normalizeUnitId(s.unitId) === currentUser.deptId)
-            : rows;
-          saveLocalDB();
-          health.submissions = 'ok';
-          updateHealth();
-          rerenderIfNeeded(['assessments', 'dashboard']);
-        }, onSnapErr('submissions', () => { db.submissions = []; }));
-        unsubscribes.push(u3);
-      } else {
-        db.submissions = [];
-      }
+      unsubscribes.push(u1, u2, u3);
       updateHealth();
     }
 
     async function syncCloudCollections(showToast = false) {
       if (!currentUser) return;
       const role = currentUser.role;
-      const canReadSubs = isAdminRole(role) || isManagerRole(role);
       const canReadUsers = isSuperAdminRole(role);
       try {
-        const expertsQuery = (isManagerRole(role) && currentUser.deptId)
-          ? dbCloud.collection('experts').where('deptId', '==', currentUser.deptId)
-          : dbCloud.collection('experts');
-
         const [expSnap, subSnap, qSnap, usersSnap, hrUsersSnap] = await Promise.all([
-          expertsQuery.get().catch(() => null),
-          canReadSubs ? dbCloud.collection('submissions').orderBy('timestamp', 'desc').limit(300).get().catch(() => null) : Promise.resolve(null),
+          dbCloud.collection('experts').get().catch(() => null),
+          dbCloud.collection('submissions').get().catch(() => null),
           dbCloud.collection('questions').get().catch(() => null),
           canReadUsers ? dbCloud.collection('users').get().catch(() => null) : Promise.resolve(null),
           canReadUsers ? dbCloud.collection('hr_users').get().catch(() => null) : Promise.resolve(null)
         ]);
         if (expSnap) {
-          const rows = expSnap.docs.map(d => {
+          db.experts = expSnap.docs.map(d => {
             const data = d.data() || {};
-            return { id: d.id, ...data, deptId: normalizeUnitId(data.deptId || data.unitId) || 'd1' };
+            const u = getDocUnitId(data) || 'd1';
+            return { id: d.id, ...data, deptId: u, unitId: u };
           });
-          db.experts = isManagerRole(role)
-            ? rows.filter(e => normalizeUnitId(e.deptId) === currentUser.deptId || e.createdByUid === currentUser.uid)
-            : rows;
         }
         if (subSnap) {
-          const rows = subSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-          db.submissions = isManagerRole(role)
-            ? rows.filter(s => normalizeUnitId(s.unitId) === currentUser.deptId)
-            : rows;
-        } else {
-          db.submissions = [];
+          const rows = subSnap.docs.map(d => {
+            const data = d.data() || {};
+            const u = getDocUnitId(data);
+            return { id: d.id, ...data, unitId: u, deptId: u };
+          });
+          rows.sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
+          db.submissions = rows.slice(0, 300);
         }
         if (qSnap && !qSnap.empty) {
-          db.questions = qSnap.docs.map(d => ({
-            id: d.id,
-            ...d.data(),
-            unitId: d.data().unitId ? String(d.data().unitId).trim().toLowerCase() : 'all'
-          }));
+          db.questions = qSnap.docs.map(d => {
+            const data = d.data() || {};
+            const u = normalizeUnitId(data.unitId || data.deptId) || 'all';
+            return { id: d.id, ...data, unitId: u };
+          });
         }
         if (canReadUsers) {
           const usersMap = new Map();
@@ -587,7 +570,6 @@
       await auth.signOut();
       currentUser = null;
       selectedQuizExpertId = '';
-      db.submissions = [];
       db.usersMeta = [];
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
@@ -631,12 +613,19 @@
       if (!currentUser) return [];
       if (isAdminRole(currentUser.role) || isExamRole(currentUser.role)) return db.experts;
       if (isManagerRole(currentUser.role)) {
-        return db.experts.filter(e => {
-          const eUnit = normalizeUnitId(e.deptId || e.unitId);
-          return eUnit === currentUser.deptId || e.createdByUid === currentUser.uid;
-        });
+        return db.experts.filter(e => getDocUnitId(e) === currentUser.deptId);
       }
       return db.experts.filter(e => e.email === currentUser.email || e.fullName === currentUser.fullName);
+    }
+
+    function getVisibleSubmissions() {
+      if (!currentUser) return [];
+      if (isAdminRole(currentUser.role)) return db.submissions;
+      if (isManagerRole(currentUser.role)) {
+        const myExpertIds = new Set(getVisibleExperts().map(e => e.id));
+        return db.submissions.filter(s => getDocUnitId(s) === currentUser.deptId || myExpertIds.has(s.expertId));
+      }
+      return [];
     }
 
     function getVisibleQuestions() {
@@ -662,7 +651,7 @@
       if (skillAvg >= 78) { skillFit = 'هم‌راستا و قوی'; skillBadge = 'b-green'; }
       else if (skillAvg >= 60) { skillFit = 'نیازمند تطبیق و آموزش'; skillBadge = 'b-amber'; }
       let moodFit = 'نیازمند بررسی در مصاحبه', moodBadge = 'b-amber';
-      if (['d4','d5','d6'].includes(normalizeUnitId(e.deptId)) && (String(pattern).includes('ساختارمند') || String(pattern).includes('تحلیل') || String(pers).includes('دقت'))) { moodFit = 'بسیار مناسب ماهیت کنترل کیفیت'; moodBadge = 'b-green'; }
+      if (['d4','d5','d6'].includes(getDocUnitId(e)) && (String(pattern).includes('ساختارمند') || String(pattern).includes('تحلیل') || String(pers).includes('دقت'))) { moodFit = 'بسیار مناسب ماهیت کنترل کیفیت'; moodBadge = 'b-green'; }
       else if (org >= 75) { moodFit = 'قابل انطباق با فرهنگ واحد'; moodBadge = 'b-blue'; }
       let promo = 'مناسب حفظ جایگاه فعلی و پایش ۶ماهه', promoBadge = 'b-amber';
       if (job >= 82 && org >= 82 && (e.interestTrack === 'مدیریتی' || String(pers).includes('رهبری'))) { promo = 'آماده ارزیابی ارتقا به مسیر مدیریتی/سرپرستی'; promoBadge = 'b-green'; }
@@ -706,6 +695,9 @@
       const total = list.length;
       const avgJob = total ? Math.round(list.reduce((s, e) => s + Number((e.scores||{}).job_role || 0), 0) / total) : 0;
       const avgOrg = total ? Math.round(list.reduce((s, e) => s + Number((e.scores||{}).org_behavior || 0), 0) / total) : 0;
+      const deptsForChart = isManagerRole(currentUser.role) && currentUser.deptId
+        ? db.departments.filter(d => d.id === currentUser.deptId)
+        : db.departments;
       document.getElementById('pageContent').innerHTML = `
         <div class="grid grid-4" style="margin-bottom:18px;">
           <div class="card"><div class="kpi-label">کل پرونده‌های قابل مشاهده</div><div class="kpi-value">${total}</div></div>
@@ -719,7 +711,7 @@
         </div>`;
       charts.push(new Chart(document.getElementById('deptChart'), {
         type: 'bar',
-        data: { labels: db.departments.map(d => d.name.slice(0, 20)), datasets: [{ label: 'میانگین شغلی (%)', data: db.departments.map(d => { const items = list.filter(e => normalizeUnitId(e.deptId) === d.id); return items.length ? Math.round(items.reduce((s, x) => s + Number((x.scores||{}).job_role||0), 0)/items.length) : 0; }), backgroundColor: '#2563eb', borderRadius: 8 }] },
+        data: { labels: deptsForChart.map(d => d.name.slice(0, 22)), datasets: [{ label: 'میانگین شغلی (%)', data: deptsForChart.map(d => { const items = list.filter(e => getDocUnitId(e) === d.id); return items.length ? Math.round(items.reduce((s, x) => s + Number((x.scores||{}).job_role||0), 0)/items.length) : 0; }), backgroundColor: '#2563eb', borderRadius: 8 }] },
         options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
       }));
       charts.push(new Chart(document.getElementById('trackChart'), {
@@ -743,7 +735,7 @@
           <div class="table-wrap"><table><thead><tr><th>نام</th><th>واحد</th><th>رسته/مسیر</th><th>شغلی</th><th>رفتاری</th><th>تناسب</th><th>عملیات</th></tr></thead><tbody>
           ${list.map(e => {
             const an = analyzeExpert(e);
-            const canTouchExp = isAdminRole(currentUser.role) || (isManagerRole(currentUser.role) && normalizeUnitId(e.deptId) === currentUser.deptId);
+            const canTouchExp = isAdminRole(currentUser.role) || (isManagerRole(currentUser.role) && getDocUnitId(e) === currentUser.deptId);
             return `<tr>
               <td><strong>${e.fullName || '—'}</strong><div class="muted" style="font-size:11px;">${e.email || ''}</div></td>
               <td>${getDeptName(e.deptId)}</td>
@@ -753,7 +745,7 @@
               <td><span class="badge ${an.skillBadge}">${an.skillFit}</span></td>
               <td><div class="flex">
                 ${canTouchExp ? `<button class="btn btn-outline btn-sm" onclick="openExpertModal('${e.id}')">ویرایش</button>` : ''}
-                ${isSuperAdminRole(currentUser.role) ? `<button class="btn btn-danger btn-sm" onclick="deleteExpert('${e.id}')">حذف</button>` : ''}
+                ${canTouchExp ? `<button class="btn btn-danger btn-sm" onclick="deleteExpert('${e.id}')">حذف</button>` : ''}
               </div></td>
             </tr>`;
           }).join('') || '<tr><td colspan="7" style="text-align:center;">پرونده‌ای ثبت نشده است.</td></tr>'}
@@ -765,7 +757,7 @@
       assertRole(isAdminRole(currentUser.role) || isManagerRole(currentUser.role), 'فقط مدیران و ادمین امکان ثبت/ویرایش پرونده دارند.');
       const item = id ? db.experts.find(x => x.id === id) : null;
       const scores = (item && item.scores) || {};
-      const defaultDept = item ? normalizeUnitId(item.deptId) : (isManagerRole(currentUser.role) && currentUser.deptId ? currentUser.deptId : 'd1');
+      const defaultDept = item ? getDocUnitId(item) : (isManagerRole(currentUser.role) && currentUser.deptId ? currentUser.deptId : 'd1');
       const lockDept = isManagerRole(currentUser.role) && !!currentUser.deptId;
       document.getElementById('modalTitle').textContent = item ? 'ویرایش پرونده کارشناس' : 'افزودن پرونده کارشناس';
       document.getElementById('modalBody').innerHTML = `
@@ -825,7 +817,9 @@
     }
 
     async function deleteExpert(id) {
-      assertRole(isSuperAdminRole(currentUser.role), 'فقط مدیر کل امکان حذف پرونده را دارد.');
+      const exp = db.experts.find(x => x.id === id);
+      const canDel = isAdminRole(currentUser.role) || (isManagerRole(currentUser.role) && exp && getDocUnitId(exp) === currentUser.deptId);
+      assertRole(canDel, 'فقط امکان حذف کارشناسان واحد خودتان وجود دارد.');
       if (!confirm('این پرونده از Firebase حذف شود؟')) return;
       try {
         await dbCloud.collection('experts').doc(id).delete();
@@ -839,12 +833,12 @@
     function renderAssessments() {
       const allVisible = getVisibleExperts();
       const filteredExperts = allVisible.filter(e => {
-        const matchUnit = examUnitFilter === 'all' || normalizeUnitId(e.deptId) === examUnitFilter;
+        const matchUnit = examUnitFilter === 'all' || getDocUnitId(e) === examUnitFilter;
         const matchSearch = !examSearchQuery || String(e.fullName || '').toLowerCase().includes(examSearchQuery.toLowerCase());
         return matchUnit && matchSearch;
       });
       const isExam = isExamRole(currentUser.role);
-      const visibleSubs = isExam ? [] : db.submissions;
+      const visibleSubs = getVisibleSubmissions();
       document.getElementById('pageContent').innerHTML = `
         <div class="card" style="margin-bottom:16px;">
           <h3 style="margin-top:0;">۱. نام خود را انتخاب (تیک بزنید)</h3>
@@ -873,8 +867,11 @@
         ${!isExam && (isAdminRole(currentUser.role) || isManagerRole(currentUser.role)) ? `
         <div class="card">
           <h3 style="margin-top:0;">سوابق آزمون‌ها (${visibleSubs.length})</h3>
-          <div class="table-wrap"><table><thead><tr><th>نام</th><th>دسته</th><th>امتیاز</th><th>نتیجه</th><th>تعداد سؤال</th><th>روش ثبت</th><th>تاریخ</th></tr></thead><tbody>
-          ${visibleSubs.map(s=>`<tr><td>${s.expertName}</td><td>${CAT_LABELS[s.category]||s.category}</td><td><strong>${s.score||0}%</strong></td><td>${s.result || '—'}</td><td>${s.questionCount || '—'}</td><td><span class="badge ${s.submittedVia==='exam_kiosk'?'b-amber':'b-blue'}">${s.submittedVia==='exam_kiosk'?'کیوسک آزمون':'پنل'}</span></td><td class="muted">${(s.timestamp||'').slice(0,10)}</td></tr>`).join('')||'<tr><td colspan="7" style="text-align:center;">موردی ثبت نشده</td></tr>'}
+          <div class="table-wrap"><table><thead><tr><th>نام</th><th>واحد</th><th>دسته</th><th>امتیاز</th><th>نتیجه</th><th>تعداد سؤال</th><th>روش ثبت</th><th>تاریخ</th><th>عملیات</th></tr></thead><tbody>
+          ${visibleSubs.map(s=>{
+            const canDelSub = isAdminRole(currentUser.role) || (isManagerRole(currentUser.role) && getDocUnitId(s) === currentUser.deptId);
+            return `<tr><td>${s.expertName}</td><td>${getDeptName(s.unitId)}</td><td>${CAT_LABELS[s.category]||s.category}</td><td><strong>${s.score||0}%</strong></td><td>${s.result || '—'}</td><td>${s.questionCount || '—'}</td><td><span class="badge ${s.submittedVia==='exam_kiosk'?'b-amber':'b-blue'}">${s.submittedVia==='exam_kiosk'?'کیوسک آزمون':'پنل'}</span></td><td class="muted">${(s.timestamp||'').slice(0,10)}</td><td>${canDelSub ? `<button class="btn btn-danger btn-sm" onclick="deleteSubmission('${s.id}')">حذف</button>` : '—'}</td></tr>`;
+          }).join('')||'<tr><td colspan="9" style="text-align:center;">موردی ثبت نشده</td></tr>'}
           </tbody></table></div>
         </div>` : ''}`;
     }
@@ -883,7 +880,7 @@
       const expId = selectedQuizExpertId;
       if (!expId) return toast('لطفاً ابتدا نام کارشناس را تیک بزنید.', true);
       const exp = db.experts.find(x => x.id === expId);
-      const expUnit = exp ? normalizeUnitId(exp.deptId) : null;
+      const expUnit = exp ? getDocUnitId(exp) : null;
       const cat = document.getElementById('quizCat').value;
       const qs = db.questions.filter(q => {
         if (q.category !== cat) return false;
@@ -903,7 +900,7 @@
     async function submitQuiz(e, expId, cat) {
       e.preventDefault();
       const exp = db.experts.find(x => x.id === expId);
-      const expUnit = exp ? normalizeUnitId(exp.deptId) : null;
+      const expUnit = exp ? getDocUnitId(exp) : '';
       const qs = db.questions.filter(q => {
         if (q.category !== cat) return false;
         const qUnit = normalizeUnitId(q.unitId);
@@ -922,7 +919,8 @@
         id: 'sub_' + Date.now(),
         expertId: expId,
         expertName: exp ? exp.fullName : expId,
-        unitId: expUnit || '',
+        unitId: expUnit,
+        deptId: expUnit,
         category: cat,
         score: avg,
         result: topTag,
@@ -943,6 +941,20 @@
         toast(`آزمون با موفقیت ثبت شد! امتیاز: ${avg}% (${topTag})`);
       } catch (err) {
         toast('خطای ثبت آزمون در Firebase: ' + (err.code || err.message), true);
+      }
+    }
+
+    async function deleteSubmission(id) {
+      const sub = db.submissions.find(x => x.id === id);
+      const canDel = isAdminRole(currentUser.role) || (isManagerRole(currentUser.role) && sub && getDocUnitId(sub) === currentUser.deptId);
+      assertRole(canDel, 'فقط امکان حذف نتایج واحد خودتان وجود دارد.');
+      if (!confirm('این نتیجه آزمون حذف شود؟')) return;
+      try {
+        await dbCloud.collection('submissions').doc(id).delete();
+        await addAuditLog('delete_submission', id);
+        toast('نتیجه آزمون حذف شد.');
+      } catch (err) {
+        toast('خطای حذف نتیجه: ' + (err.code || err.message), true);
       }
     }
 
@@ -1031,10 +1043,12 @@
         if (!label) continue;
         options.push({ label, score: Number(document.getElementById(`qOptS_${i}`).value) || 0, tag: document.getElementById(`qOptT_${i}`).value.trim() });
       }
+      const finalUnit = isManagerRole(currentUser.role) ? currentUser.deptId : document.getElementById('qUnit').value;
       const q = {
         id: docId,
         category: document.getElementById('qCat').value,
-        unitId: isManagerRole(currentUser.role) ? currentUser.deptId : document.getElementById('qUnit').value,
+        unitId: finalUnit,
+        deptId: finalUnit,
         text: document.getElementById('qText').value.trim(),
         options,
         updatedByUid: currentUser.uid,
