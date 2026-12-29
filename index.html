@@ -11,28 +11,10 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
-    :root {
-      --bg: #f4f6fb; --surface: #ffffff; --surface-alt: #f8fafc; --text: #0f172a;
-      --muted: #64748b; --border: #e2e8f0; --primary: #2563eb; --primary-hover: #1d4ed8;
-      --primary-soft: #eff6ff; --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
-      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
-      --radius: 16px;
-    }
-    [data-theme="dark"] {
-      --bg: #0b1120; --surface: #131c31; --surface-alt: #1a2642; --text: #f1f5f9;
-      --muted: #94a3b8; --border: #263452; --primary: #3b82f6; --primary-hover: #60a5fa;
-      --primary-soft: rgba(59, 130, 246, 0.15); --shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.45);
-    }
-    [data-theme="emerald"] {
-      --bg: #f0fdf8; --surface: #ffffff; --surface-alt: #ecfdf5; --text: #064e3b;
-      --muted: #4b7365; --border: #d1fae5; --primary: #059669; --primary-hover: #047857;
-      --primary-soft: #d1fae5;
-    }
-    [data-theme="royal"] {
-      --bg: #f5f3ff; --surface: #ffffff; --surface-alt: #faf5ff; --text: #1e1b4b;
-      --muted: #635c8a; --border: #e9d5ff; --primary: #7c3aed; --primary-hover: #6d28d9;
-      --primary-soft: #ede9fe;
-    }
+    :root { --bg: #f4f6fb; --surface: #ffffff; --surface-alt: #f8fafc; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --primary: #2563eb; --primary-hover: #1d4ed8; --primary-soft: #eff6ff; --success: #10b981; --warning: #f59e0b; --danger: #ef4444; --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -4px rgba(15, 23, 42, 0.04); --radius: 16px; }
+    [data-theme="dark"] { --bg: #0b1120; --surface: #131c31; --surface-alt: #1a2642; --text: #f1f5f9; --muted: #94a3b8; --border: #263452; --primary: #3b82f6; --primary-hover: #60a5fa; --primary-soft: rgba(59, 130, 246, 0.15); --shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.45); }
+    [data-theme="emerald"] { --bg: #f0fdf8; --surface: #ffffff; --surface-alt: #ecfdf5; --text: #064e3b; --muted: #4b7365; --border: #d1fae5; --primary: #059669; --primary-hover: #047857; --primary-soft: #d1fae5; }
+    [data-theme="royal"] { --bg: #f5f3ff; --surface: #ffffff; --surface-alt: #faf5ff; --text: #1e1b4b; --muted: #635c8a; --border: #e9d5ff; --primary: #7c3aed; --primary-hover: #6d28d9; --primary-soft: #ede9fe; }
     * { box-sizing: border-box; font-family: 'Vazirmatn', system-ui, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; transition: background 0.25s, color 0.25s; }
     a, button, input, select, textarea { font-family: inherit; }
@@ -98,14 +80,11 @@
   </style>
 </head>
 <body>
-
-  <!-- Login Screen -->
   <div id="loginScreen" class="login-wrap">
     <div class="login-card">
       <div class="brand-badge">AM</div>
       <h2 style="text-align:center; margin:0 0 6px;">سامانه توسعه کارشناسان آرمان موتور</h2>
       <p class="muted" style="text-align:center; font-size:13px; margin:0 0 24px;">ارزیابی ۵بُعدی، تحلیل تناسب شغلی و روحیه، نیازسنجی آموزشی و مسیر رشد</p>
-
       <div class="form-group">
         <label>شناسه کاربری یا ایمیل</label>
         <input id="loginUsername" class="input" type="text" placeholder="مثلاً: d1.havoshki یا exam یا ایمیل کامل" autocomplete="username" />
@@ -115,7 +94,6 @@
         <input id="loginPassword" class="input" type="password" placeholder="رمز عبور خود را وارد کنید" autocomplete="current-password" />
       </div>
       <button id="loginBtn" class="btn btn-primary" style="width:100%; padding:12px;" onclick="handleLogin()">ورود به سامانه</button>
-
       <div class="flex" style="justify-content:center; margin-top:16px;">
         <button class="btn btn-outline btn-sm" onclick="setTheme('light')">روشن</button>
         <button class="btn btn-outline btn-sm" onclick="setTheme('dark')">تیره</button>
@@ -125,7 +103,6 @@
     </div>
   </div>
 
-  <!-- Main App -->
   <div id="appShell" class="app-shell hidden">
     <aside id="sidebar" class="sidebar">
       <div class="flex" style="padding:4px 6px 16px; border-bottom:1px solid var(--border); margin-bottom:10px;">
@@ -135,7 +112,6 @@
           <div class="muted" style="font-size:11px;">پورتال توسعه کارشناسان v3</div>
         </div>
       </div>
-
       <button class="nav-btn active" data-page="dashboard" onclick="navigate('dashboard')">📊 نمای کلی مدیریتی</button>
       <button class="nav-btn" data-page="experts" onclick="navigate('experts')">👥 مدیریت کارشناسان</button>
       <button class="nav-btn" data-page="assessments" onclick="navigate('assessments')">📝 ارزیابی ۵بُعدی و آزمون‌ها</button>
@@ -144,7 +120,6 @@
       <button class="nav-btn" data-page="qbank" onclick="navigate('qbank')">🗂️ مدیریت بانک سؤالات</button>
       <button class="nav-btn" data-page="reports" onclick="navigate('reports')">📑 گزارش‌ها و خروجی اکسل</button>
       <button class="nav-btn" data-page="settings" onclick="navigate('settings')">⚙️ تنظیمات و مدیریت کاربران</button>
-
       <div style="margin-top:auto; padding-top:14px; border-top:1px solid var(--border);">
         <div style="font-size:12px; padding:8px 10px; background:var(--surface-alt); border-radius:10px; margin-bottom:8px;">
           <div id="sidebarUserName" style="font-weight:700;">—</div>
@@ -179,7 +154,6 @@
     </main>
   </div>
 
-  <!-- Generic Modal -->
   <div id="genericModal" class="modal-backdrop">
     <div class="modal">
       <div class="flex-between" style="margin-bottom:16px;">
@@ -189,7 +163,6 @@
       <div id="modalBody"></div>
     </div>
   </div>
-
   <div id="toast" class="toast"></div>
 
   <script>
@@ -230,257 +203,47 @@
       major: 'رشته تحصیلی'
     };
 
-    // بانک سؤالات پیش‌فرض کامل (۸ سؤال در هر بُعد = ۴۰ سؤال)
     const INITIAL_QUESTIONS = [
-      // --- behavior_pattern (8) ---
-      { id: 'bp1', category: 'behavior_pattern', unitId: 'all', text: 'در مواجهه با مغایرت ناگهانی در خط تولید چه واکنشی دارید؟', options: [
-        { label: 'ثبت سریع داده‌ها، ریشه‌یابی ساختارمند و توقف کنترل‌شده', score: 95, tag: 'ساختارمند و تحلیلی' },
-        { label: 'هماهنگی فوری با سرپرست و تیم برای رفع موقت', score: 80, tag: 'تعاملی و عملیاتی' },
-        { label: 'بررسی چند سناریو پیش از تصمیم‌گیری', score: 75, tag: 'محتاط' },
-        { label: 'انتظار برای دستور صریح مافوق', score: 45, tag: 'منفعل' }
-      ]},
-      { id: 'bp2', category: 'behavior_pattern', unitId: 'all', text: 'وقتی حجم کار در یک روز به‌شدت زیاد می‌شود، چگونه اولویت‌بندی می‌کنید؟', options: [
-        { label: 'مرتب‌سازی بر اساس اثر بر کیفیت، ایمنی و زمان تحویل', score: 95, tag: 'ساختارمند' },
-        { label: 'انجام کارهای سریع‌تر برای کم کردن صف', score: 75, tag: 'چابک' },
-        { label: 'کمک گرفتن از همکاران و تقسیم کار', score: 82, tag: 'تیم‌محور' },
-        { label: 'شروع از اولین کاری که به دستم برسد', score: 50, tag: 'واکنشی' }
-      ]},
-      { id: 'bp3', category: 'behavior_pattern', unitId: 'all', text: 'در صورت دریافت بازخورد انتقادی از مدیر یا همکار، واکنش شما چیست؟', options: [
-        { label: 'شنیدن کامل، ثبت نکته و ارائه برنامه اصلاحی', score: 95, tag: 'رشدگرا' },
-        { label: 'پرسش برای روشن شدن جزئیات و ثمربخشی', score: 85, tag: 'تحلیلی' },
-        { label: 'پذیرش ظاهری اما دغدغه‌مندی ذهنی', score: 65, tag: 'حساس' },
-        { label: 'دفاع فوری از عملکرد خود', score: 45, tag: 'تدافعی' }
-      ]},
-      { id: 'bp4', category: 'behavior_pattern', unitId: 'all', text: 'برای پیگیری یک اقدام اصلاحی طولانی‌مدت معمولاً چه روشی دارید؟', options: [
-        { label: 'ثبت در لیست پیگیری با تاریخ و مسئول مشخص', score: 94, tag: 'منظم و پیگیر' },
-        { label: 'یادآوری دوره‌ای در جلسات تیمی', score: 82, tag: 'هماهنگ‌کننده' },
-        { label: 'پیگیری زمانی که یادم بیفتد یا سؤال شود', score: 60, tag: 'کم‌نظم' },
-        { label: 'واگذاری کامل بدون پیگیری', score: 40, tag: 'کم‌پیگیر' }
-      ]},
-      { id: 'bp5', category: 'behavior_pattern', unitId: 'all', text: 'اگر اطلاعات یک گزارش ناقص باشد، قبل از تصمیم‌گیری چه می‌کنید؟', options: [
-        { label: 'توقف تصمیم نهایی تا تکمیل و راستی‌آزمایی داده‌ها', score: 95, tag: 'دقیق و مستندمحور' },
-        { label: 'اتخاذ تصمیم مشروط با ذکر ریسک‌ها', score: 84, tag: 'منعطف و دقیق' },
-        { label: 'تصمیم بر اساس تجربه قبلی خود', score: 68, tag: 'شهودی' },
-        { label: 'ارسال همان گزارش ناقص بدون توضیح', score: 35, tag: 'کم‌دقت' }
-      ]},
-      { id: 'bp6', category: 'behavior_pattern', unitId: 'all', text: 'در کارهای تکراری و روتین کنترل یا پایش، انگیزه خود را چطور حفظ می‌کنید؟', options: [
-        { label: 'ایجاد چک‌لیست و استانداردسازی برای کاهش خطا', score: 92, tag: 'سیستم‌ساز' },
-        { label: 'پیشنهاد بهبود کوچک برای سریع‌تر شدن کار', score: 88, tag: 'بهبودمحور' },
-        { label: 'انجام منظم وظیفه فقط برای حفظ نظم', score: 74, tag: 'وظیفه‌شناس' },
-        { label: 'به‌سرعت خسته می‌شوم و تمرکزم کم می‌شود', score: 48, tag: 'نیازمند تنوع' }
-      ]},
-      { id: 'bp7', category: 'behavior_pattern', unitId: 'all', text: 'وقتی یک همکار در کارش دچار خطا می‌شود، اولین کار شما چیست؟', options: [
-        { label: 'گفت‌وگوی محترمانه و کمک به رفع ریشه‌ای خطا', score: 94, tag: 'حمایت‌گر و حرفه‌ای' },
-        { label: 'ثبت مورد در گزارش روزانه و اطلاع‌رسانی به مدیر', score: 78, tag: 'رسمی' },
-        { label: 'اصلاح کردن خطا به‌جای او بدون گفت‌وگو', score: 65, tag: 'انفرادی' },
-        { label: 'نادیده گرفتن اگر خطا بزرگ نباشد', score: 40, tag: 'سهل‌انگار' }
-      ]},
-      { id: 'bp8', category: 'behavior_pattern', unitId: 'all', text: 'در پروژه‌های جدید با ابهام بالا، ترجیح می‌دهید چه نقشی بگیرید؟', options: [
-        { label: 'شفاف‌سازی اهداف، زمان‌بندی و شاخص‌های موفقیت', score: 94, tag: 'ساختاردهنده' },
-        { label: 'ارائه ایده‌های نو و راه‌حل‌های جایگزین', score: 86, tag: 'نوآور' },
-        { label: 'اجرای بخش مشخصی که به من سپرده می‌شود', score: 74, tag: 'مجری' },
-        { label: 'ترجیح می‌دهم تا شفاف شدن کامل صبر کنم', score: 50, tag: 'محتاط' }
-      ]},
-
-      // --- personality (8) ---
-      { id: 'ps1', category: 'personality', unitId: 'all', text: 'کدام ویژگی در کار روزانه شما پررنگ‌تر است؟', options: [
-        { label: 'دقت وسواس‌گونه در چک‌لیست‌ها و مستندات', score: 92, tag: 'دقت بالا' },
-        { label: 'هدایت جلسه، تقسیم کار و پیگیری نتیجه', score: 90, tag: 'رهبری' },
-        { label: 'تولید ایده‌های بهبود فرآیند و ابزار', score: 85, tag: 'خلاق و نوآور' },
-        { label: 'آرامش در فشار کاری و حل تعارض', score: 82, tag: 'متعادل' }
-      ]},
-      { id: 'ps2', category: 'personality', unitId: 'all', text: 'در جلسات تیمی معمولاً چه نقشی دارید؟', options: [
-        { label: 'پرسیدن سؤالات تحلیلی و جمع‌بندی نکات کلیدی', score: 92, tag: 'تحلیلی' },
-        { label: 'مدیریت زمان جلسه و جهت‌دهی به تصمیم', score: 90, tag: 'رهبری' },
-        { label: 'شنیدن دیدگاه‌ها و ایجاد همدلی بین اعضا', score: 84, tag: 'حمایت‌گر' },
-        { label: 'ترجیح می‌دهم فقط یادداشت‌برداری کنم', score: 62, tag: 'درون‌گرا' }
-      ]},
-      { id: 'ps3', category: 'personality', unitId: 'all', text: 'کدام محیط کاری به شما انرژی بیشتری می‌دهد؟', options: [
-        { label: 'محیط منظم با استانداردها و شاخص‌های شفاف', score: 94, tag: 'ساختارمند' },
-        { label: 'محیط پویا با چالش‌ها و تصمیم‌های سریع', score: 86, tag: 'نتیجه‌گرا' },
-        { label: 'محیط تیمی با تعامل و همفکری زیاد', score: 84, tag: 'تعاملی' },
-        { label: 'محیط آرام با تمرکز فردی بالا', score: 78, tag: 'متمرکز' }
-      ]},
-      { id: 'ps4', category: 'personality', unitId: 'all', text: 'هنگام اتخاذ تصمیم مهم به چه چیزی بیشتر تکیه می‌کنید؟', options: [
-        { label: 'داده، آمار و شواهد مستند', score: 95, tag: 'منطقی و مستند' },
-        { label: 'ترکیب تجربه عملی و مشورت با متخصصان', score: 88, tag: 'عمل‌گرا' },
-        { label: 'تأثیر تصمیم بر روحیه و روابط تیم', score: 80, tag: 'انسان‌محور' },
-        { label: 'حس و برآورد سریع ذهنی', score: 60, tag: 'شهودی' }
-      ]},
-      { id: 'ps5', category: 'personality', unitId: 'all', text: 'در مدیریت زمان شخصی خود چگونه عمل می‌کنید؟', options: [
-        { label: 'برنامه‌ریزی قبلی و رعایت دقیق زمان‌بندی', score: 94, tag: 'منظم' },
-        { label: 'داشتن چارچوب کلی و انعطاف در اجرا', score: 82, tag: 'منعطف' },
-        { label: 'کار کردن بهتر نزدیک به ددلاین', score: 65, tag: 'فشارمحور' },
-        { label: 'نداشتن برنامه مشخص روزانه', score: 45, tag: 'بی‌برنامه' }
-      ]},
-      { id: 'ps6', category: 'personality', unitId: 'all', text: 'نسبت به تغییرات ناگهانی در برنامه کاری چه احساسی دارید؟', options: [
-        { label: 'سریع خود را منطبق می‌کنم و اولویت جدید می‌سازم', score: 92, tag: 'انعطاف‌پذیر' },
-        { label: 'با کمی توضیح درباره علت تغییر، می‌پذیرم', score: 84, tag: 'منطقی' },
-        { label: 'ترجیح می‌دهم برنامه ثابت بماند اما همراهی می‌کنم', score: 70, tag: 'ثبات‌طلب' },
-        { label: 'تغییرات باعث افت شدید تمرکز من می‌شود', score: 48, tag: 'مقاوم در تغییر' }
-      ]},
-      { id: 'ps7', category: 'personality', unitId: 'all', text: 'بزرگ‌ترین عامل انگیزه شما برای رشد شغلی چیست؟', options: [
-        { label: 'تسلط عمیق بر مهارت‌ها و مرجع فنی شدن', score: 92, tag: 'متخصص' },
-        { label: 'پذیرش مسئولیت بزرگ‌تر و هدایت تیم', score: 92, tag: 'مدیریتی' },
-        { label: 'اثرگذاری مستقیم بر کیفیت و بهبود سازمان', score: 88, tag: 'ارزش‌آفرین' },
-        { label: 'امنیت و ثبات شغلی', score: 72, tag: 'ثبات‌طلب' }
-      ]},
-      { id: 'ps8', category: 'personality', unitId: 'all', text: 'وقتی در یک موضوع به نتیجه دلخواه نمی‌رسید، چگونه برخورد می‌کنید؟', options: [
-        { label: 'بررسی دقیق علت شکست و امتحان روش بهتر', score: 94, tag: 'تاب‌آور' },
-        { label: 'مشورت با افراد باتجربه برای اصلاح مسیر', score: 86, tag: 'یادگیرنده' },
-        { label: 'کاهش انتظارات و پذیرش نتیجه موجود', score: 62, tag: 'قانع' },
-        { label: 'سریع دلسرد می‌شوم', score: 42, tag: 'کم‌تاب‌آور' }
-      ]},
-
-      // --- org_behavior (8) ---
-      { id: 'ob1', category: 'org_behavior', unitId: 'all', text: 'در صورت اختلاف‌نظر بین واحد کیفیت و تولید چگونه عمل می‌کنید؟', options: [
-        { label: 'مستندسازی شواهد و برگزاری جلسه مشترک با معیارهای کیفی', score: 95, tag: 'حرفه‌ای' },
-        { label: 'ارجاع فوری به مدیر واحد بدون مذاکره اولیه', score: 65, tag: 'رسمی' },
-        { label: 'امتیازدهی توافقی برای حفظ روابط', score: 72, tag: 'سازش‌کار' },
-        { label: 'نادیده گرفتن مغایرت جزئی', score: 35, tag: 'کم‌دقت' }
-      ]},
-      { id: 'ob2', category: 'org_behavior', unitId: 'all', text: 'در انتقال اطلاعات و دانش فنی به همکاران جدید چطور عمل می‌کنید؟', options: [
-        { label: 'آموزش ساختارمند همراه با مستندات و مثال عملی', score: 95, tag: 'منتور' },
-        { label: 'پاسخ‌گویی به سؤالات هر زمان که بپرسند', score: 80, tag: 'همکار' },
-        { label: 'ارجاع آن‌ها به دستورالعمل‌های مکتوب', score: 65, tag: 'محدود' },
-        { label: 'ترجیح می‌دهم دانشم نزد خودم بماند', score: 35, tag: 'انحصارطلب' }
-      ]},
-      { id: 'ob3', category: 'org_behavior', unitId: 'all', text: 'پایبندی شما به مقررات ایمنی، نظم و 5S در محیط کار چطور است؟', options: [
-        { label: 'الگو بودن برای دیگران و تذکر محترمانه در صورت خطا', score: 96, tag: 'فرهنگ‌ساز' },
-        { label: 'رعایت کامل در حوزه کاری خودم', score: 85, tag: 'منضبط' },
-        { label: 'رعایت در مواقع ممیزی و بازرسی', score: 60, tag: 'ظاهری' },
-        { label: 'تفاوتی برای من ندارد', score: 30, tag: 'بی‌توجه' }
-      ]},
-      { id: 'ob4', category: 'org_behavior', unitId: 'all', text: 'نحوه گزارش‌دهی شما به مدیر مستقیم در شرایط بحرانی چگونه است؟', options: [
-        { label: 'گزارش فوری، شفاف و همراه با پیشنهاد راه‌حل', score: 95, tag: 'مسئولیت‌پذیر' },
-        { label: 'گزارش واقعیت و انتظار برای دستور مدیر', score: 80, tag: 'شفاف' },
-        { label: 'گزارش پس از تلاش برای حل مسئله توسط خودم', score: 72, tag: 'مستقل' },
-        { label: 'تأخیر در گزارش به امید برطرف شدن خودبه‌خود', score: 35, tag: 'پرهیزگار' }
-      ]},
-      { id: 'ob5', category: 'org_behavior', unitId: 'all', text: 'در مواجهه با تصمیم سازمانی که با نظر شخصی شما متفاوت است چه می‌کنید؟', options: [
-        { label: 'ارائه نظر تخصصی در زمان مشورت و اجرای دقیق تصمیم نهایی', score: 95, tag: 'حرفه‌ای و هم‌سو' },
-        { label: 'اجرای تصمیم با بی‌میلی', score: 65, tag: 'کم‌انگیزه' },
-        { label: 'انتقاد در جمع همکاران', score: 40, tag: 'ناهم‌سو' },
-        { label: 'مقاومت در برابر اجرا', score: 30, tag: 'غیرهمکار' }
-      ]},
-      { id: 'ob6', category: 'org_behavior', unitId: 'all', text: 'در قبال خطایی که در کار خودم رخ داده چه رفتاری دارم؟', options: [
-        { label: 'پذیرش صریح مسئولیت، اصلاح و جلوگیری از تکرار', score: 96, tag: 'پاسخ‌گو' },
-        { label: 'اصلاح فوری خطا و توضیح غیررسمی', score: 80, tag: 'عمل‌گرا' },
-        { label: 'توجیه خطا با شرایط کاری', score: 52, tag: 'توجیه‌گر' },
-        { label: 'انداختن تقصیر گردن دیگران', score: 25, tag: 'غیرپاسخ‌گو' }
-      ]},
-      { id: 'ob7', category: 'org_behavior', unitId: 'all', text: 'میزان همکاری شما با واحدهای دیگر (لجستیک، تولید، انبار) چگونه است؟', options: [
-        { label: 'فعال، برد-برد و متمرکز بر هدف مشترک کارخانه', score: 95, tag: 'هم‌افزا' },
-        { label: 'همکاری خوب در چارچوب درخواست‌های رسمی', score: 82, tag: 'حرفه‌ای' },
-        { label: 'فقط انجام وظایف واحد خودم', score: 60, tag: 'جزیره‌ای' },
-        { label: 'ایجاد تنش هنگام تداخل وظایف', score: 35, tag: 'متعارض' }
-      ]},
-      { id: 'ob8', category: 'org_behavior', unitId: 'all', text: 'در جلسات بررسی عملکرد چقدر به دنبال یادگیری و بهبود مداوم هستید؟', options: [
-        { label: 'بسیار زیاد؛ فعالانه بازخورد می‌گیرم و اجرا می‌کنم', score: 95, tag: 'رشدگرا' },
-        { label: 'خوب؛ نکات اصلی را رعایت می‌کنم', score: 80, tag: 'همراه' },
-        { label: 'متوسط', score: 65, tag: 'متوسط' },
-        { label: 'کم؛ کار فعلی‌ام را کافی می‌دانم', score: 42, tag: 'ایستا' }
-      ]},
-
-      // --- job_role (8) ---
-      { id: 'jr1', category: 'job_role', unitId: 'all', text: 'تسلط شما بر ابزارهای کنترلی (کنترل‌پلان، PFMEA، AQL و گزارش‌دهی) در چه سطحی است؟', options: [
-        { label: 'کاملاً مسلط و قادر به آموزش به دیگران', score: 96, tag: 'ارشد' },
-        { label: 'مسلط در اجرای روزانه با راهنمایی جزئی', score: 82, tag: 'میان‌رده' },
-        { label: 'آشنایی پایه و نیازمند تمرین عملی', score: 64, tag: 'مقدماتی' },
-        { label: 'نیازمند آموزش صفر تا صد', score: 40, tag: 'تازه‌کار' }
-      ]},
-      { id: 'jr2', category: 'job_role', unitId: 'all', text: 'توانایی شما در خواندن نقشه‌های مهندسی، تلورانس‌ها و GD&T چطور است؟', options: [
-        { label: 'کاملاً مسلط در تحلیل تلورانس‌های پیچیده', score: 95, tag: 'ارشد' },
-        { label: 'مسلط در نقشه‌های رایج واحد', score: 82, tag: 'خوب' },
-        { label: 'آشنایی نسبی و نیازمند راهنمایی', score: 64, tag: 'پایه' },
-        { label: 'آشنایی کم', score: 42, tag: 'ضعیف' }
-      ]},
-      { id: 'jr3', category: 'job_role', unitId: 'all', text: 'میزان تسلط شما بر ابزارهای ریشه‌یابی (5Why، فیش‌بون، 8D) چیست؟', options: [
-        { label: 'قادر به اجرای کامل و هدایت تیم ریشه‌یابی', score: 95, tag: 'مسلط' },
-        { label: 'اجرای دقیق برای مسائل روتین', score: 82, tag: 'خوب' },
-        { label: 'آشنایی تئوری بدون تجربه کافی', score: 62, tag: 'مقدماتی' },
-        { label: 'بدون تجربه عملی', score: 40, tag: 'تازه‌کار' }
-      ]},
-      { id: 'jr4', category: 'job_role', unitId: 'all', text: 'چقدر با استانداردهای ایمنی، محیط زیست و دستورالعمل‌های کاری واحد خود آشنا هستید؟', options: [
-        { label: 'تسلط کامل و اجرای دقیق در تمام شرایط', score: 94, tag: 'عالی' },
-        { label: 'آشنایی خوب با موارد اصلی', score: 80, tag: 'خوب' },
-        { label: 'آشنایی محدود', score: 62, tag: 'متوسط' },
-        { label: 'نیاز به آموزش مجدد', score: 40, tag: 'نیازمند آموزش' }
-      ]},
-      { id: 'jr5', category: 'job_role', unitId: 'all', text: 'توانایی شما در کار با ابزارهای اندازه‌گیری (کولیس، میکرومتر، گیج و...) چیست؟', options: [
-        { label: 'دقیق، مسلط و آشنا به مفاهیم MSA/کالیبراسیون', score: 95, tag: 'حرفه‌ای' },
-        { label: 'مسلط در اندازه‌گیری روزمره', score: 82, tag: 'خوب' },
-        { label: 'نیازمند تمرین بیشتر', score: 64, tag: 'مقدماتی' },
-        { label: 'عدم تسلط', score: 40, tag: 'ضعیف' }
-      ]},
-      { id: 'jr6', category: 'job_role', unitId: 'all', text: 'چقدر می‌توانید گزارش‌های تحلیلی و اکسلِ وضعیت تولید/کیفیت تهیه کنید؟', options: [
-        { label: 'تهیه داشبورد و تحلیل روندها در اکسل', score: 94, tag: 'پیشرفته' },
-        { label: 'تهیه جداول و نمودارهای استاندارد', score: 82, tag: 'خوب' },
-        { label: 'ثبت ساده اطلاعات در شیت‌های آماده', score: 65, tag: 'مقدماتی' },
-        { label: 'توانایی محدود در اکسل', score: 45, tag: 'ضعیف' }
-      ]},
-      { id: 'jr7', category: 'job_role', unitId: 'all', text: 'میزان آشنایی شما با فرآیندهای تولیدی مرتبط با واحدتان (جوش، پرس، فوم، روکش، مونتاژ و...) چیست؟', options: [
-        { label: 'تسلط کامل بر گلوگاه‌ها و عیوب رایج فرآیند', score: 95, tag: 'خبره' },
-        { label: 'شناخت خوب فرآیندهای اصلی', score: 82, tag: 'مناسب' },
-        { label: 'شناخت کلی و محدود', score: 64, tag: 'پایه' },
-        { label: 'آشنایی کم', score: 42, tag: 'ضعیف' }
-      ]},
-      { id: 'jr8', category: 'job_role', unitId: 'all', text: 'در مواجهه با محصول یا قطعه نامنطبق، چقدر به فرآیند قرنطینه و تعیین تکلیف مسلط هستید؟', options: [
-        { label: 'اجرای کامل، برچسب‌گذاری، ردیابی و پیگیری تا بسته شدن', score: 95, tag: 'مسلط' },
-        { label: 'اجرای درست روال قرنطینه', score: 82, tag: 'خوب' },
-        { label: 'نیازمند هماهنگی مداوم با سرپرست', score: 64, tag: 'مقدماتی' },
-        { label: 'آشنایی کافی ندارم', score: 40, tag: 'ضعیف' }
-      ]},
-
-      // --- major (8) ---
-      { id: 'mj1', category: 'major', unitId: 'all', text: 'چقدر از مفاهیم رشته تحصیلی خود را در تحلیل‌های مهندسی و بهبود به کار می‌گیرید؟', options: [
-        { label: 'بسیار زیاد (مدل‌سازی، تحلیل آماری و بهینه‌سازی)', score: 94, tag: 'عالی' },
-        { label: 'زیاد (در پروژه‌های خاص و گزارش‌ها)', score: 80, tag: 'خوب' },
-        { label: 'متوسط', score: 65, tag: 'متوسط' },
-        { label: 'کم', score: 45, tag: 'ضعیف' }
-      ]},
-      { id: 'mj2', category: 'major', unitId: 'all', text: 'آشنایی شما با مفاهیم کنترل فرآیند آماری (SPC) و شاخص‌های Cp/Cpk چطور است؟', options: [
-        { label: 'محاسبه، تحلیل و اقدام بر اساس نمودارهای کنترل', score: 95, tag: 'مسلط' },
-        { label: 'آشنایی و درک مفهوم شاخص‌ها', score: 80, tag: 'خوب' },
-        { label: 'آشنایی مختصر تئوری', score: 62, tag: 'مقدماتی' },
-        { label: 'ناآشنا', score: 40, tag: 'ضعیف' }
-      ]},
-      { id: 'mj3', category: 'major', unitId: 'all', text: 'میزان تسلط شما بر نرم‌افزارهای تخصصی مهندسی مرتبط با رشته‌تان چیست؟', options: [
-        { label: 'تسلط پیشرفته در طراحی/تحلیل/شبیه‌سازی', score: 94, tag: 'حرفه‌ای' },
-        { label: 'کاربرد روزمره در سطح خوب', score: 80, tag: 'خوب' },
-        { label: 'آشنایی مقدماتی', score: 62, tag: 'پایه' },
-        { label: 'تسلط کم', score: 42, tag: 'ضعیف' }
-      ]},
-      { id: 'mj4', category: 'major', unitId: 'all', text: 'چقدر به به‌روز نگه داشتن دانش تخصصی خود از طریق مطالعه و دوره‌ها پایبند هستید؟', options: [
-        { label: 'به‌صورت مستمر مطالعه و یادگیری دارم', score: 94, tag: 'یادگیرنده' },
-        { label: 'در صورت نیاز شغلی پیگیری می‌کنم', score: 80, tag: 'خوب' },
-        { label: 'گاهی اوقات', score: 64, tag: 'متوسط' },
-        { label: 'به ندرت', score: 42, tag: 'کم' }
-      ]},
-      { id: 'mj5', category: 'major', unitId: 'all', text: 'توانایی شما در مستندسازی علمی و فنی (گزارش تحلیل، دستورالعمل، ارائه) چیست؟', options: [
-        { label: 'نگارش کاملاً ساختارمند، دقیق و قابل استناد', score: 94, tag: 'عالی' },
-        { label: 'نگارش خوب و قابل فهم', score: 82, tag: 'خوب' },
-        { label: 'متوسط', score: 64, tag: 'متوسط' },
-        { label: 'نیازمند تقویت', score: 44, tag: 'ضعیف' }
-      ]},
-      { id: 'mj6', category: 'major', unitId: 'all', text: 'چقدر با استانداردهای بین‌المللی صنعت خودرو (مثل IATF 16949 و ابزارهای هسته‌ای) آشنا هستید؟', options: [
-        { label: 'آشنایی عمیق و سابقه اجرایی', score: 95, tag: 'ارشد' },
-        { label: 'آشنایی کاربردی با بخش‌های مرتبط', score: 80, tag: 'خوب' },
-        { label: 'آشنایی اولیه', score: 62, tag: 'مقدماتی' },
-        { label: 'بدون آشنایی', score: 40, tag: 'تازه‌کار' }
-      ]},
-      { id: 'mj7', category: 'major', unitId: 'all', text: 'در محاسبات مهندسی، برآورد هزینه و تحلیل ضایعات چه مهارتی دارید؟', options: [
-        { label: 'قادر به تحلیل دقیق اقتصادی و فنی', score: 94, tag: 'تحلیل‌گر' },
-        { label: 'انجام محاسبات پایه واحد', score: 80, tag: 'خوب' },
-        { label: 'آشنایی نسبی', score: 64, tag: 'متوسط' },
-        { label: 'کم', score: 44, tag: 'ضعیف' }
-      ]},
-      { id: 'mj8', category: 'major', unitId: 'all', text: 'نسبت به ارتباط رشته تحصیلی‌تان با شرح شغل فعلی چقدر رضایت دارید؟', options: [
-        { label: 'بسیار زیاد؛ هم‌راستایی کامل دارد', score: 94, tag: 'هم‌راستا' },
-        { label: 'زیاد؛ بخش عمده‌ای مرتبط است', score: 82, tag: 'مناسب' },
-        { label: 'متوسط', score: 65, tag: 'متوسط' },
-        { label: 'کم؛ نیازمند تغییر یا بازنگری مسیر است', score: 42, tag: 'ناهمگون' }
-      ]}
+      { id: 'bp1', category: 'behavior_pattern', unitId: 'all', text: 'در مواجهه با مغایرت ناگهانی در خط تولید چه واکنشی دارید؟', options: [{ label: 'ثبت سریع داده‌ها، ریشه‌یابی ساختارمند و توقف کنترل‌شده', score: 95, tag: 'ساختارمند و تحلیلی' },{ label: 'هماهنگی فوری با سرپرست و تیم برای رفع موقت', score: 80, tag: 'تعاملی و عملیاتی' },{ label: 'بررسی چند سناریو پیش از تصمیم‌گیری', score: 75, tag: 'محتاط' },{ label: 'انتظار برای دستور صریح مافوق', score: 45, tag: 'منفعل' }]},
+      { id: 'bp2', category: 'behavior_pattern', unitId: 'all', text: 'وقتی حجم کار در یک روز به‌شدت زیاد می‌شود، چگونه اولویت‌بندی می‌کنید؟', options: [{ label: 'مرتب‌سازی بر اساس اثر بر کیفیت، ایمنی و زمان تحویل', score: 95, tag: 'ساختارمند' },{ label: 'انجام کارهای سریع‌تر برای کم کردن صف', score: 75, tag: 'چابک' },{ label: 'کمک گرفتن از همکاران و تقسیم کار', score: 82, tag: 'تیم‌محور' },{ label: 'شروع از اولین کاری که به دستم برسد', score: 50, tag: 'واکنشی' }]},
+      { id: 'bp3', category: 'behavior_pattern', unitId: 'all', text: 'در صورت دریافت بازخورد انتقادی از مدیر یا همکار، واکنش شما چیست؟', options: [{ label: 'شنیدن کامل، ثبت نکته و ارائه برنامه اصلاحی', score: 95, tag: 'رشدگرا' },{ label: 'پرسش برای روشن شدن جزئیات و ثمربخشی', score: 85, tag: 'تحلیلی' },{ label: 'پذیرش ظاهری اما دغدغه‌مندی ذهنی', score: 65, tag: 'حساس' },{ label: 'دفاع فوری از عملکرد خود', score: 45, tag: 'تدافعی' }]},
+      { id: 'bp4', category: 'behavior_pattern', unitId: 'all', text: 'برای پیگیری یک اقدام اصلاحی طولانی‌مدت معمولاً چه روشی دارید؟', options: [{ label: 'ثبت در لیست پیگیری با تاریخ و مسئول مشخص', score: 94, tag: 'منظم و پیگیر' },{ label: 'یادآوری دوره‌ای در جلسات تیمی', score: 82, tag: 'هماهنگ‌کننده' },{ label: 'پیگیری زمانی که یادم بیفتد یا سؤال شود', score: 60, tag: 'کم‌نظم' },{ label: 'واگذاری کامل بدون پیگیری', score: 40, tag: 'کم‌پیگیر' }]},
+      { id: 'bp5', category: 'behavior_pattern', unitId: 'all', text: 'اگر اطلاعات یک گزارش ناقص باشد، قبل از تصمیم‌گیری چه می‌کنید؟', options: [{ label: 'توقف تصمیم نهایی تا تکمیل و راستی‌آزمایی داده‌ها', score: 95, tag: 'دقیق و مستندمحور' },{ label: 'اتخاذ تصمیم مشروط با ذکر ریسک‌ها', score: 84, tag: 'منعطف و دقیق' },{ label: 'تصمیم بر اساس تجربه قبلی خود', score: 68, tag: 'شهودی' },{ label: 'ارسال همان گزارش ناقص بدون توضیح', score: 35, tag: 'کم‌دقت' }]},
+      { id: 'bp6', category: 'behavior_pattern', unitId: 'all', text: 'در کارهای تکراری و روتین کنترل یا پایش، انگیزه خود را چطور حفظ می‌کنید؟', options: [{ label: 'ایجاد چک‌لیست و استانداردسازی برای کاهش خطا', score: 92, tag: 'سیستم‌ساز' },{ label: 'پیشنهاد بهبود کوچک برای سریع‌تر شدن کار', score: 88, tag: 'بهبودمحور' },{ label: 'انجام منظم وظیفه فقط برای حفظ نظم', score: 74, tag: 'وظیفه‌شناس' },{ label: 'به‌سرعت خسته می‌شوم و تمرکزم کم می‌شود', score: 48, tag: 'نیازمند تنوع' }]},
+      { id: 'bp7', category: 'behavior_pattern', unitId: 'all', text: 'وقتی یک همکار در کارش دچار خطا می‌شود، اولین کار شما چیست؟', options: [{ label: 'گفت‌وگوی محترمانه و کمک به رفع ریشه‌ای خطا', score: 94, tag: 'حمایت‌گر و حرفه‌ای' },{ label: 'ثبت مورد در گزارش روزانه و اطلاع‌رسانی به مدیر', score: 78, tag: 'رسمی' },{ label: 'اصلاح کردن خطا به‌جای او بدون گفت‌وگو', score: 65, tag: 'انفرادی' },{ label: 'نادیده گرفتن اگر خطا بزرگ نباشد', score: 40, tag: 'سهل‌انگار' }]},
+      { id: 'bp8', category: 'behavior_pattern', unitId: 'all', text: 'در پروژه‌های جدید با ابهام بالا، ترجیح می‌دهید چه نقشی بگیرید؟', options: [{ label: 'شفاف‌سازی اهداف، زمان‌بندی و شاخص‌های موفقیت', score: 94, tag: 'ساختاردهنده' },{ label: 'ارائه ایده‌های نو و راه‌حل‌های جایگزین', score: 86, tag: 'نوآور' },{ label: 'اجرای بخش مشخصی که به من سپرده می‌شود', score: 74, tag: 'مجری' },{ label: 'ترجیح می‌دهم تا شفاف شدن کامل صبر کنم', score: 50, tag: 'محتاط' }]},
+      { id: 'ps1', category: 'personality', unitId: 'all', text: 'کدام ویژگی در کار روزانه شما پررنگ‌تر است؟', options: [{ label: 'دقت وسواس‌گونه در چک‌لیست‌ها و مستندات', score: 92, tag: 'دقت بالا' },{ label: 'هدایت جلسه، تقسیم کار و پیگیری نتیجه', score: 90, tag: 'رهبری' },{ label: 'تولید ایده‌های بهبود فرآیند و ابزار', score: 85, tag: 'خلاق و نوآور' },{ label: 'آرامش در فشار کاری و حل تعارض', score: 82, tag: 'متعادل' }]},
+      { id: 'ps2', category: 'personality', unitId: 'all', text: 'در جلسات تیمی معمولاً چه نقشی دارید؟', options: [{ label: 'پرسیدن سؤالات تحلیلی و جمع‌بندی نکات کلیدی', score: 92, tag: 'تحلیلی' },{ label: 'مدیریت زمان جلسه و جهت‌دهی به تصمیم', score: 90, tag: 'رهبری' },{ label: 'شنیدن دیدگاه‌ها و ایجاد همدلی بین اعضا', score: 84, tag: 'حمایت‌گر' },{ label: 'ترجیح می‌دهم فقط یادداشت‌برداری کنم', score: 62, tag: 'درون‌گرا' }]},
+      { id: 'ps3', category: 'personality', unitId: 'all', text: 'کدام محیط کاری به شما انرژی بیشتری می‌دهد؟', options: [{ label: 'محیط منظم با استانداردها و شاخص‌های شفاف', score: 94, tag: 'ساختارمند' },{ label: 'محیط پویا با چالش‌ها و تصمیم‌های سریع', score: 86, tag: 'نتیجه‌گرا' },{ label: 'محیط تیمی با تعامل و همفکری زیاد', score: 84, tag: 'تعاملی' },{ label: 'محیط آرام با تمرکز فردی بالا', score: 78, tag: 'متمرکز' }]},
+      { id: 'ps4', category: 'personality', unitId: 'all', text: 'هنگام اتخاذ تصمیم مهم به چه چیزی بیشتر تکیه می‌کنید؟', options: [{ label: 'داده، آمار و شواهد مستند', score: 95, tag: 'منطقی و مستند' },{ label: 'ترکیب تجربه عملی و مشورت با متخصصان', score: 88, tag: 'عمل‌گرا' },{ label: 'تأثیر تصمیم بر روحیه و روابط تیم', score: 80, tag: 'انسان‌محور' },{ label: 'حس و برآورد سریع ذهنی', score: 60, tag: 'شهودی' }]},
+      { id: 'ps5', category: 'personality', unitId: 'all', text: 'در مدیریت زمان شخصی خود چگونه عمل می‌کنید؟', options: [{ label: 'برنامه‌ریزی قبلی و رعایت دقیق زمان‌بندی', score: 94, tag: 'منظم' },{ label: 'داشتن چارچوب کلی و انعطاف در اجرا', score: 82, tag: 'منعطف' },{ label: 'کار کردن بهتر نزدیک به ددلاین', score: 65, tag: 'فشارمحور' },{ label: 'نداشتن برنامه مشخص روزانه', score: 45, tag: 'بی‌برنامه' }]},
+      { id: 'ps6', category: 'personality', unitId: 'all', text: 'نسبت به تغییرات ناگهانی در برنامه کاری چه احساسی دارید؟', options: [{ label: 'سریع خود را منطبق می‌کنم و اولویت جدید می‌سازم', score: 92, tag: 'انعطاف‌پذیر' },{ label: 'با کمی توضیح درباره علت تغییر، می‌پذیرم', score: 84, tag: 'منطقی' },{ label: 'ترجیح می‌دهم برنامه ثابت بماند اما همراهی می‌کنم', score: 70, tag: 'ثبات‌طلب' },{ label: 'تغییرات باعث افت شدید تمرکز من می‌شود', score: 48, tag: 'مقاوم در تغییر' }]},
+      { id: 'ps7', category: 'personality', unitId: 'all', text: 'بزرگ‌ترین عامل انگیزه شما برای رشد شغلی چیست؟', options: [{ label: 'تسلط عمیق بر مهارت‌ها و مرجع فنی شدن', score: 92, tag: 'متخصص' },{ label: 'پذیرش مسئولیت بزرگ‌تر و هدایت تیم', score: 92, tag: 'مدیریتی' },{ label: 'اثرگذاری مستقیم بر کیفیت و بهبود سازمان', score: 88, tag: 'ارزش‌آفرین' },{ label: 'امنیت و ثبات شغلی', score: 72, tag: 'ثبات‌طلب' }]},
+      { id: 'ps8', category: 'personality', unitId: 'all', text: 'وقتی در یک موضوع به نتیجه دلخواه نمی‌رسید، چگونه برخورد می‌کنید؟', options: [{ label: 'بررسی دقیق علت شکست و امتحان روش بهتر', score: 94, tag: 'تاب‌آور' },{ label: 'مشورت با افراد باتجربه برای اصلاح مسیر', score: 86, tag: 'یادگیرنده' },{ label: 'کاهش انتظارات و پذیرش نتیجه موجود', score: 62, tag: 'قانع' },{ label: 'سریع دلسرد می‌شوم', score: 42, tag: 'کم‌تاب‌آور' }]},
+      { id: 'ob1', category: 'org_behavior', unitId: 'all', text: 'در صورت اختلاف‌نظر بین واحد کیفیت و تولید چگونه عمل می‌کنید؟', options: [{ label: 'مستندسازی شواهد و برگزاری جلسه مشترک با معیارهای کیفی', score: 95, tag: 'حرفه‌ای' },{ label: 'ارجاع فوری به مدیر واحد بدون مذاکره اولیه', score: 65, tag: 'رسمی' },{ label: 'امتیازدهی توافقی برای حفظ روابط', score: 72, tag: 'سازش‌کار' },{ label: 'نادیده گرفتن مغایرت جزئی', score: 35, tag: 'کم‌دقت' }]},
+      { id: 'ob2', category: 'org_behavior', unitId: 'all', text: 'در انتقال اطلاعات و دانش فنی به همکاران جدید چطور عمل می‌کنید؟', options: [{ label: 'آموزش ساختارمند همراه با مستندات و مثال عملی', score: 95, tag: 'منتور' },{ label: 'پاسخ‌گویی به سؤالات هر زمان که بپرسند', score: 80, tag: 'همکار' },{ label: 'ارجاع آن‌ها به دستورالعمل‌های مکتوب', score: 65, tag: 'محدود' },{ label: 'ترجیح می‌دهم دانشم نزد خودم بماند', score: 35, tag: 'انحصارطلب' }]},
+      { id: 'ob3', category: 'org_behavior', unitId: 'all', text: 'پایبندی شما به مقررات ایمنی، نظم و 5S در محیط کار چطور است؟', options: [{ label: 'الگو بودن برای دیگران و تذکر محترمانه در صورت خطا', score: 96, tag: 'فرهنگ‌ساز' },{ label: 'رعایت کامل در حوزه کاری خودم', score: 85, tag: 'منضبط' },{ label: 'رعایت در مواقع ممیزی و بازرسی', score: 60, tag: 'ظاهری' },{ label: 'تفاوتی برای من ندارد', score: 30, tag: 'بی‌توجه' }]},
+      { id: 'ob4', category: 'org_behavior', unitId: 'all', text: 'نحوه گزارش‌دهی شما به مدیر مستقیم در شرایط بحرانی چگونه است؟', options: [{ label: 'گزارش فوری، شفاف و همراه با پیشنهاد راه‌حل', score: 95, tag: 'مسئولیت‌پذیر' },{ label: 'گزارش واقعیت و انتظار برای دستور مدیر', score: 80, tag: 'شفاف' },{ label: 'گزارش پس از تلاش برای حل مسئله توسط خودم', score: 72, tag: 'مستقل' },{ label: 'تأخیر در گزارش به امید برطرف شدن خودبه‌خود', score: 35, tag: 'پرهیزگار' }]},
+      { id: 'ob5', category: 'org_behavior', unitId: 'all', text: 'در مواجهه با تصمیم سازمانی که با نظر شخصی شما متفاوت است چه می‌کنید؟', options: [{ label: 'ارائه نظر تخصصی در زمان مشورت و اجرای دقیق تصمیم نهایی', score: 95, tag: 'حرفه‌ای و هم‌سو' },{ label: 'اجرای تصمیم با بی‌میلی', score: 65, tag: 'کم‌انگیزه' },{ label: 'انتقاد در جمع همکاران', score: 40, tag: 'ناهم‌سو' },{ label: 'مقاومت در برابر اجرا', score: 30, tag: 'غیرهمکار' }]},
+      { id: 'ob6', category: 'org_behavior', unitId: 'all', text: 'در قبال خطایی که در کار خودم رخ داده چه رفتاری دارم؟', options: [{ label: 'پذیرش صریح مسئولیت، اصلاح و جلوگیری از تکرار', score: 96, tag: 'پاسخ‌گو' },{ label: 'اصلاح فوری خطا و توضیح غیررسمی', score: 80, tag: 'عمل‌گرا' },{ label: 'توجیه خطا با شرایط کاری', score: 52, tag: 'توجیه‌گر' },{ label: 'انداختن تقصیر گردن دیگران', score: 25, tag: 'غیرپاسخ‌گو' }]},
+      { id: 'ob7', category: 'org_behavior', unitId: 'all', text: 'میزان همکاری شما با واحدهای دیگر (لجستیک، تولید، انبار) چگونه است؟', options: [{ label: 'فعال، برد-برد و متمرکز بر هدف مشترک کارخانه', score: 95, tag: 'هم‌افزا' },{ label: 'همکاری خوب در چارچوب درخواست‌های رسمی', score: 82, tag: 'حرفه‌ای' },{ label: 'فقط انجام وظایف واحد خودم', score: 60, tag: 'جزیره‌ای' },{ label: 'ایجاد تنش هنگام تداخل وظایف', score: 35, tag: 'متعارض' }]},
+      { id: 'ob8', category: 'org_behavior', unitId: 'all', text: 'در جلسات بررسی عملکرد چقدر به دنبال یادگیری و بهبود مداوم هستید؟', options: [{ label: 'بسیار زیاد؛ فعالانه بازخورد می‌گیرم و اجرا می‌کنم', score: 95, tag: 'رشدگرا' },{ label: 'خوب؛ نکات اصلی را رعایت می‌کنم', score: 80, tag: 'همراه' },{ label: 'متوسط', score: 65, tag: 'متوسط' },{ label: 'کم؛ کار فعلی‌ام را کافی می‌دانم', score: 42, tag: 'ایستا' }]},
+      { id: 'jr1', category: 'job_role', unitId: 'all', text: 'تسلط شما بر ابزارهای کنترلی (کنترل‌پلان، PFMEA، AQL و گزارش‌دهی) در چه سطحی است؟', options: [{ label: 'کاملاً مسلط و قادر به آموزش به دیگران', score: 96, tag: 'ارشد' },{ label: 'مسلط در اجرای روزانه با راهنمایی جزئی', score: 82, tag: 'میان‌رده' },{ label: 'آشنایی پایه و نیازمند تمرین عملی', score: 64, tag: 'مقدماتی' },{ label: 'نیازمند آموزش صفر تا صد', score: 40, tag: 'تازه‌کار' }]},
+      { id: 'jr2', category: 'job_role', unitId: 'all', text: 'توانایی شما در خواندن نقشه‌های مهندسی، تلورانس‌ها و GD&T چطور است؟', options: [{ label: 'کاملاً مسلط در تحلیل تلورانس‌های پیچیده', score: 95, tag: 'ارشد' },{ label: 'مسلط در نقشه‌های رایج واحد', score: 82, tag: 'خوب' },{ label: 'آشنایی نسبی و نیازمند راهنمایی', score: 64, tag: 'پایه' },{ label: 'آشنایی کم', score: 42, tag: 'ضعیف' }]},
+      { id: 'jr3', category: 'job_role', unitId: 'all', text: 'میزان تسلط شما بر ابزارهای ریشه‌یابی (5Why، فیش‌بون، 8D) چیست؟', options: [{ label: 'قادر به اجرای کامل و هدایت تیم ریشه‌یابی', score: 95, tag: 'مسلط' },{ label: 'اجرای دقیق برای مسائل روتین', score: 82, tag: 'خوب' },{ label: 'آشنایی تئوری بدون تجربه کافی', score: 62, tag: 'مقدماتی' },{ label: 'بدون تجربه عملی', score: 40, tag: 'تازه‌کار' }]},
+      { id: 'jr4', category: 'job_role', unitId: 'all', text: 'چقدر با استانداردهای ایمنی، محیط زیست و دستورالعمل‌های کاری واحد خود آشنا هستید؟', options: [{ label: 'تسلط کامل و اجرای دقیق در تمام شرایط', score: 94, tag: 'عالی' },{ label: 'آشنایی خوب با موارد اصلی', score: 80, tag: 'خوب' },{ label: 'آشنایی محدود', score: 62, tag: 'متوسط' },{ label: 'نیاز به آموزش مجدد', score: 40, tag: 'نیازمند آموزش' }]},
+      { id: 'jr5', category: 'job_role', unitId: 'all', text: 'توانایی شما در کار با ابزارهای اندازه‌گیری (کولیس، میکرومتر، گیج و...) چیست؟', options: [{ label: 'دقیق، مسلط و آشنا به مفاهیم MSA/کالیبراسیون', score: 95, tag: 'حرفه‌ای' },{ label: 'مسلط در اندازه‌گیری روزمره', score: 82, tag: 'خوب' },{ label: 'نیازمند تمرین بیشتر', score: 64, tag: 'مقدماتی' },{ label: 'عدم تسلط', score: 40, tag: 'ضعیف' }]},
+      { id: 'jr6', category: 'job_role', unitId: 'all', text: 'چقدر می‌توانید گزارش‌های تحلیلی و اکسلِ وضعیت تولید/کیفیت تهیه کنید؟', options: [{ label: 'تهیه داشبورد و تحلیل روندها در اکسل', score: 94, tag: 'پیشرفته' },{ label: 'تهیه جداول و نمودارهای استاندارد', score: 82, tag: 'خوب' },{ label: 'ثبت ساده اطلاعات در شیت‌های آماده', score: 65, tag: 'مقدماتی' },{ label: 'توانایی محدود در اکسل', score: 45, tag: 'ضعیف' }]},
+      { id: 'jr7', category: 'job_role', unitId: 'all', text: 'میزان آشنایی شما با فرآیندهای تولیدی مرتبط با واحدتان (جوش، پرس، فوم، روکش، مونتاژ و...) چیست؟', options: [{ label: 'تسلط کامل بر گلوگاه‌ها و عیوب رایج فرآیند', score: 95, tag: 'خبره' },{ label: 'شناخت خوب فرآیندهای اصلی', score: 82, tag: 'مناسب' },{ label: 'شناخت کلی و محدود', score: 64, tag: 'پایه' },{ label: 'آشنایی کم', score: 42, tag: 'ضعیف' }]},
+      { id: 'jr8', category: 'job_role', unitId: 'all', text: 'در مواجهه با محصول یا قطعه نامنطبق، چقدر به فرآیند قرنطینه و تعیین تکلیف مسلط هستید؟', options: [{ label: 'اجرای کامل، برچسب‌گذاری، ردیابی و پیگیری تا بسته شدن', score: 95, tag: 'مسلط' },{ label: 'اجرای درست روال قرنطینه', score: 82, tag: 'خوب' },{ label: 'نیازمند هماهنگی مداوم با سرپرست', score: 64, tag: 'مقدماتی' },{ label: 'آشنایی کافی ندارم', score: 40, tag: 'ضعیف' }]},
+      { id: 'mj1', category: 'major', unitId: 'all', text: 'چقدر از مفاهیم رشته تحصیلی خود را در تحلیل‌های مهندسی و بهبود به کار می‌گیرید؟', options: [{ label: 'بسیار زیاد (مدل‌سازی، تحلیل آماری و بهینه‌سازی)', score: 94, tag: 'عالی' },{ label: 'زیاد (در پروژه‌های خاص و گزارش‌ها)', score: 80, tag: 'خوب' },{ label: 'متوسط', score: 65, tag: 'متوسط' },{ label: 'کم', score: 45, tag: 'ضعیف' }]},
+      { id: 'mj2', category: 'major', unitId: 'all', text: 'آشنایی شما با مفاهیم کنترل فرآیند آماری (SPC) و شاخص‌های Cp/Cpk چطور است؟', options: [{ label: 'محاسبه، تحلیل و اقدام بر اساس نمودارهای کنترل', score: 95, tag: 'مسلط' },{ label: 'آشنایی و درک مفهوم شاخص‌ها', score: 80, tag: 'خوب' },{ label: 'آشنایی مختصر تئوری', score: 62, tag: 'مقدماتی' },{ label: 'ناآشنا', score: 40, tag: 'ضعیف' }]},
+      { id: 'mj3', category: 'major', unitId: 'all', text: 'میزان تسلط شما بر نرم‌افزارهای تخصصی مهندسی مرتبط با رشته‌تان چیست؟', options: [{ label: 'تسلط پیشرفته در طراحی/تحلیل/شبیه‌سازی', score: 94, tag: 'حرفه‌ای' },{ label: 'کاربرد روزمره در سطح خوب', score: 80, tag: 'خوب' },{ label: 'آشنایی مقدماتی', score: 62, tag: 'پایه' },{ label: 'تسلط کم', score: 42, tag: 'ضعیف' }]},
+      { id: 'mj4', category: 'major', unitId: 'all', text: 'چقدر به به‌روز نگه داشتن دانش تخصصی خود از طریق مطالعه و دوره‌ها پایبند هستید؟', options: [{ label: 'به‌صورت مستمر مطالعه و یادگیری دارم', score: 94, tag: 'یادگیرنده' },{ label: 'در صورت نیاز شغلی پیگیری می‌کنم', score: 80, tag: 'خوب' },{ label: 'گاهی اوقات', score: 64, tag: 'متوسط' },{ label: 'به ندرت', score: 42, tag: 'کم' }]},
+      { id: 'mj5', category: 'major', unitId: 'all', text: 'توانایی شما در مستندسازی علمی و فنی (گزارش تحلیل، دستورالعمل، ارائه) چیست؟', options: [{ label: 'نگارش کاملاً ساختارمند، دقیق و قابل استناد', score: 94, tag: 'عالی' },{ label: 'نگارش خوب و قابل فهم', score: 82, tag: 'خوب' },{ label: 'متوسط', score: 64, tag: 'متوسط' },{ label: 'نیازمند تقویت', score: 44, tag: 'ضعیف' }]},
+      { id: 'mj6', category: 'major', unitId: 'all', text: 'چقدر با استانداردهای بین‌المللی صنعت خودرو (مثل IATF 16949 و ابزارهای هسته‌ای) آشنا هستید؟', options: [{ label: 'آشنایی عمیق و سابقه اجرایی', score: 95, tag: 'ارشد' },{ label: 'آشنایی کاربردی با بخش‌های مرتبط', score: 80, tag: 'خوب' },{ label: 'آشنایی اولیه', score: 62, tag: 'مقدماتی' },{ label: 'بدون آشنایی', score: 40, tag: 'تازه‌کار' }]},
+      { id: 'mj7', category: 'major', unitId: 'all', text: 'در محاسبات مهندسی، برآورد هزینه و تحلیل ضایعات چه مهارتی دارید؟', options: [{ label: 'قادر به تحلیل دقیق اقتصادی و فنی', score: 94, tag: 'تحلیل‌گر' },{ label: 'انجام محاسبات پایه واحد', score: 80, tag: 'خوب' },{ label: 'آشنایی نسبی', score: 64, tag: 'متوسط' },{ label: 'کم', score: 44, tag: 'ضعیف' }]},
+      { id: 'mj8', category: 'major', unitId: 'all', text: 'نسبت به ارتباط رشته تحصیلی‌تان با شرح شغل فعلی چقدر رضایت دارید؟', options: [{ label: 'بسیار زیاد؛ هم‌راستایی کامل دارد', score: 94, tag: 'هم‌راستا' },{ label: 'زیاد؛ بخش عمده‌ای مرتبط است', score: 82, tag: 'مناسب' },{ label: 'متوسط', score: 65, tag: 'متوسط' },{ label: 'کم؛ نیازمند تغییر یا بازنگری مسیر است', score: 42, tag: 'ناهمگون' }]}
     ];
 
     const DEFAULT_DATA = {
@@ -526,7 +289,9 @@
       } catch (e) {}
       return structuredClone(DEFAULT_DATA);
     }
+
     function saveLocalDB() { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+
     function toast(msg, isError = false) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -535,6 +300,7 @@
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => el.style.display = 'none', isError ? 5000 : 3500);
     }
+
     function setTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
       localStorage.setItem(THEME_KEY, theme);
@@ -550,25 +316,52 @@
       return `${clean}@${DEFAULT_EMAIL_DOMAIN}`;
     }
 
-    // --- نرمال‌سازی نقش و شناسه واحد ---
     function normalizeRole(r) {
       const val = String(r || '').trim().toLowerCase();
       if (val === 'unit_manager' || val === 'managerer') return 'manager';
       if (val === 'hr_admin') return 'hr';
       return val || 'expert';
     }
-    function normalizeUnitId(u) {
-      return u ? String(u).trim().toLowerCase() : null;
-    }
-    function isAdminRole(role) { return ['super_admin', 'admin', 'hr', 'hr_admin'].includes(normalizeRole(role)); }
+
+    function normalizeUnitId(u) { return u ? String(u).trim().toLowerCase() : null; }
+    function isSuperAdminRole(role) { return ['super_admin', 'admin'].includes(normalizeRole(role)); }
+    function isHrRole(role) { return normalizeRole(role) === 'hr'; }
+    function isAdminRole(role) { return isSuperAdminRole(role) || isHrRole(role); }
     function isManagerRole(role) { return normalizeRole(role) === 'manager'; }
     function isExamRole(role) { return normalizeRole(role) === 'exam'; }
     function canManageBank(role) { return isAdminRole(role) || isManagerRole(role); }
 
+    function setLiveBadge(mode, text) {
+      const badge = document.getElementById('liveStatusBadge');
+      if (!badge) return;
+      badge.textContent = text;
+      badge.className = mode === 'ok' ? 'badge b-green' : (mode === 'warn' ? 'badge b-amber' : 'badge b-red');
+    }
+
+    const PAGE_PERMISSIONS = {
+      dashboard: (r) => isAdminRole(r) || isManagerRole(r),
+      experts: (r) => isAdminRole(r) || isManagerRole(r),
+      assessments: (r) => ['super_admin', 'admin', 'hr', 'manager', 'exam', 'expert'].includes(normalizeRole(r)),
+      growth: (r) => isAdminRole(r) || isManagerRole(r),
+      training: (r) => isAdminRole(r) || isManagerRole(r),
+      qbank: (r) => isAdminRole(r) || isManagerRole(r),
+      reports: (r) => isAdminRole(r) || isManagerRole(r),
+      settings: (r) => ['super_admin', 'admin', 'hr', 'manager', 'exam', 'expert'].includes(normalizeRole(r))
+    };
+
+    function canAccessPage(page, role = currentUser?.role) {
+      const fn = PAGE_PERMISSIONS[page];
+      return fn ? fn(role) : false;
+    }
+
+    function assertRole(condition, msg = 'دسترسی غیرمجاز برای این عملیات.') {
+      if (!condition) { toast(msg, true); throw new Error('RBAC_DENIED'); }
+    }
+
     async function fetchUserProfile(uid) {
-      const [uDoc, hrDoc] = await Promise.all([
-        dbCloud.collection('users').doc(uid).get().catch(() => null),
-        dbCloud.collection('hr_users').doc(uid).get().catch(() => null)
+      const [hrDoc, uDoc] = await Promise.all([
+        dbCloud.collection('hr_users').doc(uid).get().catch(() => null),
+        dbCloud.collection('users').doc(uid).get().catch(() => null)
       ]);
       if (hrDoc && hrDoc.exists) return { source: 'hr_users', ...hrDoc.data() };
       if (uDoc && uDoc.exists) return { source: 'users', ...uDoc.data() };
@@ -580,9 +373,9 @@
       const password = document.getElementById('loginPassword').value;
       const email = resolveEmail(rawUser);
       if (!email || !password) return toast('شناسه/ایمیل و رمز عبور را وارد کنید.', true);
-
       const btn = document.getElementById('loginBtn');
-      btn.disabled = true; btn.textContent = 'در حال ورود...';
+      btn.disabled = true;
+      btn.textContent = 'در حال ورود...';
       try {
         const cred = await auth.signInWithEmailAndPassword(email, password);
         const uid = cred.user.uid;
@@ -604,7 +397,8 @@
       } catch (err) {
         toast('خطای ورود: ' + (err.message || err.code), true);
       } finally {
-        btn.disabled = false; btn.textContent = 'ورود به سامانه';
+        btn.disabled = false;
+        btn.textContent = 'ورود به سامانه';
       }
     }
 
@@ -615,32 +409,47 @@
 
     function attachRealtimeListeners() {
       detachListeners();
+      if (!currentUser) return;
+      const role = currentUser.role;
+      const isExam = isExamRole(role);
+      const canReadSubs = isAdminRole(role) || isManagerRole(role);
+      const health = { experts: 'pending', questions: 'pending', submissions: canReadSubs ? 'pending' : 'ok' };
+
+      const updateHealth = () => {
+        const vals = Object.values(health);
+        if (vals.some(v => v === 'net')) setLiveBadge('err', '🔴 خطای اتصال زنده');
+        else if (vals.some(v => v === 'perm')) setLiveBadge('warn', '🟡 محدودیت دسترسی');
+        else if (vals.every(v => v === 'ok')) setLiveBadge('ok', '🟢 زنده (Firebase)');
+      };
+
       const rerenderIfNeeded = (pages) => {
         const activeBtn = document.querySelector('.nav-btn.active');
         if (activeBtn && pages.includes(activeBtn.dataset.page)) {
-          // اگر کاربر در حال پاسخ‌دهی به آزمون است، صفحه را ریست نکنیم
           if (activeBtn.dataset.page === 'assessments' && document.getElementById('quizRunner')?.innerHTML.trim()) return;
           navigate(activeBtn.dataset.page);
         }
       };
 
+      const onSnapErr = (key, clearFn) => (err) => {
+        console.error(`${key} snapshot error:`, err);
+        if (clearFn) clearFn();
+        health[key] = (err && err.code === 'permission-denied') ? 'perm' : 'net';
+        updateHealth();
+      };
+
       const u1 = dbCloud.collection('experts').onSnapshot(snap => {
-        db.experts = snap.docs.map(d => {
+        const rows = snap.docs.map(d => {
           const data = d.data() || {};
-          return {
-            id: d.id,
-            ...data,
-            deptId: normalizeUnitId(data.deptId || data.unitId) || 'd1'
-          };
+          return { id: d.id, ...data, deptId: normalizeUnitId(data.deptId || data.unitId) || 'd1' };
         });
+        db.experts = isManagerRole(role)
+          ? rows.filter(e => normalizeUnitId(e.deptId) === currentUser.deptId || e.createdByUid === currentUser.uid)
+          : rows;
         saveLocalDB();
+        health.experts = 'ok';
+        updateHealth();
         rerenderIfNeeded(['dashboard', 'experts', 'growth', 'training', 'assessments']);
-      }, err => {
-        console.error('experts snapshot error:', err);
-        document.getElementById('liveStatusBadge').textContent = '🔴 خطای اتصال زنده';
-        document.getElementById('liveStatusBadge').className = 'badge b-red';
-        toast('خطای دریافت زنده کارشناسان: ' + (err.code || err.message), true);
-      });
+      }, onSnapErr('experts'));
 
       const u2 = dbCloud.collection('questions').onSnapshot(snap => {
         if (!snap.empty) {
@@ -650,35 +459,62 @@
             unitId: d.data().unitId ? String(d.data().unitId).trim().toLowerCase() : 'all'
           }));
           saveLocalDB();
-          rerenderIfNeeded(['qbank', 'dashboard']);
         }
-      }, err => console.error('questions snapshot error:', err));
+        health.questions = 'ok';
+        updateHealth();
+        rerenderIfNeeded(['qbank', 'dashboard']);
+      }, onSnapErr('questions'));
 
-      const u3 = dbCloud.collection('submissions').orderBy('timestamp', 'desc').limit(300).onSnapshot(snap => {
-        db.submissions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        saveLocalDB();
-        rerenderIfNeeded(['assessments', 'dashboard']);
-      }, err => console.error('submissions snapshot error:', err));
+      unsubscribes.push(u1, u2);
 
-      unsubscribes.push(u1, u2, u3);
+      if (canReadSubs && !isExam) {
+        const u3 = dbCloud.collection('submissions').orderBy('timestamp', 'desc').limit(300).onSnapshot(snap => {
+          const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          db.submissions = isManagerRole(role)
+            ? rows.filter(s => normalizeUnitId(s.unitId) === currentUser.deptId)
+            : rows;
+          saveLocalDB();
+          health.submissions = 'ok';
+          updateHealth();
+          rerenderIfNeeded(['assessments', 'dashboard']);
+        }, onSnapErr('submissions', () => { db.submissions = []; }));
+        unsubscribes.push(u3);
+      } else {
+        db.submissions = [];
+      }
+      updateHealth();
     }
 
     async function syncCloudCollections(showToast = false) {
+      if (!currentUser) return;
+      const role = currentUser.role;
+      const canReadSubs = isAdminRole(role) || isManagerRole(role);
+      const canReadUsers = isSuperAdminRole(role);
       try {
         const [expSnap, subSnap, qSnap, usersSnap, hrUsersSnap] = await Promise.all([
           dbCloud.collection('experts').get().catch(() => null),
-          dbCloud.collection('submissions').orderBy('timestamp', 'desc').limit(300).get().catch(() => null),
+          canReadSubs ? dbCloud.collection('submissions').orderBy('timestamp', 'desc').limit(300).get().catch(() => null) : Promise.resolve(null),
           dbCloud.collection('questions').get().catch(() => null),
-          dbCloud.collection('users').get().catch(() => null),
-          dbCloud.collection('hr_users').get().catch(() => null)
+          canReadUsers ? dbCloud.collection('users').get().catch(() => null) : Promise.resolve(null),
+          canReadUsers ? dbCloud.collection('hr_users').get().catch(() => null) : Promise.resolve(null)
         ]);
         if (expSnap) {
-          db.experts = expSnap.docs.map(d => {
+          const rows = expSnap.docs.map(d => {
             const data = d.data() || {};
             return { id: d.id, ...data, deptId: normalizeUnitId(data.deptId || data.unitId) || 'd1' };
           });
+          db.experts = isManagerRole(role)
+            ? rows.filter(e => normalizeUnitId(e.deptId) === currentUser.deptId || e.createdByUid === currentUser.uid)
+            : rows;
         }
-        if (subSnap) db.submissions = subSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (subSnap) {
+          const rows = subSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+          db.submissions = isManagerRole(role)
+            ? rows.filter(s => normalizeUnitId(s.unitId) === currentUser.deptId)
+            : rows;
+        } else {
+          db.submissions = [];
+        }
         if (qSnap && !qSnap.empty) {
           db.questions = qSnap.docs.map(d => ({
             id: d.id,
@@ -686,12 +522,14 @@
             unitId: d.data().unitId ? String(d.data().unitId).trim().toLowerCase() : 'all'
           }));
         }
-        const usersMap = new Map();
-        if (hrUsersSnap) hrUsersSnap.docs.forEach(d => usersMap.set(d.id, { uid: d.id, collection: 'hr_users', ...d.data() }));
-        if (usersSnap) usersSnap.docs.forEach(d => {
-          if (!usersMap.has(d.id)) usersMap.set(d.id, { uid: d.id, collection: 'users', ...d.data() });
-        });
-        db.usersMeta = Array.from(usersMap.values());
+        if (canReadUsers) {
+          const usersMap = new Map();
+          if (hrUsersSnap) hrUsersSnap.docs.forEach(d => usersMap.set(d.id, { uid: d.id, collection: 'hr_users', ...d.data() }));
+          if (usersSnap) usersSnap.docs.forEach(d => { if (!usersMap.has(d.id)) usersMap.set(d.id, { uid: d.id, collection: 'users', ...d.data() }); });
+          db.usersMeta = Array.from(usersMap.values());
+        } else {
+          db.usersMeta = [];
+        }
         saveLocalDB();
         if (showToast) {
           toast('همگام‌سازی کامل با Firebase انجام شد.');
@@ -704,7 +542,7 @@
     }
 
     async function seedInitialQuestionsToCloud() {
-      if (!isAdminRole(currentUser.role)) return toast('فقط مدیر کل/ادمین می‌تواند بانک پیش‌فرض را آپلود کند.', true);
+      assertRole(isAdminRole(currentUser.role), 'فقط مدیر کل/ادمین می‌تواند بانک پیش‌فرض را آپلود کند.');
       if (!confirm(`آیا ${INITIAL_QUESTIONS.length} سؤال استاندارد (۸ سؤال در هر بُعد) در Firestore ثبت شود؟`)) return;
       try {
         const batch = dbCloud.batch();
@@ -726,15 +564,14 @@
       document.getElementById('sidebarUserRole').textContent = ROLES[currentUser.role] || currentUser.role;
       const unitEl = document.getElementById('sidebarUserUnit');
       unitEl.textContent = currentUser.deptId ? `واحد: ${getDeptName(currentUser.deptId)}` : '';
-
       const isExam = isExamRole(currentUser.role);
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const page = btn.dataset.page;
-        btn.classList.toggle('hidden', isExam && page !== 'assessments');
+        const allowed = isExam ? (page === 'assessments') : canAccessPage(page, currentUser.role);
+        btn.classList.toggle('hidden', !allowed);
       });
-
       attachRealtimeListeners();
-      navigate(isExam ? 'assessments' : 'dashboard');
+      navigate(isExam ? 'assessments' : (canAccessPage('dashboard') ? 'dashboard' : 'assessments'));
     }
 
     async function logout() {
@@ -742,6 +579,8 @@
       await auth.signOut();
       currentUser = null;
       selectedQuizExpertId = '';
+      db.submissions = [];
+      db.usersMeta = [];
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
       document.getElementById('loginPassword').value = '';
@@ -765,13 +604,8 @@
     });
 
     async function addAuditLog(action, details) {
-      const entry = {
-        id: 'log_' + Date.now(),
-        actor: currentUser ? currentUser.email : 'system',
-        action,
-        details,
-        timestamp: new Date().toISOString()
-      };
+      if (!currentUser || isExamRole(currentUser.role)) return;
+      const entry = { id: 'log_' + Date.now(), actor: currentUser.email, action, details, timestamp: new Date().toISOString() };
       db.auditLogs.unshift(entry);
       saveLocalDB();
       await dbCloud.collection('audit_logs').doc(entry.id).set(entry).catch(() => {});
@@ -785,7 +619,6 @@
     }
     function getMajorName(id) { return (db.majors.find(x => x.id === id) || {}).name || 'نامشخص'; }
 
-    // --- فیلتر هوشمند و امن کارشناسان ---
     function getVisibleExperts() {
       if (!currentUser) return [];
       if (isAdminRole(currentUser.role) || isExamRole(currentUser.role)) return db.experts;
@@ -798,7 +631,6 @@
       return db.experts.filter(e => e.email === currentUser.email || e.fullName === currentUser.fullName);
     }
 
-    // --- فیلتر سؤالات مجاز برای مشاهده و آزمون ---
     function getVisibleQuestions() {
       if (!currentUser) return [];
       if (isAdminRole(currentUser.role) || isExamRole(currentUser.role)) return db.questions;
@@ -822,13 +654,11 @@
       if (skillAvg >= 78) { skillFit = 'هم‌راستا و قوی'; skillBadge = 'b-green'; }
       else if (skillAvg >= 60) { skillFit = 'نیازمند تطبیق و آموزش'; skillBadge = 'b-amber'; }
       let moodFit = 'نیازمند بررسی در مصاحبه', moodBadge = 'b-amber';
-      if (['d4','d5','d6'].includes(normalizeUnitId(e.deptId)) && (String(pattern).includes('ساختارمند') || String(pattern).includes('تحلیل') || String(pers).includes('دقت'))) {
-        moodFit = 'بسیار مناسب ماهیت کنترل کیفیت'; moodBadge = 'b-green';
-      } else if (org >= 75) { moodFit = 'قابل انطباق با فرهنگ واحد'; moodBadge = 'b-blue'; }
+      if (['d4','d5','d6'].includes(normalizeUnitId(e.deptId)) && (String(pattern).includes('ساختارمند') || String(pattern).includes('تحلیل') || String(pers).includes('دقت'))) { moodFit = 'بسیار مناسب ماهیت کنترل کیفیت'; moodBadge = 'b-green'; }
+      else if (org >= 75) { moodFit = 'قابل انطباق با فرهنگ واحد'; moodBadge = 'b-blue'; }
       let promo = 'مناسب حفظ جایگاه فعلی و پایش ۶ماهه', promoBadge = 'b-amber';
-      if (job >= 82 && org >= 82 && (e.interestTrack === 'مدیریتی' || String(pers).includes('رهبری'))) {
-        promo = 'آماده ارزیابی ارتقا به مسیر مدیریتی/سرپرستی'; promoBadge = 'b-green';
-      } else if (job >= 80 && maj >= 75) { promo = 'آماده ارتقا به مسیر تخصصی'; promoBadge = 'b-blue'; }
+      if (job >= 82 && org >= 82 && (e.interestTrack === 'مدیریتی' || String(pers).includes('رهبری'))) { promo = 'آماده ارزیابی ارتقا به مسیر مدیریتی/سرپرستی'; promoBadge = 'b-green'; }
+      else if (job >= 80 && maj >= 75) { promo = 'آماده ارتقا به مسیر تخصصی'; promoBadge = 'b-blue'; }
       const trainings = [];
       if (job < 75) trainings.push(`دوره تخصصی تکمیلی ${getDeptName(e.deptId)}`);
       if (maj < 75) trainings.push(`بازآموزی مبانی ${getMajorName(e.majorId)}`);
@@ -838,6 +668,11 @@
     }
 
     function navigate(page) {
+      if (!currentUser) return;
+      if (!canAccessPage(page, currentUser.role)) {
+        toast('شما به این بخش دسترسی ندارید.', true);
+        page = isExamRole(currentUser.role) ? 'assessments' : 'dashboard';
+      }
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
       document.getElementById('sidebar').classList.remove('open');
       clearCharts();
@@ -854,17 +689,8 @@
       const [t, s] = titles[page] || ['سامانه', ''];
       document.getElementById('pageTitle').textContent = t;
       document.getElementById('pageSubtitle').textContent = s;
-      const map = {
-        dashboard: renderDashboard,
-        experts: renderExperts,
-        assessments: renderAssessments,
-        growth: renderGrowth,
-        training: renderTraining,
-        qbank: renderQBank,
-        reports: renderReports,
-        settings: renderSettings
-      };
-      (map[page] || renderDashboard)();
+      const map = { dashboard: renderDashboard, experts: renderExperts, assessments: renderAssessments, growth: renderGrowth, training: renderTraining, qbank: renderQBank, reports: renderReports, settings: renderSettings };
+      (map[page] || renderAssessments)();
     }
 
     function renderDashboard() {
@@ -882,17 +708,10 @@
         <div class="grid grid-2">
           <div class="card"><h3 style="margin-top:0;font-size:15px;">میانگین شغلی بر اساس واحد</h3><canvas id="deptChart" height="210"></canvas></div>
           <div class="card"><h3 style="margin-top:0;font-size:15px;">توزیع مسیر رشد</h3><canvas id="trackChart" height="210"></canvas></div>
-        </div>
-      `;
+        </div>`;
       charts.push(new Chart(document.getElementById('deptChart'), {
         type: 'bar',
-        data: {
-          labels: db.departments.map(d => d.name.slice(0, 20)),
-          datasets: [{ label: 'میانگین شغلی (%)', data: db.departments.map(d => {
-            const items = list.filter(e => normalizeUnitId(e.deptId) === d.id);
-            return items.length ? Math.round(items.reduce((s, x) => s + Number((x.scores||{}).job_role||0), 0)/items.length) : 0;
-          }), backgroundColor: '#2563eb', borderRadius: 8 }]
-        },
+        data: { labels: db.departments.map(d => d.name.slice(0, 20)), datasets: [{ label: 'میانگین شغلی (%)', data: db.departments.map(d => { const items = list.filter(e => normalizeUnitId(e.deptId) === d.id); return items.length ? Math.round(items.reduce((s, x) => s + Number((x.scores||{}).job_role||0), 0)/items.length) : 0; }), backgroundColor: '#2563eb', borderRadius: 8 }] },
         options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
       }));
       charts.push(new Chart(document.getElementById('trackChart'), {
@@ -914,45 +733,39 @@
             </div>
           </div>
           <div class="table-wrap"><table><thead><tr><th>نام</th><th>واحد</th><th>رسته/مسیر</th><th>شغلی</th><th>رفتاری</th><th>تناسب</th><th>عملیات</th></tr></thead><tbody>
-            ${list.map(e => {
-              const an = analyzeExpert(e);
-              return `<tr>
-                <td><strong>${e.fullName || '—'}</strong><div class="muted" style="font-size:11px;">${e.email || ''}</div></td>
-                <td>${getDeptName(e.deptId)}</td>
-                <td>${e.interestTrack || 'تخصصی'}</td>
-                <td>${(e.scores||{}).job_role||0}%</td>
-                <td>${(e.scores||{}).org_behavior||0}%</td>
-                <td><span class="badge ${an.skillBadge}">${an.skillFit}</span></td>
-                <td>
-                  <div class="flex">
-                    ${canEdit ? `<button class="btn btn-outline btn-sm" onclick="openExpertModal('${e.id}')">ویرایش</button>` : ''}
-                    ${isAdminRole(currentUser.role) ? `<button class="btn btn-danger btn-sm" onclick="deleteExpert('${e.id}')">حذف</button>` : ''}
-                  </div>
-                </td>
-              </tr>`;
-            }).join('') || '<tr><td colspan="7" style="text-align:center;">پرونده‌ای ثبت نشده است.</td></tr>'}
+          ${list.map(e => {
+            const an = analyzeExpert(e);
+            const canTouchExp = isAdminRole(currentUser.role) || (isManagerRole(currentUser.role) && normalizeUnitId(e.deptId) === currentUser.deptId);
+            return `<tr>
+              <td><strong>${e.fullName || '—'}</strong><div class="muted" style="font-size:11px;">${e.email || ''}</div></td>
+              <td>${getDeptName(e.deptId)}</td>
+              <td>${e.interestTrack || 'تخصصی'}</td>
+              <td>${(e.scores||{}).job_role||0}%</td>
+              <td>${(e.scores||{}).org_behavior||0}%</td>
+              <td><span class="badge ${an.skillBadge}">${an.skillFit}</span></td>
+              <td><div class="flex">
+                ${canTouchExp ? `<button class="btn btn-outline btn-sm" onclick="openExpertModal('${e.id}')">ویرایش</button>` : ''}
+                ${isAdminRole(currentUser.role) ? `<button class="btn btn-danger btn-sm" onclick="deleteExpert('${e.id}')">حذف</button>` : ''}
+              </div></td>
+            </tr>`;
+          }).join('') || '<tr><td colspan="7" style="text-align:center;">پرونده‌ای ثبت نشده است.</td></tr>'}
           </tbody></table></div>
         </div>`;
     }
 
     function openExpertModal(id = null) {
+      assertRole(isAdminRole(currentUser.role) || isManagerRole(currentUser.role), 'فقط مدیران و ادمین امکان ثبت/ویرایش پرونده دارند.');
       const item = id ? db.experts.find(x => x.id === id) : null;
       const scores = (item && item.scores) || {};
       const defaultDept = item ? normalizeUnitId(item.deptId) : (isManagerRole(currentUser.role) && currentUser.deptId ? currentUser.deptId : 'd1');
       const lockDept = isManagerRole(currentUser.role) && !!currentUser.deptId;
-
       document.getElementById('modalTitle').textContent = item ? 'ویرایش پرونده کارشناس' : 'افزودن پرونده کارشناس';
       document.getElementById('modalBody').innerHTML = `
         <form onsubmit="saveExpert(event, '${id || ''}')">
           <div class="grid grid-2">
             <div class="form-group"><label>نام و نام خانوادگی</label><input id="expName" class="input" required value="${item ? (item.fullName || '') : ''}" /></div>
             <div class="form-group"><label>ایمیل / شناسه (اختیاری)</label><input id="expEmail" class="input" value="${item ? (item.email || '') : ''}" placeholder="name@armanmotor.local" /></div>
-            <div class="form-group">
-              <label>واحد</label>
-              <select id="expDept" class="select" ${lockDept ? 'disabled' : ''}>
-                ${db.departments.map(d => `<option value="${d.id}" ${defaultDept===d.id?'selected':''}>${d.name}</option>`).join('')}
-              </select>
-            </div>
+            <div class="form-group"><label>واحد</label><select id="expDept" class="select" ${lockDept ? 'disabled' : ''}>${db.departments.map(d => `<option value="${d.id}" ${defaultDept===d.id?'selected':''}>${d.name}</option>`).join('')}</select></div>
             <div class="form-group"><label>رشته تحصیلی</label><select id="expMajor" class="select">${db.majors.map(m => `<option value="${m.id}" ${item && item.majorId===m.id?'selected':''}>${m.name}</option>`).join('')}</select></div>
             <div class="form-group"><label>مسیر علاقه‌مندی</label><select id="expTrack" class="select"><option value="تخصصی" ${item && item.interestTrack==='تخصصی'?'selected':''}>تخصصی</option><option value="مدیریتی" ${item && item.interestTrack==='مدیریتی'?'selected':''}>مدیریتی</option></select></div>
             <div class="form-group"><label>امتیاز شغلی (۰ تا ۱۰۰)</label><input id="expJob" class="input" type="number" min="0" max="100" value="${scores.job_role ?? 75}" /></div>
@@ -965,17 +778,16 @@
             <button type="button" class="btn btn-outline" onclick="closeModal()">انصراف</button>
             <button type="submit" class="btn btn-primary">ذخیره در Firebase</button>
           </div>
-        </form>
-      `;
+        </form>`;
       openModal();
     }
 
     async function saveExpert(e, id) {
       e.preventDefault();
+      assertRole(isAdminRole(currentUser.role) || isManagerRole(currentUser.role), 'دسترسی غیرمجاز.');
       const docId = id || ('exp_' + Date.now());
       const deptSelect = document.getElementById('expDept');
       const finalDeptId = (isManagerRole(currentUser.role) && currentUser.deptId) ? currentUser.deptId : normalizeUnitId(deptSelect.value);
-
       const record = {
         id: docId,
         fullName: document.getElementById('expName').value.trim(),
@@ -994,7 +806,6 @@
         createdByUid: currentUser.uid,
         updatedAt: new Date().toISOString()
       };
-
       try {
         await dbCloud.collection('experts').doc(docId).set(record, { merge: true });
         await addAuditLog(id ? 'update_expert' : 'create_expert', `${record.fullName} (${finalDeptId})`);
@@ -1006,6 +817,7 @@
     }
 
     async function deleteExpert(id) {
+      assertRole(isAdminRole(currentUser.role), 'فقط ادمین امکان حذف پرونده را دارد.');
       if (!confirm('این پرونده از Firebase حذف شود؟')) return;
       try {
         await dbCloud.collection('experts').doc(id).delete();
@@ -1016,7 +828,6 @@
       }
     }
 
-    // --- صفحه آزمون با انتخاب نام تیک‌خور (حالت کیوسک exam و مدیران) ---
     function renderAssessments() {
       const allVisible = getVisibleExperts();
       const filteredExperts = allVisible.filter(e => {
@@ -1025,8 +836,7 @@
         return matchUnit && matchSearch;
       });
       const isExam = isExamRole(currentUser.role);
-      const visibleSubs = isExam ? db.submissions.slice(0, 10) : db.submissions;
-
+      const visibleSubs = isExam ? [] : db.submissions;
       document.getElementById('pageContent').innerHTML = `
         <div class="card" style="margin-bottom:16px;">
           <h3 style="margin-top:0;">۱. نام خود را انتخاب (تیک بزنید)</h3>
@@ -1037,45 +847,28 @@
             </select>
             <input class="input" type="text" placeholder="جست‌وجوی نام کارشناس..." value="${examSearchQuery}" oninput="examSearchQuery=this.value;renderAssessments()" />
           </div>
-
           <div class="expert-pick-list">
             ${filteredExperts.map(e => `
               <label class="expert-pick-card ${selectedQuizExpertId===e.id?'selected':''}">
                 <input type="radio" name="pickExpert" value="${e.id}" ${selectedQuizExpertId===e.id?'checked':''} onchange="selectedQuizExpertId='${e.id}';document.querySelectorAll('.expert-pick-card').forEach(c=>c.classList.remove('selected'));this.closest('.expert-pick-card').classList.add('selected');" />
-                <div>
-                  <div style="font-weight:700;font-size:13px;">${e.fullName}</div>
-                  <div class="muted" style="font-size:11px;">${getDeptName(e.deptId)}</div>
-                </div>
+                <div><div style="font-weight:700;font-size:13px;">${e.fullName}</div><div class="muted" style="font-size:11px;">${getDeptName(e.deptId)}</div></div>
               </label>
             `).join('') || '<div class="muted" style="padding:10px;">کارشناسی با این فیلتر یافت نشد.</div>'}
           </div>
-
           <h3 style="margin:18px 0 10px;">۲. بُعد ارزیابی را انتخاب و شروع کنید</h3>
           <div class="grid grid-2">
-            <div class="form-group" style="margin:0;">
-              <select id="quizCat" class="select">${Object.entries(CAT_LABELS).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}</select>
-            </div>
+            <div class="form-group" style="margin:0;"><select id="quizCat" class="select">${Object.entries(CAT_LABELS).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
             <button class="btn btn-primary" onclick="startQuiz()">شروع آزمون این بُعد</button>
           </div>
           <div id="quizRunner"></div>
         </div>
-
-        ${!isExam ? `
+        ${!isExam && (isAdminRole(currentUser.role) || isManagerRole(currentUser.role)) ? `
         <div class="card">
           <h3 style="margin-top:0;">سوابق آزمون‌ها (${visibleSubs.length})</h3>
           <div class="table-wrap"><table><thead><tr><th>نام</th><th>دسته</th><th>امتیاز</th><th>نتیجه</th><th>تعداد سؤال</th><th>روش ثبت</th><th>تاریخ</th></tr></thead><tbody>
-            ${visibleSubs.map(s=>`<tr>
-              <td>${s.expertName}</td>
-              <td>${CAT_LABELS[s.category]||s.category}</td>
-              <td><strong>${s.score||0}%</strong></td>
-              <td>${s.result || '—'}</td>
-              <td>${s.questionCount || '—'}</td>
-              <td><span class="badge ${s.submittedVia==='exam_kiosk'?'b-amber':'b-blue'}">${s.submittedVia==='exam_kiosk'?'کیوسک آزمون':'پنل'}</span></td>
-              <td class="muted">${(s.timestamp||'').slice(0,10)}</td>
-            </tr>`).join('')||'<tr><td colspan="7" style="text-align:center;">موردی ثبت نشده</td></tr>'}
+          ${visibleSubs.map(s=>`<tr><td>${s.expertName}</td><td>${CAT_LABELS[s.category]||s.category}</td><td><strong>${s.score||0}%</strong></td><td>${s.result || '—'}</td><td>${s.questionCount || '—'}</td><td><span class="badge ${s.submittedVia==='exam_kiosk'?'b-amber':'b-blue'}">${s.submittedVia==='exam_kiosk'?'کیوسک آزمون':'پنل'}</span></td><td class="muted">${(s.timestamp||'').slice(0,10)}</td></tr>`).join('')||'<tr><td colspan="7" style="text-align:center;">موردی ثبت نشده</td></tr>'}
           </tbody></table></div>
-        </div>` : ''}
-      `;
+        </div>` : ''}`;
     }
 
     function startQuiz() {
@@ -1084,35 +877,18 @@
       const exp = db.experts.find(x => x.id === expId);
       const expUnit = exp ? normalizeUnitId(exp.deptId) : null;
       const cat = document.getElementById('quizCat').value;
-
-      // نمایش سؤالات عمومی + سؤالات اختصاصی واحد همان کارشناس
       const qs = db.questions.filter(q => {
         if (q.category !== cat) return false;
         const qUnit = normalizeUnitId(q.unitId);
         return !qUnit || qUnit === 'all' || qUnit === expUnit;
       });
       if (!qs.length) return toast('برای این بُعد سؤالی ثبت نشده است.', true);
-
       document.getElementById('quizRunner').innerHTML = `
         <form onsubmit="submitQuiz(event, '${expId}', '${cat}')" style="margin-top:18px;border-top:2px solid var(--border);padding-top:16px;">
-          <div class="flex-between" style="margin-bottom:14px;">
-            <strong>آزمون «${CAT_LABELS[cat]}» برای ${exp ? exp.fullName : ''}</strong>
-            <span class="badge b-blue">${qs.length} سؤال</span>
-          </div>
-          ${qs.map((q, qi) => `
-            <div class="form-group" style="padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);">
-              <label style="margin-bottom:10px;">${qi + 1}. ${q.text}</label>
-              ${(q.options||[]).map((o, oi) => `
-                <label class="option-card">
-                  <input type="radio" name="q_${q.id}" value="${oi}" required />
-                  <span>${o.label} ${o.tag ? `<span class="badge b-blue">${o.tag}</span>` : ''}</span>
-                </label>
-              `).join('')}
-            </div>
-          `).join('')}
+          <div class="flex-between" style="margin-bottom:14px;"><strong>آزمون «${CAT_LABELS[cat]}» برای ${exp ? exp.fullName : ''}</strong><span class="badge b-blue">${qs.length} سؤال</span></div>
+          ${qs.map((q, qi) => `<div class="form-group" style="padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);"><label style="margin-bottom:10px;">${qi + 1}. ${q.text}</label>${(q.options||[]).map((o, oi) => `<label class="option-card"><input type="radio" name="q_${q.id}" value="${oi}" required /><span>${o.label} ${o.tag ? `<span class="badge b-blue">${o.tag}</span>` : ''}</span></label>`).join('')}</div>`).join('')}
           <button type="submit" class="btn btn-success" style="width:100%;padding:12px;">ثبت نهایی پاسخ‌ها (${qs.length} سؤال)</button>
-        </form>
-      `;
+        </form>`;
       document.getElementById('quizRunner').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -1134,7 +910,6 @@
       });
       const avg = qs.length ? Math.round(total / qs.length) : 0;
       const topTag = tags.sort((a,b) => tags.filter(v=>v===a).length - tags.filter(v=>v===b).length).pop() || `${avg}%`;
-
       const sub = {
         id: 'sub_' + Date.now(),
         expertId: expId,
@@ -1147,11 +922,9 @@
         submittedVia: isExamRole(currentUser.role) ? 'exam_kiosk' : 'panel',
         timestamp: new Date().toISOString()
       };
-
       try {
         await dbCloud.collection('submissions').doc(sub.id).set(sub);
-        // فقط ادمین/مدیر پرونده experts را مستقیم آپدیت می‌کند (برای حفظ امنیت حساب کیوسک exam)
-        if (exp && !isExamRole(currentUser.role)) {
+        if (exp && !isExamRole(currentUser.role) && (isAdminRole(currentUser.role) || (isManagerRole(currentUser.role) && expUnit === currentUser.deptId))) {
           const updatedScores = { ...(exp.scores || {}) };
           updatedScores[cat] = avg;
           if (cat === 'behavior_pattern') updatedScores.behavior_pattern = topTag;
@@ -1176,12 +949,10 @@
       document.getElementById('pageContent').innerHTML = `<div class="card"><h3 style="margin-top:0;">نیازسنجی آموزشی</h3>${getVisibleExperts().map(e => `<div style="padding:10px 0;border-bottom:1px solid var(--border);"><strong>${e.fullName}:</strong> ${analyzeExpert(e).trainings.join('، ')}</div>`).join('') || 'پرونده‌ای موجود نیست.'}</div>`;
     }
 
-    // --- مدیریت بانک سؤالات (ویرایش، افزودن و حذف برای مدیر واحد و ادمین) ---
     function renderQBank() {
       const canEdit = canManageBank(currentUser.role);
       const visibleQs = getVisibleQuestions();
       const list = qbankFilter === 'all' ? visibleQs : visibleQs.filter(q => q.category === qbankFilter);
-
       document.getElementById('pageContent').innerHTML = `
         <div class="card">
           <div class="flex-between" style="margin-bottom:12px;">
@@ -1195,28 +966,26 @@
             </div>
           </div>
           <div class="table-wrap"><table><thead><tr><th>دسته</th><th>محدوده</th><th>متن سؤال</th><th>گزینه‌ها</th><th>عملیات</th></tr></thead><tbody>
-            ${list.map(q => {
-              const qUnit = normalizeUnitId(q.unitId);
-              const canTouchThis = isAdminRole(currentUser.role) || (isManagerRole(currentUser.role) && qUnit === currentUser.deptId);
-              return `<tr>
-                <td><span class="badge b-blue">${CAT_LABELS[q.category]||q.category}</span></td>
-                <td><span class="badge ${(!qUnit||qUnit==='all')?'b-green':'b-amber'}">${getDeptName(qUnit)}</span></td>
-                <td>${q.text}</td>
-                <td>${(q.options||[]).length}</td>
-                <td>
-                  <div class="flex">
-                    ${canTouchThis ? `<button class="btn btn-outline btn-sm" onclick="openQuestionModal('${q.id}')">ویرایش</button>` : ''}
-                    ${canTouchThis ? `<button class="btn btn-danger btn-sm" onclick="deleteQuestion('${q.id}')">حذف</button>` : (!canEdit ? '—' : '<span class="muted" style="font-size:11px;">عمومی</span>')}
-                  </div>
-                </td>
-              </tr>`;
-            }).join('')}
+          ${list.map(q => {
+            const qUnit = normalizeUnitId(q.unitId);
+            const canTouchThis = isAdminRole(currentUser.role) || (isManagerRole(currentUser.role) && qUnit === currentUser.deptId);
+            return `<tr>
+              <td><span class="badge b-blue">${CAT_LABELS[q.category]||q.category}</span></td>
+              <td><span class="badge ${(!qUnit||qUnit==='all')?'b-green':'b-amber'}">${getDeptName(qUnit)}</span></td>
+              <td>${q.text}</td>
+              <td>${(q.options||[]).length}</td>
+              <td><div class="flex">
+                ${canTouchThis ? `<button class="btn btn-outline btn-sm" onclick="openQuestionModal('${q.id}')">ویرایش</button>` : ''}
+                ${canTouchThis ? `<button class="btn btn-danger btn-sm" onclick="deleteQuestion('${q.id}')">حذف</button>` : (!canEdit ? '—' : '<span class="muted" style="font-size:11px;">عمومی</span>')}
+              </div></td>
+            </tr>`;
+          }).join('')}
           </tbody></table></div>
-        </div>
-      `;
+        </div>`;
     }
 
     function openQuestionModal(id = null) {
+      assertRole(canManageBank(currentUser.role), 'دسترسی غیرمجاز به بانک سؤالات.');
       const q = id ? db.questions.find(x => x.id === id) : null;
       const opts = (q && q.options && q.options.length) ? q.options : [
         { label: 'عالی و ساختارمند', score: 95, tag: 'ساختارمند' },
@@ -1226,54 +995,33 @@
       ];
       const isMgr = isManagerRole(currentUser.role);
       const qUnit = q ? normalizeUnitId(q.unitId) : (isMgr ? currentUser.deptId : 'all');
-
       document.getElementById('modalTitle').textContent = q ? 'ویرایش سؤال' : 'افزودن سؤال جدید به بانک';
       document.getElementById('modalBody').innerHTML = `
         <form onsubmit="saveQuestion(event, '${id || ''}')">
           <div class="grid grid-2">
             <div class="form-group"><label>دسته</label><select id="qCat" class="select">${Object.entries(CAT_LABELS).map(([k,v])=>`<option value="${k}" ${q && q.category===k?'selected':''}>${v}</option>`).join('')}</select></div>
-            <div class="form-group">
-              <label>واحد هدف</label>
-              <select id="qUnit" class="select" ${isMgr ? 'disabled' : ''}>
-                ${!isMgr ? `<option value="all" ${qUnit==='all'?'selected':''}>همه واحدها (عمومی)</option>` : ''}
-                ${db.departments.map(d => `<option value="${d.id}" ${qUnit===d.id?'selected':''}>${d.name}</option>`).join('')}
-              </select>
-            </div>
+            <div class="form-group"><label>واحد هدف</label><select id="qUnit" class="select" ${isMgr ? 'disabled' : ''}>${!isMgr ? `<option value="all" ${qUnit==='all'?'selected':''}>همه واحدها (عمومی)</option>` : ''}${db.departments.map(d => `<option value="${d.id}" ${qUnit===d.id?'selected':''}>${d.name}</option>`).join('')}</select></div>
           </div>
           <div class="form-group"><label>متن سؤال</label><textarea id="qText" class="textarea" rows="3" required>${q ? q.text : ''}</textarea></div>
-          <div class="grid grid-2">
-            ${[0,1,2,3].map(i => `
-              <div class="form-group" style="padding:10px;border:1px solid var(--border);border-radius:10px;">
-                <label>گزینه ${i+1}</label>
-                <input id="qOptL_${i}" class="input" placeholder="متن گزینه" value="${opts[i] ? opts[i].label : ''}" ${i<2?'required':''} style="margin-bottom:6px;" />
-                <div class="flex">
-                  <input id="qOptS_${i}" class="input" type="number" min="0" max="100" placeholder="امتیاز" value="${opts[i] ? opts[i].score : (95 - i*15)}" style="width:90px;" />
-                  <input id="qOptT_${i}" class="input" placeholder="برچسب" value="${opts[i] ? (opts[i].tag||'') : ''}" style="flex:1;" />
-                </div>
-              </div>
-            `).join('')}
-          </div>
-          <div class="flex" style="justify-content:flex-end;margin-top:10px;">
-            <button type="button" class="btn btn-outline" onclick="closeModal()">انصراف</button>
-            <button type="submit" class="btn btn-primary">ذخیره سؤال در Firebase</button>
-          </div>
-        </form>
-      `;
+          <div class="grid grid-2">${[0,1,2,3].map(i => `<div class="form-group" style="padding:10px;border:1px solid var(--border);border-radius:10px;"><label>گزینه ${i+1}</label><input id="qOptL_${i}" class="input" placeholder="متن گزینه" value="${opts[i] ? opts[i].label : ''}" ${i<2?'required':''} style="margin-bottom:6px;" /><div class="flex"><input id="qOptS_${i}" class="input" type="number" min="0" max="100" placeholder="امتیاز" value="${opts[i] ? opts[i].score : (95 - i*15)}" style="width:90px;" /><input id="qOptT_${i}" class="input" placeholder="برچسب" value="${opts[i] ? (opts[i].tag||'') : ''}" style="flex:1;" /></div></div>`).join('')}</div>
+          <div class="flex" style="justify-content:flex-end;margin-top:10px;"><button type="button" class="btn btn-outline" onclick="closeModal()">انصراف</button><button type="submit" class="btn btn-primary">ذخیره سؤال در Firebase</button></div>
+        </form>`;
       openModal();
     }
 
     async function saveQuestion(e, id) {
       e.preventDefault();
+      assertRole(canManageBank(currentUser.role), 'دسترسی غیرمجاز.');
+      const existing = id ? db.questions.find(x => x.id === id) : null;
+      if (existing && isManagerRole(currentUser.role) && normalizeUnitId(existing.unitId) !== currentUser.deptId) {
+        return toast('مدیر واحد فقط می‌تواند سؤالات واحد خود را ویرایش کند.', true);
+      }
       const docId = id || ('q_' + Date.now());
       const options = [];
       for (let i = 0; i < 4; i++) {
         const label = document.getElementById(`qOptL_${i}`).value.trim();
         if (!label) continue;
-        options.push({
-          label,
-          score: Number(document.getElementById(`qOptS_${i}`).value) || 0,
-          tag: document.getElementById(`qOptT_${i}`).value.trim()
-        });
+        options.push({ label, score: Number(document.getElementById(`qOptS_${i}`).value) || 0, tag: document.getElementById(`qOptT_${i}`).value.trim() });
       }
       const q = {
         id: docId,
@@ -1294,6 +1042,11 @@
     }
 
     async function deleteQuestion(id) {
+      assertRole(canManageBank(currentUser.role), 'دسترسی غیرمجاز.');
+      const existing = db.questions.find(x => x.id === id);
+      if (existing && isManagerRole(currentUser.role) && normalizeUnitId(existing.unitId) !== currentUser.deptId) {
+        return toast('مدیر واحد فقط می‌تواند سؤالات واحد خود را حذف کند.', true);
+      }
       if (!confirm('این سؤال حذف شود؟')) return;
       try {
         await dbCloud.collection('questions').doc(id).delete();
@@ -1306,16 +1059,7 @@
     function exportExpertsExcel() {
       const rows = getVisibleExperts().map(e => {
         const an = analyzeExpert(e);
-        return {
-          نام: e.fullName,
-          ایمیل: e.email,
-          واحد: getDeptName(e.deptId),
-          مسیر: e.interestTrack,
-          شغلی: (e.scores||{}).job_role||0,
-          رفتاری: (e.scores||{}).org_behavior||0,
-          تناسب: an.skillFit,
-          ارتقا: an.promo
-        };
+        return { نام: e.fullName, ایمیل: e.email, واحد: getDeptName(e.deptId), مسیر: e.interestTrack, شغلی: (e.scores||{}).job_role||0, رفتاری: (e.scores||{}).org_behavior||0, تناسب: an.skillFit, ارتقا: an.promo };
       });
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
@@ -1331,12 +1075,11 @@
             <button class="btn btn-success" onclick="exportExpertsExcel()">📥 دانلود اکسل پرونده‌ها (.xlsx)</button>
             <button class="btn btn-outline" onclick="window.print()">🖨️ چاپ گزارش</button>
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
     function renderSettings() {
-      const isSuper = isAdminRole(currentUser.role);
+      const isSuper = isSuperAdminRole(currentUser.role);
       document.getElementById('pageContent').innerHTML = `
         <div class="card" style="margin-bottom:16px;">
           <h3 style="margin-top:0;">اطلاعات حساب جاری</h3>
@@ -1349,29 +1092,20 @@
         <div class="card">
           <h3 style="margin-top:0;">مدیریت نقش کاربران در Firestore (${db.usersMeta.length})</h3>
           <div class="table-wrap"><table><thead><tr><th>UID</th><th>کالکشن</th><th>نام</th><th>نقش</th><th>واحد</th><th>وضعیت</th></tr></thead><tbody>
-            ${db.usersMeta.map(u => `<tr>
-              <td class="muted">${u.uid}</td>
-              <td><span class="badge b-blue">${u.collection}</span></td>
-              <td>${u.displayName || u.fullName || '—'}</td>
-              <td>
-                <select class="select" style="width:auto;padding:4px 8px;" onchange="updateUserRole('${u.uid}', '${u.collection}', this.value)">
-                  ${['super_admin','admin','hr','manager','exam','expert'].map(r => `<option value="${r}" ${normalizeRole(u.role)===r?'selected':''}>${r}</option>`).join('')}
-                </select>
-              </td>
-              <td>
-                <select class="select" style="width:auto;padding:4px 8px;" onchange="updateUserUnit('${u.uid}', '${u.collection}', this.value)">
-                  <option value="">همه</option>
-                  ${db.departments.map(d => `<option value="${d.id}" ${normalizeUnitId(u.unitId)===d.id?'selected':''}>${d.id} - ${d.name.slice(0,18)}</option>`).join('')}
-                </select>
-              </td>
-              <td>${u.active === false ? 'غیرفعال' : 'فعال'}</td>
-            </tr>`).join('')}
+          ${db.usersMeta.map(u => `<tr>
+            <td class="muted">${u.uid}</td>
+            <td><span class="badge b-blue">${u.collection}</span></td>
+            <td>${u.displayName || u.fullName || '—'}</td>
+            <td><select class="select" style="width:auto;padding:4px 8px;" onchange="updateUserRole('${u.uid}', '${u.collection}', this.value)">${['super_admin','admin','hr','manager','exam','expert'].map(r => `<option value="${r}" ${normalizeRole(u.role)===r?'selected':''}>${r}</option>`).join('')}</select></td>
+            <td><select class="select" style="width:auto;padding:4px 8px;" onchange="updateUserUnit('${u.uid}', '${u.collection}', this.value)"><option value="">همه</option>${db.departments.map(d => `<option value="${d.id}" ${normalizeUnitId(u.unitId)===d.id?'selected':''}>${d.id} - ${d.name.slice(0,18)}</option>`).join('')}</select></td>
+            <td>${u.active === false ? 'غیرفعال' : 'فعال'}</td>
+          </tr>`).join('')}
           </tbody></table></div>
-        </div>` : ''}
-      `;
+        </div>` : ''}`;
     }
 
     async function updateUserRole(uid, colName, newRole) {
+      assertRole(isSuperAdminRole(currentUser.role), 'فقط مدیر کل امکان تغییر نقش دارد.');
       try {
         await dbCloud.collection(colName || 'hr_users').doc(uid).set({ role: newRole, active: true }, { merge: true });
         await addAuditLog('update_user_role', `${uid} -> ${newRole}`);
@@ -1383,6 +1117,7 @@
     }
 
     async function updateUserUnit(uid, colName, newUnit) {
+      assertRole(isSuperAdminRole(currentUser.role), 'فقط مدیر کل امکان تغییر واحد دارد.');
       try {
         await dbCloud.collection(colName || 'hr_users').doc(uid).set({ unitId: newUnit || null }, { merge: true });
         await addAuditLog('update_user_unit', `${uid} -> ${newUnit}`);
