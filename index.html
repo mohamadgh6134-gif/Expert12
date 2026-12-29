@@ -30,12 +30,13 @@
     .nav-btn.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
     .mobile-menu-btn { display: none; }
     .grid { display: grid; gap: 16px; }
+    .grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
-    .kpi-value { font-size: 28px; font-weight: 800; margin: 6px 0 2px; }
-    .kpi-label { font-size: 13px; color: var(--muted); }
+    .kpi-value { font-size: 26px; font-weight: 800; margin: 6px 0 2px; }
+    .kpi-label { font-size: 12.5px; color: var(--muted); }
     .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
     .b-blue { background: var(--primary-soft); color: var(--primary); }
     .b-green { background: rgba(16,185,129,0.14); color: var(--success); }
@@ -74,12 +75,13 @@
     .expert-pick-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; max-height: 240px; overflow-y: auto; padding: 4px; }
     .expert-pick-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-alt); cursor: pointer; }
     .expert-pick-card.selected { border-color: var(--primary); background: var(--primary-soft); }
-    .mini-bars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+    .mini-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 10px 0; }
     .mini-bar { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
     .mini-bar-track { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 5px; }
     .mini-bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+    @media (max-width: 1180px) { .grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 1024px) { .grid-4, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 768px) { .sidebar { transform: translateX(100%); } .sidebar.open { transform: translateX(0); } .main-area { margin-right: 0; padding: 14px; } .mobile-menu-btn { display: inline-flex; } .grid-4, .grid-3, .grid-2, .mini-bars { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) { .sidebar { transform: translateX(100%); } .sidebar.open { transform: translateX(0); } .main-area { margin-right: 0; padding: 14px; } .mobile-menu-btn { display: inline-flex; } .grid-5, .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
     @media print { .sidebar, .topbar, .no-print { display: none !important; } .main-area { margin: 0 !important; padding: 0 !important; } .card { box-shadow: none !important; break-inside: avoid; } }
   </style>
 </head>
@@ -88,7 +90,7 @@
     <div class="login-card">
       <div class="brand-badge">AM</div>
       <h2 style="text-align:center; margin:0 0 6px;">سامانه توسعه کارشناسان آرمان موتور</h2>
-      <p class="muted" style="text-align:center; font-size:13px; margin:0 0 24px;">ارزیابی ۵بُعدی، تحلیل تست‌محور، نیازسنجی آموزشی و مسیر رشد</p>
+      <p class="muted" style="text-align:center; font-size:13px; margin:0 0 24px;">ارزیابی ۵بُعدی، تحلیل تست‌محور، نیازسنجی آموزشی و داشبورد مجزای واحدها</p>
       <div class="form-group">
         <label>شناسه کاربری یا ایمیل</label>
         <input id="loginUsername" class="input" type="text" placeholder="مثلاً: d1.havoshki یا exam یا ایمیل کامل" autocomplete="username" />
@@ -116,7 +118,7 @@
           <div class="muted" style="font-size:11px;">پورتال توسعه کارشناسان v3</div>
         </div>
       </div>
-      <button class="nav-btn active" data-page="dashboard" onclick="navigate('dashboard')">📊 نمای کلی مدیریتی</button>
+      <button class="nav-btn active" data-page="dashboard" onclick="navigate('dashboard')">📊 داشبورد مجزای واحدها</button>
       <button class="nav-btn" data-page="experts" onclick="navigate('experts')">👥 مدیریت کارشناسان</button>
       <button class="nav-btn" data-page="assessments" onclick="navigate('assessments')">📝 ارزیابی ۵بُعدی و آزمون‌ها</button>
       <button class="nav-btn" data-page="growth" onclick="navigate('growth')">🚀 رشد، تناسب و ارتقا</button>
@@ -139,8 +141,8 @@
         <div class="flex">
           <button class="btn btn-outline btn-sm mobile-menu-btn" onclick="toggleSidebar()">☰ منو</button>
           <div>
-            <h2 id="pageTitle" style="margin:0; font-size:18px;">نمای کلی مدیریتی</h2>
-            <div id="pageSubtitle" class="muted" style="font-size:12px;">خلاصه وضعیت واحد فنی و مهندسی آرمان موتور</div>
+            <h2 id="pageTitle" style="margin:0; font-size:18px;">داشبورد مجزای واحدها</h2>
+            <div id="pageSubtitle" class="muted" style="font-size:12px;">تحلیل مبتنی بر نتایج آزمون بدون پیش‌داوری</div>
           </div>
         </div>
         <div class="flex">
@@ -207,31 +209,32 @@
       major: 'رشته تحصیلی'
     };
 
+    // کاتالوگ نیازسنجی آموزشی کاملاً وابسته به نتیجه آزمون (بدون پیش‌داوری واحد/رشته)
     const TEST_TRAINING_BY_CAT = {
       job_role: {
-        urgent: 'کارگاه عملی رفع شکاف رسته (بر اساس سؤالات کم‌امتیاز آزمون شغلی)',
-        midterm: 'تمرین موردی و ممیزی سناریوهای پرتکرار شغلی',
-        dev: 'ارتقای تسلط به ابزارهای تحلیلی و استانداردهای پیشرفته رسته'
+        urgent: 'تمرین عملی و رفع شکاف‌های سؤالات کم‌امتیاز آزمون شغلی',
+        midterm: 'مرور سناریوهای پرتکرار آزمون شغلی و استانداردسازی پاسخ‌ها',
+        dev: 'تثبیت تراز بالای آزمون شغلی در پروژه‌های پیچیده‌تر'
       },
       major: {
-        urgent: 'بازآموزی هدفمند مبانی کم‌امتیاز در آزمون رشته تحصیلی',
-        midterm: 'کاربرد عملی شاخص‌ها و مدل‌های تحلیلی رشته در پرونده‌های واقعی',
-        dev: 'مطالعه عمیق و به‌روزرسانی دانش تخصصی مرتبط با آزمون'
+        urgent: 'بازآموزی هدفمند مفاهیم کم‌امتیاز در آزمون رشته تحصیلی',
+        midterm: 'کاربرد عملی شاخص‌ها و تحلیل‌های مطرح‌شده در آزمون رشته',
+        dev: 'مطالعه تکمیلی و حفظ تراز بالای آزمون رشته'
       },
       org_behavior: {
-        urgent: 'تمرین عملی تعامل، گزارش‌دهی شفاف و حل تعارض (متناسب با پاسخ‌های تست)',
-        midterm: 'بازخوردگیری ساختارمند و هماهنگی بین‌تیمی در پروژه‌ها',
-        dev: 'توسعه نقش منتورینگ و هم‌افزایی سازمانی'
+        urgent: 'اصلاح الگوهای تعامل، گزارش‌دهی و حل تعارض طبق نتایج آزمون رفتار سازمانی',
+        midterm: 'بازخوردگیری دوره‌ای و هماهنگی تیمی مبتنی بر شاخص‌های آزمون',
+        dev: 'توسعه نقش هم‌افزایی و منتورینگ بر پایه تراز بالای رفتاری'
       },
       behavior_pattern: {
-        urgent: 'اصلاح الگوی واکنش در شرایط فشار/ابهام طبق نتایج آزمون رفتاری',
-        midterm: 'تثبیت عادت‌های تصمیم‌گیری و پیگیری مبتنی بر داده',
-        dev: 'بهینه‌سازی سرعت و دقت در تصمیم‌های چندمتغیره'
+        urgent: 'بازآرایی واکنش در ابهام و فشار کاری طبق نتایج آزمون الگوهای رفتاری',
+        midterm: 'تثبیت تصمیم‌گیری و پیگیری منظم منطبق با آزمون رفتاری',
+        dev: 'بهینه‌سازی سرعت و دقت تصمیم‌گیری چندمتغیره'
       },
       personality: {
         urgent: 'تطبیق سبک کاری با نقاط ضعف ثبت‌شده در آزمون شخصیت',
-        midterm: 'توسعه انعطاف‌پذیری در کار فردی و گروهی طبق نتیجه تست',
-        dev: 'بهره‌برداری حداکثری از تیپ غالب ثبت‌شده در آزمون'
+        midterm: 'افزایش انعطاف‌پذیری بین فردی و گروهی بر اساس نتیجه آزمون شخصیت',
+        dev: 'بهره‌برداری حداکثری از تیپ غالب ثبت‌شده در آزمون شخصیت'
       }
     };
 
@@ -306,6 +309,8 @@
     let selectedQuizExpertId = '';
     let examUnitFilter = 'all';
     let examSearchQuery = '';
+    let dashboardUnitFilter = 'all';
+    let trainingUnitFilter = 'all';
 
     function loadLocalDB() {
       try {
@@ -434,6 +439,10 @@
           return toast('حساب کاربری شما غیرفعال است.', true);
         }
         currentUser = buildCurrentUser(cred.user, profile);
+        if (isManagerRole(currentUser.role) && currentUser.deptId) {
+          dashboardUnitFilter = currentUser.deptId;
+          trainingUnitFilter = currentUser.deptId;
+        }
         await syncCloudCollections();
         enterApp();
       } catch (err) {
@@ -508,7 +517,7 @@
           return { id: d.id, ...data, unitId: u, deptId: u };
         });
         rows.sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
-        db.submissions = rows.slice(0, 300);
+        db.submissions = rows.slice(0, 400);
         saveLocalDB();
         health.submissions = 'ok';
         updateHealth();
@@ -545,7 +554,7 @@
             return { id: d.id, ...data, unitId: u, deptId: u };
           });
           rows.sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
-          db.submissions = rows.slice(0, 300);
+          db.submissions = rows.slice(0, 400);
         }
         if (qSnap && !qSnap.empty) {
           db.questions = qSnap.docs.map(d => {
@@ -596,6 +605,10 @@
       document.getElementById('sidebarUserRole').textContent = ROLES[currentUser.role] || currentUser.role;
       const unitEl = document.getElementById('sidebarUserUnit');
       unitEl.textContent = currentUser.deptId ? `واحد: ${getDeptName(currentUser.deptId)}` : '';
+      if (isManagerRole(currentUser.role) && currentUser.deptId) {
+        dashboardUnitFilter = currentUser.deptId;
+        trainingUnitFilter = currentUser.deptId;
+      }
       const isExam = isExamRole(currentUser.role);
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const page = btn.dataset.page;
@@ -703,26 +716,19 @@
 
     function analyzeExpert(e) {
       const latest = getLatestTestScores(e.id);
-      const s = e.scores || {};
-
       const dimsMeta = [
-        { key: 'job_role', label: 'شغلی (تست)' },
-        { key: 'major', label: 'رشته تحصیلی (تست)' },
-        { key: 'org_behavior', label: 'رفتار سازمانی (تست)' },
-        { key: 'behavior_pattern', label: 'الگوی رفتاری (تست)' },
-        { key: 'personality', label: 'تیپ شخصیتی (تست)' }
+        { key: 'job_role', label: 'شغلی' },
+        { key: 'major', label: 'رشته' },
+        { key: 'org_behavior', label: 'رفتار سازمانی' },
+        { key: 'behavior_pattern', label: 'الگوی رفتاری' },
+        { key: 'personality', label: 'تیپ شخصیتی' }
       ];
 
       const tests = dimsMeta.map(d => {
         const fromSub = latest[d.key];
-        const fallbackScore =
-          d.key === 'behavior_pattern' ? s.behavior_pattern_score :
-          d.key === 'personality' ? s.personality_score :
-          s[d.key];
-
-        const hasTest = Boolean(fromSub) || (typeof fallbackScore === 'number' && !Number.isNaN(fallbackScore));
-        const score = fromSub ? fromSub.score : (hasTest ? getNumericScore(fallbackScore, 0) : null);
-        const tag = fromSub?.result || (d.key === 'behavior_pattern' ? s.behavior_pattern : d.key === 'personality' ? s.personality : '') || '';
+        const hasTest = Boolean(fromSub);
+        const score = hasTest ? fromSub.score : null;
+        const tag = hasTest ? fromSub.result : '';
         return { ...d, hasTest, score, tag };
       });
 
@@ -736,13 +742,13 @@
           missingCount: tests.length,
           avgScore: null,
           spread: null,
-          personaTitle: 'در انتظار ثبت آزمون',
+          personaTitle: 'در انتظار آزمون',
           personaDesc: 'هنوز هیچ نتیجه‌ای در submissions برای این فرد ثبت نشده است.',
           strongestDim: null,
           weakestDim: null,
-          skillFit: 'نامشخص (بدون تست)', skillBadge: 'b-amber',
-          moodFit: 'نامشخص (بدون تست)', moodBadge: 'b-amber',
-          promo: 'نیازمند تکمیل آزمون‌های ۵بُعدی', promoBadge: 'b-amber',
+          skillFit: 'نامشخص (بدون آزمون)', skillBadge: 'b-amber',
+          moodFit: 'نامشخص (بدون آزمون)', moodBadge: 'b-amber',
+          promo: 'نیازمند تکمیل آزمون‌ها', promoBadge: 'b-amber',
           urgent: ['ثبت آزمون‌های ۵بُعدی برای استخراج نیاز آموزشی واقعی'],
           midterm: [],
           development: [],
@@ -759,40 +765,41 @@
 
       const bpTag = tests.find(t => t.key === 'behavior_pattern')?.tag || '';
       const persTag = tests.find(t => t.key === 'personality')?.tag || '';
-      let personaTitle = `الگوی ${strongestDim.label.replace(' (تست)', '')}`;
-      let personaDesc = `میانگین تست‌ها ${avgScore}% با اختلاف بیشینه تا کمینه ${spread} واحد.`;
+
+      let personaTitle = `الگوی ${strongestDim.label}`;
+      let personaDesc = `میانگین آزمون‌ها ${avgScore}% با نوسان ${spread} واحد.`;
 
       if (spread >= 25) {
-        personaTitle = `ناهمگون در تست (${strongestDim.label.replace(' (تست)', '')} ↑ / ${weakestDim.label.replace(' (تست)', '')} ↓)`;
-        personaDesc = `اختلاف ${spread} امتیازی بین ابعاد نشان می‌دهد عملکرد فرد وابسته به نوع آزمون است.`;
-      } else if (avgScore >= 85) {
-        personaTitle = 'تراز بالا و یکدست در تست‌ها';
-        personaDesc = 'تمام آزمون‌های ثبت‌شده در سطح بالا و هم‌تراز هستند.';
-      } else if (avgScore < 60) {
-        personaTitle = 'نیازمند تقویت پایه در تست‌ها';
-        personaDesc = 'میانگین آزمون‌های ثبت‌شده پایین‌تر از حد مطلوب است.';
+        personaTitle = `نوسانی (${strongestDim.label} ↑ / ${weakestDim.label} ↓)`;
+        personaDesc = `اختلاف ${spread} امتیازی بین آزمون‌ها نشان می‌دهد عملکرد فرد به نوع آزمون وابسته است.`;
       } else if (bpTag || persTag) {
         personaTitle = [bpTag, persTag].filter(Boolean).join(' • ');
-        personaDesc = 'بر اساس برچسب‌های ثبت‌شده در آزمون‌های رفتاری و شخصیتی.';
+        personaDesc = `بر اساس برچسب‌های واقعیِ ثبت‌شده در آزمون‌ها (میانگین ${avgScore}%).`;
+      } else if (avgScore >= 85) {
+        personaTitle = 'تراز بالا و یکدست در آزمون';
+        personaDesc = 'تمام آزمون‌های ثبت‌شده در سطح بالا و هم‌تراز هستند.';
+      } else if (avgScore < 60) {
+        personaTitle = 'نیازمند تقویت پایه در آزمون';
+        personaDesc = 'میانگین آزمون‌های ثبت‌شده پایین‌تر از حد مطلوب است.';
       }
 
-      let skillFit = 'پایین‌تر از حد انتظار تست', skillBadge = 'b-red';
-      if (avgScore >= 80 && spread < 25) { skillFit = 'بالا و یکدست در تست'; skillBadge = 'b-green'; }
+      let skillFit = 'پایین‌تر از حد انتظار آزمون', skillBadge = 'b-red';
+      if (avgScore >= 80 && spread < 25) { skillFit = 'بالا و یکدست در آزمون'; skillBadge = 'b-green'; }
       else if (avgScore >= 65) { skillFit = 'متوسط / نیازمند هدف‌گذاری'; skillBadge = 'b-amber'; }
 
       const orgTest = tests.find(t => t.key === 'org_behavior');
-      let moodFit = 'ثبت‌نشده در تست', moodBadge = 'b-amber';
+      let moodFit = 'ثبت‌نشده در آزمون', moodBadge = 'b-amber';
       if (orgTest?.hasTest) {
-        if (orgTest.score >= 82) { moodFit = `قوی در آزمون رفتار سازمانی (${orgTest.score}%)`; moodBadge = 'b-green'; }
-        else if (orgTest.score >= 65) { moodFit = `متوسط در آزمون رفتار سازمانی (${orgTest.score}%)`; moodBadge = 'b-blue'; }
-        else { moodFit = `ضعیف در آزمون رفتار سازمانی (${orgTest.score}%)`; moodBadge = 'b-red'; }
+        if (orgTest.score >= 82) { moodFit = `قوی در رفتار سازمانی (${orgTest.score}%)`; moodBadge = 'b-green'; }
+        else if (orgTest.score >= 65) { moodFit = `متوسط در رفتار سازمانی (${orgTest.score}%)`; moodBadge = 'b-blue'; }
+        else { moodFit = `ضعیف در رفتار سازمانی (${orgTest.score}%)`; moodBadge = 'b-red'; }
       }
 
       let promo = 'پایش مستمر نتایج آزمون', promoBadge = 'b-amber';
       if (taken.length >= 3 && avgScore >= 85 && weakestDim.score >= 78) {
-        promo = 'آماده ارزیابی ارتقا (مبتنی بر تست)'; promoBadge = 'b-green';
+        promo = 'آماده ارزیابی ارتقا (مبتنی بر آزمون)'; promoBadge = 'b-green';
       } else if (weakestDim.score < 60) {
-        promo = `اولویت اصلاح روی «${weakestDim.label.replace(' (تست)', '')}»`; promoBadge = 'b-red';
+        promo = `اولویت اصلاح روی «${weakestDim.label}»`; promoBadge = 'b-red';
       }
 
       const urgent = [];
@@ -800,7 +807,7 @@
       const development = [];
 
       if (missing.length) {
-        urgent.push(`تکمیل آزمون‌های باقی‌مانده: ${missing.map(m => m.label.replace(' (تست)', '')).join('، ')}`);
+        urgent.push(`تکمیل آزمون‌های باقی‌مانده: ${missing.map(m => m.label).join('، ')}`);
       }
 
       sorted.forEach(t => {
@@ -844,10 +851,10 @@
       document.getElementById('sidebar').classList.remove('open');
       clearCharts();
       const titles = {
-        dashboard: ['نمای کلی مدیریتی', 'خلاصه وضعیت واحد فنی و مهندسی آرمان موتور'],
+        dashboard: ['داشبورد مجزای واحدها', 'تحلیل مبتنی بر نتایج آزمون بدون پیش‌داوری'],
         experts: ['مدیریت کارشناسان', 'ثبت، ویرایش، حذف و بررسی پرونده کارشناسان'],
         assessments: ['ارزیابی ۵بُعدی و آزمون‌ها', 'انتخاب نام کارشناس و اجرای آزمون‌های کامل'],
-        growth: ['رشد، تناسب و ارتقا', 'تحلیل ۱۰۰٪ تست‌محور (بدون پیش‌داوری واحد و رشته)'],
+        growth: ['رشد، تناسب و ارتقا', 'تحلیل ۱۰۰٪ تست‌محور (پروفایل، نوسان و آمادگی)'],
         training: ['نیازسنجی آموزشی', 'پیشنهاد دوره‌های آموزشی صرفاً بر اساس نتایج آزمون'],
         qbank: ['مدیریت بانک سؤالات', 'افزودن، ویرایش و حذف سؤالات عمومی و اختصاصی واحد'],
         reports: ['گزارش‌ها و خروجی اکسل', 'گزارش‌گیری و خروجی XLSX / چاپ'],
@@ -861,37 +868,97 @@
     }
 
     function renderDashboard() {
-      const list = getVisibleExperts();
-      const total = list.length;
-      const analyzed = list.map(e => analyzeExpert(e));
-      const withTests = analyzed.filter(a => a.hasAnyTest);
-      const avgAll = withTests.length ? Math.round(withTests.reduce((s, a) => s + a.avgScore, 0) / withTests.length) : 0;
-      const avgOrg = withTests.length ? Math.round(withTests.reduce((s, a) => {
-        const o = a.tests.find(t => t.key === 'org_behavior');
-        return s + (o?.hasTest ? o.score : a.avgScore);
-      }, 0) / withTests.length) : 0;
-      const deptsForChart = isManagerRole(currentUser.role) && currentUser.deptId
+      const isMgr = isManagerRole(currentUser.role);
+      const selectedUnit = isMgr ? (currentUser.deptId || 'all') : dashboardUnitFilter;
+      const allVisible = getVisibleExperts();
+      const unitExperts = selectedUnit === 'all' ? allVisible : allVisible.filter(e => getDocUnitId(e) === selectedUnit);
+      const analyzed = unitExperts.map(e => ({ e, an: analyzeExpert(e) }));
+      const withTests = analyzed.filter(x => x.an.hasAnyTest);
+      const avgAll = withTests.length ? Math.round(withTests.reduce((s, x) => s + x.an.avgScore, 0) / withTests.length) : 0;
+      const missingTotal = analyzed.filter(x => x.an.missingCount > 0).length;
+      const lowGapCount = analyzed.filter(x => x.an.hasAnyTest && x.an.weakestDim.score < 65).length;
+
+      const dimKeys = ['job_role', 'major', 'org_behavior', 'behavior_pattern', 'personality'];
+      const dimAvgs = dimKeys.map(k => {
+        const scores = withTests.map(x => x.an.tests.find(t => t.key === k)).filter(t => t?.hasTest).map(t => t.score);
+        return { key: k, label: CAT_LABELS[k], avg: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null };
+      });
+
+      const actionRows = analyzed
+        .filter(x => !x.an.hasAnyTest || x.an.missingCount > 0 || x.an.weakestDim.score < 65)
+        .slice(0, 12);
+
+      const unitsForCompare = isMgr
         ? db.departments.filter(d => d.id === currentUser.deptId)
         : db.departments;
+
       document.getElementById('pageContent').innerHTML = `
-        <div class="grid grid-4" style="margin-bottom:18px;">
-          <div class="card"><div class="kpi-label">کل پرونده‌های قابل مشاهده</div><div class="kpi-value">${total}</div></div>
-          <div class="card"><div class="kpi-label">میانگین آزمون‌های ثبت‌شده</div><div class="kpi-value">${avgAll}%</div></div>
-          <div class="card"><div class="kpi-label">میانگین رفتار سازمانی (تست)</div><div class="kpi-value">${avgOrg}%</div></div>
-          <div class="card"><div class="kpi-label">سؤالات بانک آزمون</div><div class="kpi-value">${getVisibleQuestions().length}</div></div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="flex-between">
+            <div>
+              <strong>واحد فعال در داشبورد: ${selectedUnit === 'all' ? 'همه واحدها (نمای مقایسه‌ای)' : getDeptName(selectedUnit)}</strong>
+              <div class="muted" style="font-size:12px;">تمام شاخص‌ها فقط از روی نتایج ثبت‌شده در submissions محاسبه می‌شوند.</div>
+            </div>
+            ${!isMgr ? `
+              <select class="select" style="width:auto; min-width:240px;" onchange="dashboardUnitFilter=this.value;renderDashboard()">
+                <option value="all" ${selectedUnit==='all'?'selected':''}>همه واحدها</option>
+                ${db.departments.map(d => `<option value="${d.id}" ${selectedUnit===d.id?'selected':''}>${d.id} - ${d.name}</option>`).join('')}
+              </select>
+            ` : `<span class="badge b-blue">قفل‌شده روی واحد ${selectedUnit}</span>`}
+          </div>
         </div>
-        <div class="grid grid-2">
-          <div class="card"><h3 style="margin-top:0;font-size:15px;">میانگین آزمون‌ها بر اساس واحد</h3><canvas id="deptChart" height="210"></canvas></div>
-          <div class="card"><h3 style="margin-top:0;font-size:15px;">وضعیت تکمیل آزمون‌ها</h3><canvas id="trackChart" height="210"></canvas></div>
+
+        <div class="grid grid-4" style="margin-bottom:16px;">
+          <div class="card"><div class="kpi-label">کارشناسان این واحد</div><div class="kpi-value">${unitExperts.length}</div></div>
+          <div class="card"><div class="kpi-label">میانگین آزمون‌های ثبت‌شده</div><div class="kpi-value">${avgAll}%</div></div>
+          <div class="card"><div class="kpi-label">پرونده‌های دارای آزمون ناقص</div><div class="kpi-value">${missingTotal}</div></div>
+          <div class="card"><div class="kpi-label">شکاف زیر ۶۵٪ در آزمون</div><div class="kpi-value">${lowGapCount}</div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <h3 style="margin-top:0; font-size:15px;">میانگین ۵ بُعد آزمون در واحد انتخاب‌شده</h3>
+          <div class="grid grid-5">
+            ${dimAvgs.map(d => `
+              <div class="mini-bar">
+                <div class="muted" style="font-size:11.5px;">${d.label}</div>
+                <div style="font-size:20px;font-weight:800;margin:4px 0;">${d.avg !== null ? d.avg + '%' : '—'}</div>
+                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${d.avg || 0}%"></div></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-bottom:16px;">
+          <div class="card"><h3 style="margin-top:0;font-size:15px;">مقایسه میانگین آزمون بین واحدها</h3><canvas id="deptChart" height="210"></canvas></div>
+          <div class="card"><h3 style="margin-top:0;font-size:15px;">وضعیت تکمیل آزمون در واحد</h3><canvas id="trackChart" height="210"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="flex-between" style="margin-bottom:12px;">
+            <strong>صف اقدام فوریِ واحد (آزمون ناقص یا شکاف زیر ۶۵٪)</strong>
+            <button class="btn btn-outline btn-sm" onclick="navigate('training')">مشاهده برنامه آموزشی کامل</button>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>نام</th><th>واحد</th><th>تعداد آزمون</th><th>بزرگ‌ترین شکاف</th><th>وضعیت</th></tr></thead><tbody>
+            ${actionRows.map(({ e, an }) => `
+              <tr>
+                <td><strong>${e.fullName}</strong></td>
+                <td>${getDeptName(e.deptId)}</td>
+                <td>${an.testCount} از ۵</td>
+                <td>${an.hasAnyTest ? `${an.weakestDim.label} (${an.weakestDim.score}%)` : 'بدون آزمون'}</td>
+                <td><span class="badge ${an.hasAnyTest ? 'b-amber' : 'b-red'}">${an.hasAnyTest ? an.promo : 'نیاز به شروع آزمون'}</span></td>
+              </tr>
+            `).join('') || '<tr><td colspan="5" style="text-align:center;">مورد نیازمند اقدام فوری ثبت نشده است.</td></tr>'}
+          </tbody></table></div>
         </div>`;
+
       charts.push(new Chart(document.getElementById('deptChart'), {
         type: 'bar',
         data: {
-          labels: deptsForChart.map(d => d.name.slice(0, 22)),
+          labels: unitsForCompare.map(d => d.id.toUpperCase()),
           datasets: [{
-            label: 'میانگین تست (%)',
-            data: deptsForChart.map(d => {
-              const items = list.filter(e => getDocUnitId(e) === d.id).map(e => analyzeExpert(e)).filter(a => a.hasAnyTest);
+            label: 'میانگین آزمون (%)',
+            data: unitsForCompare.map(d => {
+              const items = allVisible.filter(e => getDocUnitId(e) === d.id).map(e => analyzeExpert(e)).filter(a => a.hasAnyTest);
               return items.length ? Math.round(items.reduce((s, x) => s + x.avgScore, 0) / items.length) : 0;
             }),
             backgroundColor: '#2563eb',
@@ -900,11 +967,19 @@
         },
         options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
       }));
+
       charts.push(new Chart(document.getElementById('trackChart'), {
         type: 'doughnut',
         data: {
-          labels: ['دارای نتیجه تست', 'در انتظار آزمون'],
-          datasets: [{ data: [withTests.length, Math.max(0, total - withTests.length)], backgroundColor: ['#10b981', '#f59e0b'] }]
+          labels: ['کامل (۵ از ۵)', 'ناقص (۱ تا ۴)', 'بدون آزمون'],
+          datasets: [{
+            data: [
+              analyzed.filter(x => x.an.testCount === 5).length,
+              analyzed.filter(x => x.an.testCount > 0 && x.an.testCount < 5).length,
+              analyzed.filter(x => x.an.testCount === 0).length
+            ],
+            backgroundColor: ['#10b981', '#2563eb', '#f59e0b']
+          }]
         }
       }));
     }
@@ -921,7 +996,7 @@
               <button class="btn btn-outline btn-sm" onclick="exportExpertsExcel()">📥 اکسل</button>
             </div>
           </div>
-          <div class="table-wrap"><table><thead><tr><th>نام</th><th>واحد</th><th>پروفایل تست</th><th>تعداد تست</th><th>میانگین</th><th>تناسب</th><th>عملیات</th></tr></thead><tbody>
+          <div class="table-wrap"><table><thead><tr><th>نام</th><th>واحد</th><th>پروفایل آزمون</th><th>تعداد آزمون</th><th>میانگین</th><th>تناسب</th><th>عملیات</th></tr></thead><tbody>
           ${list.map(e => {
             const an = analyzeExpert(e);
             const canTouchExp = isAdminRole(currentUser.role) || (isManagerRole(currentUser.role) && getDocUnitId(e) === currentUser.deptId);
@@ -955,7 +1030,7 @@
           <div class="grid grid-2">
             <div class="form-group"><label>نام و نام خانوادگی</label><input id="expName" class="input" required value="${item ? (item.fullName || '') : ''}" /></div>
             <div class="form-group"><label>ایمیل / شناسه (اختیاری)</label><input id="expEmail" class="input" value="${item ? (item.email || '') : ''}" placeholder="name@armanmotor.local" /></div>
-            <div class="form-group"><label>واحد (فقط برای دسته‌بندی سازمانی)</label><select id="expDept" class="select" ${lockDept ? 'disabled' : ''}>${db.departments.map(d => `<option value="${d.id}" ${defaultDept===d.id?'selected':''}>${d.name}</option>`).join('')}</select></div>
+            <div class="form-group"><label>واحد (برای جداسازی داشبورد)</label><select id="expDept" class="select" ${lockDept ? 'disabled' : ''}>${db.departments.map(d => `<option value="${d.id}" ${defaultDept===d.id?'selected':''}>${d.name}</option>`).join('')}</select></div>
             <div class="form-group"><label>رشته تحصیلی (ثبت اداری)</label><select id="expMajor" class="select">${db.majors.map(m => `<option value="${m.id}" ${item && item.majorId===m.id?'selected':''}>${m.name}</option>`).join('')}</select></div>
             <div class="form-group"><label>مسیر علاقه‌مندی (ثبت اداری)</label><select id="expTrack" class="select"><option value="تخصصی" ${item && item.interestTrack==='تخصصی'?'selected':''}>تخصصی</option><option value="مدیریتی" ${item && item.interestTrack==='مدیریتی'?'selected':''}>مدیریتی</option></select></div>
           </div>
@@ -1134,19 +1209,6 @@
       };
       try {
         await dbCloud.collection('submissions').doc(sub.id).set(sub);
-        if (exp && !isExamRole(currentUser.role) && (isAdminRole(currentUser.role) || (isManagerRole(currentUser.role) && expUnit === currentUser.deptId))) {
-          const updatedScores = { ...(exp.scores || {}) };
-          updatedScores[cat] = avg;
-          if (cat === 'behavior_pattern') {
-            updatedScores.behavior_pattern = topTag;
-            updatedScores.behavior_pattern_score = avg;
-          }
-          if (cat === 'personality') {
-            updatedScores.personality = topTag;
-            updatedScores.personality_score = avg;
-          }
-          await dbCloud.collection('experts').doc(exp.id).set({ scores: updatedScores, updatedAt: new Date().toISOString() }, { merge: true });
-        }
         document.getElementById('quizRunner').innerHTML = '';
         toast(`آزمون با موفقیت ثبت شد! امتیاز: ${avg}% (${topTag})`);
       } catch (err) {
@@ -1171,13 +1233,13 @@
     function renderGrowth() {
       document.getElementById('pageContent').innerHTML = `<div class="grid grid-3">${getVisibleExperts().map(e => {
         const an = analyzeExpert(e);
-        const top3 = an.tests.filter(t => t.hasTest).slice(0, 3);
+        const takenTests = an.tests.filter(t => t.hasTest);
         return `
           <div class="card">
             <div class="flex-between"><strong>${e.fullName}</strong><span class="badge b-blue">${an.personaTitle}</span></div>
-            <div class="muted" style="font-size:12px; margin:4px 0 8px;">${an.hasAnyTest ? `${an.testCount} آزمون ثبت‌شده • میانگین ${an.avgScore}%` : 'هیچ آزمونی ثبت نشده'}</div>
+            <div class="muted" style="font-size:12px; margin:4px 0 8px;">${an.hasAnyTest ? `${an.testCount} از ۵ آزمون • میانگین ${an.avgScore}%` : 'هیچ آزمونی ثبت نشده'}</div>
             <div class="muted" style="font-size:12px; margin-bottom:10px;">${an.personaDesc}</div>
-            ${top3.length ? `<div class="mini-bars">${top3.map(t => `<div class="mini-bar"><div class="muted" style="font-size:11px;">${t.label.replace(' (تست)','')}: ${t.score}%</div><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${t.score}%"></div></div></div>`).join('')}</div>` : ''}
+            ${takenTests.length ? `<div class="mini-bars">${takenTests.map(t => `<div class="mini-bar"><div class="muted" style="font-size:11px;">${t.label}: ${t.score}%</div><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${t.score}%"></div></div></div>`).join('')}</div>` : ''}
             <div class="flex" style="margin-bottom:8px;"><span class="badge ${an.skillBadge}">${an.skillFit}</span><span class="badge ${an.moodBadge}">${an.moodFit}</span></div>
             <span class="badge ${an.promoBadge}">${an.promo}</span>
           </div>`;
@@ -1185,26 +1247,41 @@
     }
 
     function renderTraining() {
-      document.getElementById('pageContent').innerHTML = `<div class="grid grid-2">${getVisibleExperts().map(e => {
-        const an = analyzeExpert(e);
-        return `
-          <div class="card">
-            <div class="flex-between" style="margin-bottom:8px;">
-              <div>
-                <strong>${e.fullName}</strong>
-                <div class="muted" style="font-size:12px;">${an.hasAnyTest ? `${an.testCount} آزمون ثبت‌شده (میانگین ${an.avgScore}%)` : 'بدون سابقه آزمون'}</div>
+      const isMgr = isManagerRole(currentUser.role);
+      const unitFilter = isMgr ? (currentUser.deptId || 'all') : trainingUnitFilter;
+      const list = getVisibleExperts().filter(e => unitFilter === 'all' || getDocUnitId(e) === unitFilter);
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card" style="margin-bottom:16px;">
+          <div class="flex-between">
+            <strong>نیازسنجی آموزشی مبتنی بر آزمون (${list.length} نفر)</strong>
+            ${!isMgr ? `
+              <select class="select" style="width:auto; min-width:220px;" onchange="trainingUnitFilter=this.value;renderTraining()">
+                <option value="all" ${unitFilter==='all'?'selected':''}>همه واحدها</option>
+                ${db.departments.map(d => `<option value="${d.id}" ${unitFilter===d.id?'selected':''}>${d.id} - ${d.name}</option>`).join('')}
+              </select>
+            ` : `<span class="badge b-blue">واحد ${unitFilter}</span>`}
+          </div>
+        </div>
+        <div class="grid grid-2">${list.map(e => {
+          const an = analyzeExpert(e);
+          return `
+            <div class="card">
+              <div class="flex-between" style="margin-bottom:8px;">
+                <div>
+                  <strong>${e.fullName}</strong>
+                  <div class="muted" style="font-size:12px;">${an.hasAnyTest ? `${an.testCount} از ۵ آزمون (میانگین ${an.avgScore}%)` : 'بدون سابقه آزمون'}</div>
+                </div>
+                <span class="badge b-blue">${an.personaTitle}</span>
               </div>
-              <span class="badge b-blue">${an.personaTitle}</span>
-            </div>
-            ${an.hasAnyTest ? `<div class="muted" style="font-size:12px; margin-bottom:10px;">
-              قوت تست: <strong>${an.strongestDim.label} (${an.strongestDim.score}%)</strong> |
-              شکاف تست: <strong>${an.weakestDim.label} (${an.weakestDim.score}%)</strong>
-            </div>` : ''}
-            ${an.urgent.length ? `<div style="margin-bottom:6px;"><span class="badge b-red">فوری (۰ تا ۳ ماه)</span> <span style="font-size:12.5px;">${an.urgent.join('، ')}</span></div>` : ''}
-            ${an.midterm.length ? `<div style="margin-bottom:6px;"><span class="badge b-amber">میان‌مدت (۳ تا ۶ ماه)</span> <span style="font-size:12.5px;">${an.midterm.join('، ')}</span></div>` : ''}
-            ${an.development.length ? `<div><span class="badge b-green">توسعه‌ای</span> <span style="font-size:12.5px;">${an.development.join('، ')}</span></div>` : ''}
-          </div>`;
-      }).join('') || '<div class="card">پرونده‌ای موجود نیست.</div>'}</div>`;
+              ${an.hasAnyTest ? `<div class="muted" style="font-size:12px; margin-bottom:10px;">
+                قوت آزمون: <strong>${an.strongestDim.label} (${an.strongestDim.score}%)</strong> |
+                شکاف آزمون: <strong>${an.weakestDim.label} (${an.weakestDim.score}%)</strong>
+              </div>` : ''}
+              ${an.urgent.length ? `<div style="margin-bottom:6px;"><span class="badge b-red">فوری (۰ تا ۳ ماه)</span> <span style="font-size:12.5px;">${an.urgent.join('، ')}</span></div>` : ''}
+              ${an.midterm.length ? `<div style="margin-bottom:6px;"><span class="badge b-amber">میان‌مدت (۳ تا ۶ ماه)</span> <span style="font-size:12.5px;">${an.midterm.join('، ')}</span></div>` : ''}
+              ${an.development.length ? `<div><span class="badge b-green">توسعه‌ای</span> <span style="font-size:12.5px;">${an.development.join('، ')}</span></div>` : ''}
+            </div>`;
+        }).join('') || '<div class="card">پرونده‌ای موجود نیست.</div>'}</div>`;
     }
 
     function renderQBank() {
@@ -1323,12 +1400,13 @@
           نام: e.fullName,
           ایمیل: e.email,
           واحد: getDeptName(e.deptId),
-          پروفایل_تست: an.personaTitle,
-          تعداد_تست: `${an.testCount} از ۵`,
-          میانگین_تست: an.hasAnyTest ? an.avgScore : '',
+          پروفایل_آزمون: an.personaTitle,
+          تعداد_آزمون: `${an.testCount} از ۵`,
+          میانگین_آزمون: an.hasAnyTest ? an.avgScore : '',
+          بزرگترین_شکاف: an.hasAnyTest ? `${an.weakestDim.label} (${an.weakestDim.score}%)` : 'بدون آزمون',
           تناسب: an.skillFit,
           ارتقا: an.promo,
-          آموزش_مبتنی_بر_تست: an.trainings.join(' | ')
+          آموزش_مبتنی_بر_آزمون: an.trainings.join(' | ')
         };
       });
       const ws = XLSX.utils.json_to_sheet(rows);
