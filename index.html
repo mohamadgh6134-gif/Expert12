@@ -369,6 +369,19 @@
       return {};
     }
 
+    function buildCurrentUser(authUser, profile = {}) {
+      const emailUnitMatch = String(authUser.email || '').match(/^(d\d+)\./i);
+      const resolvedDeptId = normalizeUnitId(profile.unitId || profile.deptId) || (emailUnitMatch ? emailUnitMatch[1].toLowerCase() : null);
+      return {
+        uid: authUser.uid,
+        email: authUser.email,
+        fullName: profile.displayName || profile.fullName || authUser.email,
+        role: normalizeRole(profile.role),
+        deptId: resolvedDeptId,
+        active: profile.active !== false
+      };
+    }
+
     async function handleLogin() {
       const rawUser = document.getElementById('loginUsername').value.trim();
       const password = document.getElementById('loginPassword').value;
@@ -379,20 +392,12 @@
       btn.textContent = 'در حال ورود...';
       try {
         const cred = await auth.signInWithEmailAndPassword(email, password);
-        const uid = cred.user.uid;
-        const profile = await fetchUserProfile(uid);
+        const profile = await fetchUserProfile(cred.user.uid);
         if (profile.active === false) {
           await auth.signOut();
           return toast('حساب کاربری شما غیرفعال است.', true);
         }
-        currentUser = {
-          uid,
-          email: cred.user.email,
-          fullName: profile.displayName || profile.fullName || cred.user.email,
-          role: normalizeRole(profile.role),
-          deptId: normalizeUnitId(profile.unitId || profile.deptId),
-          active: profile.active !== false
-        };
+        currentUser = buildCurrentUser(cred.user, profile);
         await syncCloudCollections();
         enterApp();
       } catch (err) {
@@ -580,14 +585,7 @@
       if (user && !currentUser) {
         const profile = await fetchUserProfile(user.uid);
         if (profile.active === false) { await auth.signOut(); return; }
-        currentUser = {
-          uid: user.uid,
-          email: user.email,
-          fullName: profile.displayName || profile.fullName || user.email,
-          role: normalizeRole(profile.role),
-          deptId: normalizeUnitId(profile.unitId || profile.deptId),
-          active: profile.active !== false
-        };
+        currentUser = buildCurrentUser(user, profile);
         await syncCloudCollections();
         enterApp();
       }
@@ -613,7 +611,12 @@
       if (!currentUser) return [];
       if (isAdminRole(currentUser.role) || isExamRole(currentUser.role)) return db.experts;
       if (isManagerRole(currentUser.role)) {
-        return db.experts.filter(e => getDocUnitId(e) === currentUser.deptId);
+        const emailMatch = String(currentUser.email || '').match(/^(d\d+)\./i);
+        const myUnit = normalizeUnitId(currentUser.deptId) || (emailMatch ? emailMatch[1].toLowerCase() : '');
+        return db.experts.filter(e => {
+          const eUnit = getDocUnitId(e);
+          return e.createdByUid === currentUser.uid || (myUnit && eUnit === myUnit);
+        });
       }
       return db.experts.filter(e => e.email === currentUser.email || e.fullName === currentUser.fullName);
     }
@@ -757,8 +760,10 @@
       assertRole(isAdminRole(currentUser.role) || isManagerRole(currentUser.role), 'فقط مدیران و ادمین امکان ثبت/ویرایش پرونده دارند.');
       const item = id ? db.experts.find(x => x.id === id) : null;
       const scores = (item && item.scores) || {};
-      const defaultDept = item ? getDocUnitId(item) : (isManagerRole(currentUser.role) && currentUser.deptId ? currentUser.deptId : 'd1');
-      const lockDept = isManagerRole(currentUser.role) && !!currentUser.deptId;
+      const emailMatch = String(currentUser.email || '').match(/^(d\d+)\./i);
+      const mgrUnit = normalizeUnitId(currentUser.deptId) || (emailMatch ? emailMatch[1].toLowerCase() : 'd4');
+      const defaultDept = item ? getDocUnitId(item) : (isManagerRole(currentUser.role) ? mgrUnit : 'd1');
+      const lockDept = isManagerRole(currentUser.role);
       document.getElementById('modalTitle').textContent = item ? 'ویرایش پرونده کارشناس' : 'افزودن پرونده کارشناس';
       document.getElementById('modalBody').innerHTML = `
         <form onsubmit="saveExpert(event, '${id || ''}')">
@@ -784,35 +789,58 @@
 
     async function saveExpert(e, id) {
       e.preventDefault();
-      assertRole(isAdminRole(currentUser.role) || isManagerRole(currentUser.role), 'دسترسی غیرمجاز.');
+      if (!currentUser) return toast('نشست کاربری معتبر نیست.', true);
+      const roleNorm = normalizeRole(currentUser.role);
+      if (!(isAdminRole(roleNorm) || isManagerRole(roleNorm))) {
+        return toast(`دسترسی ثبت برای نقش ${roleNorm} مجاز نیست.`, true);
+      }
+      const nameVal = (document.getElementById('expName')?.value || '').trim();
+      if (!nameVal) return toast('نام کارشناس را وارد کنید.', true);
+
       const docId = id || ('exp_' + Date.now());
-      const deptSelect = document.getElementById('expDept');
-      const finalDeptId = (isManagerRole(currentUser.role) && currentUser.deptId) ? currentUser.deptId : normalizeUnitId(deptSelect.value);
+      const emailMatch = String(currentUser.email || '').match(/^(d\d+)\./i);
+      const fallbackMgrUnit = normalizeUnitId(currentUser.deptId) || (emailMatch ? emailMatch[1].toLowerCase() : 'd4');
+      const selectedDept = normalizeUnitId(document.getElementById('expDept')?.value);
+      const finalDeptId = isManagerRole(roleNorm) ? fallbackMgrUnit : (selectedDept || 'd1');
+
       const record = {
         id: docId,
-        fullName: document.getElementById('expName').value.trim(),
-        email: document.getElementById('expEmail').value.trim().toLowerCase(),
+        fullName: nameVal,
+        email: (document.getElementById('expEmail')?.value || '').trim().toLowerCase(),
         deptId: finalDeptId,
         unitId: finalDeptId,
-        majorId: document.getElementById('expMajor').value,
-        interestTrack: document.getElementById('expTrack').value,
+        majorId: document.getElementById('expMajor')?.value || 'mech',
+        interestTrack: document.getElementById('expTrack')?.value || 'تخصصی',
         scores: {
-          job_role: Number(document.getElementById('expJob').value) || 0,
-          org_behavior: Number(document.getElementById('expOrg').value) || 0,
-          major: Number(document.getElementById('expMajScore').value) || 0,
-          behavior_pattern: document.getElementById('expPattern').value.trim(),
-          personality: document.getElementById('expPers').value.trim()
+          job_role: Number(document.getElementById('expJob')?.value) || 0,
+          org_behavior: Number(document.getElementById('expOrg')?.value) || 0,
+          major: Number(document.getElementById('expMajScore')?.value) || 0,
+          behavior_pattern: (document.getElementById('expPattern')?.value || 'ساختارمند و تحلیلی').trim(),
+          personality: (document.getElementById('expPers')?.value || 'دقت بالا').trim()
         },
         createdByUid: currentUser.uid,
         updatedAt: new Date().toISOString()
       };
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'در حال ثبت...'; }
+
       try {
         await dbCloud.collection('experts').doc(docId).set(record, { merge: true });
+        const idx = db.experts.findIndex(x => x.id === docId);
+        if (idx >= 0) db.experts[idx] = record;
+        else db.experts.unshift(record);
+        saveLocalDB();
+
         await addAuditLog(id ? 'update_expert' : 'create_expert', `${record.fullName} (${finalDeptId})`);
         closeModal();
-        toast('پرونده کارشناس در Firebase ذخیره شد.');
+        toast(`پرونده «${record.fullName}» در واحد ${finalDeptId} ثبت شد.`);
+        if (document.querySelector('.nav-btn.active')?.dataset.page === 'experts') renderExperts();
       } catch (err) {
-        toast('خطای ذخیره در Firebase: ' + (err.code || err.message), true);
+        console.error('saveExpert failed:', err);
+        toast(`ثبت انجام نشد [${err.code || 'error'}]: ${err.message || err}`, true);
+      } finally {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'ذخیره در Firebase'; }
       }
     }
 
