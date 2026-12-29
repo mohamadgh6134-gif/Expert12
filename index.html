@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سامانه مدیریت، ارزیابی و توسعه کارشناسان آرمان موتور (نسخه ۳ - تست‌محور)</title>
+  <title>سامانه مدیریت، ارزیابی و توسعه کارشناسان آرمان موتور (نسخه ۳.۱ - واقع‌گرا)</title>
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
@@ -75,6 +75,9 @@
     .expert-pick-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; max-height: 240px; overflow-y: auto; padding: 4px; }
     .expert-pick-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-alt); cursor: pointer; }
     .expert-pick-card.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .soft-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+    .soft-chip { display: flex; align-items: center; gap: 7px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-alt); font-size: 12.5px; cursor: pointer; }
+    .soft-chip.checked { border-color: var(--primary); background: var(--primary-soft); font-weight: 700; }
     .mini-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 10px 0; }
     .mini-bar { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
     .mini-bar-track { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 5px; }
@@ -90,7 +93,7 @@
     <div class="login-card">
       <div class="brand-badge">AM</div>
       <h2 style="text-align:center; margin:0 0 6px;">سامانه توسعه کارشناسان آرمان موتور</h2>
-      <p class="muted" style="text-align:center; font-size:13px; margin:0 0 24px;">ارزیابی ۵بُعدی، تحلیل تست‌محور، نیازسنجی آموزشی و داشبورد مجزای واحدها</p>
+      <p class="muted" style="text-align:center; font-size:13px; margin:0 0 24px;">ارزیابی ۵بُعدی، تحلیل تست‌محور، مهارت نرم‌افزاری و نمره عملکرد از ۱۰۰</p>
       <div class="form-group">
         <label>شناسه کاربری یا ایمیل</label>
         <input id="loginUsername" class="input" type="text" placeholder="مثلاً: d1.havoshki یا exam یا ایمیل کامل" autocomplete="username" />
@@ -115,14 +118,14 @@
         <div class="brand-badge" style="width:40px;height:40px;margin:0;font-size:15px;">AM</div>
         <div>
           <div style="font-weight:800;font-size:14px;">آرمان موتور</div>
-          <div class="muted" style="font-size:11px;">پورتال توسعه کارشناسان v3</div>
+          <div class="muted" style="font-size:11px;">پورتال توسعه کارشناسان v3.1</div>
         </div>
       </div>
       <button class="nav-btn active" data-page="dashboard" onclick="navigate('dashboard')">📊 داشبورد مجزای واحدها</button>
       <button class="nav-btn" data-page="experts" onclick="navigate('experts')">👥 مدیریت کارشناسان</button>
       <button class="nav-btn" data-page="assessments" onclick="navigate('assessments')">📝 ارزیابی ۵بُعدی و آزمون‌ها</button>
-      <button class="nav-btn" data-page="growth" onclick="navigate('growth')">🚀 رشد، تناسب و ارتقا</button>
-      <button class="nav-btn" data-page="training" onclick="navigate('training')">🎓 نیازسنجی آموزشی</button>
+      <button class="nav-btn" data-page="growth" onclick="navigate('growth')">🚀 رشد، تناسب و نمره عملکرد</button>
+      <button class="nav-btn" data-page="training" onclick="navigate('training')">🎓 نیازسنجی آموزشی واقع‌گرا</button>
       <button class="nav-btn" data-page="qbank" onclick="navigate('qbank')">🗂️ مدیریت بانک سؤالات</button>
       <button class="nav-btn" data-page="reports" onclick="navigate('reports')">📑 گزارش‌ها و خروجی اکسل</button>
       <button class="nav-btn" data-page="settings" onclick="navigate('settings')">⚙️ تنظیمات و مدیریت کاربران</button>
@@ -142,7 +145,7 @@
           <button class="btn btn-outline btn-sm mobile-menu-btn" onclick="toggleSidebar()">☰ منو</button>
           <div>
             <h2 id="pageTitle" style="margin:0; font-size:18px;">داشبورد مجزای واحدها</h2>
-            <div id="pageSubtitle" class="muted" style="font-size:12px;">تحلیل مبتنی بر نتایج آزمون بدون پیش‌داوری</div>
+            <div id="pageSubtitle" class="muted" style="font-size:12px;">تحلیل مبتنی بر نتایج آزمون، نرم‌افزارهای بلد و نمره پیشنهادی از ۱۰۰</div>
           </div>
         </div>
         <div class="flex">
@@ -186,7 +189,7 @@
     const dbCloud = firebase.firestore();
 
     const DEFAULT_EMAIL_DOMAIN = 'armanmotor.local';
-    const STORAGE_KEY = 'arman_talent_hub_v3_data';
+    const STORAGE_KEY = 'arman_talent_hub_v31_data';
     const THEME_KEY = 'arman_talent_hub_v3_theme';
 
     const ROLES = {
@@ -209,32 +212,53 @@
       major: 'رشته تحصیلی'
     };
 
-    // کاتالوگ نیازسنجی آموزشی کاملاً وابسته به نتیجه آزمون (بدون پیش‌داوری واحد/رشته)
+    const SOFTWARE_CATALOG = [
+      'Excel پیشرفته / Pivot',
+      'Power BI / داشبوردسازی',
+      'SolidWorks / CAD 3D',
+      'AutoCAD / نقشه ۲ بعدی',
+      'CATIA',
+      'Minitab / SPC',
+      'SAP / ERP',
+      'Microsoft Project / MSP',
+      'Visio / فلوچارت',
+      'PowerPoint حرفه‌ای'
+    ];
+
+    // نرم‌افزارهای توصیه‌شده برای هر بُعد جهت نیازسنجی واقع‌گرا
+    const CAT_REQUIRED_SOFTWARE = {
+      job_role: ['Excel پیشرفته / Pivot', 'Visio / فلوچارت', 'Power BI / داشبوردسازی'],
+      major: ['Minitab / SPC', 'SolidWorks / CAD 3D', 'AutoCAD / نقشه ۲ بعدی'],
+      org_behavior: ['PowerPoint حرفه‌ای', 'Microsoft Project / MSP'],
+      behavior_pattern: ['Microsoft Project / MSP', 'Excel پیشرفته / Pivot'],
+      personality: ['PowerPoint حرفه‌ای']
+    };
+
     const TEST_TRAINING_BY_CAT = {
       job_role: {
-        urgent: 'تمرین عملی و رفع شکاف‌های سؤالات کم‌امتیاز آزمون شغلی',
-        midterm: 'مرور سناریوهای پرتکرار آزمون شغلی و استانداردسازی پاسخ‌ها',
-        dev: 'تثبیت تراز بالای آزمون شغلی در پروژه‌های پیچیده‌تر'
+        urgent: 'کارگاه عملی رفع شکاف رسته (کنترل‌پلان، PFMEA و تعیین تکلیف مغایرت)',
+        midterm: 'پروژه ممیزی داخلی و تدوین گزارش‌های تحلیلی رسته',
+        dev: 'منتورینگ تیمی و بهینه‌سازی شاخص‌های رسته'
       },
       major: {
-        urgent: 'بازآموزی هدفمند مفاهیم کم‌امتیاز در آزمون رشته تحصیلی',
-        midterm: 'کاربرد عملی شاخص‌ها و تحلیل‌های مطرح‌شده در آزمون رشته',
-        dev: 'مطالعه تکمیلی و حفظ تراز بالای آزمون رشته'
+        urgent: 'بازآموزی عملی مفاهیم پایه‌ای و تحلیل عددی مرتبط با آزمون',
+        midterm: 'اجرای پرونده واقعی تحلیل آماری/مهندسی در واحد',
+        dev: 'مطالعه استانداردهای تخصصی و انتقال دانش به تیم'
       },
       org_behavior: {
-        urgent: 'اصلاح الگوهای تعامل، گزارش‌دهی و حل تعارض طبق نتایج آزمون رفتار سازمانی',
-        midterm: 'بازخوردگیری دوره‌ای و هماهنگی تیمی مبتنی بر شاخص‌های آزمون',
-        dev: 'توسعه نقش هم‌افزایی و منتورینگ بر پایه تراز بالای رفتاری'
+        urgent: 'جلسه کوچینگ گزارش‌دهی شفاف، ثبت مستندات و حل تعارض بین‌واحدی',
+        midterm: 'تمرین مدیریت جلسات هماهنگی و پیگیری اقدامات اصلاحی',
+        dev: 'توسعه نقش هماهنگ‌کننده و راهبر تیم'
       },
       behavior_pattern: {
-        urgent: 'بازآرایی واکنش در ابهام و فشار کاری طبق نتایج آزمون الگوهای رفتاری',
-        midterm: 'تثبیت تصمیم‌گیری و پیگیری منظم منطبق با آزمون رفتاری',
-        dev: 'بهینه‌سازی سرعت و دقت تصمیم‌گیری چندمتغیره'
+        urgent: 'تمرین تصمیم‌گیری تحت فشار زمانی با چک‌لیست و اولویت‌بندی مکتوب',
+        midterm: 'کاهش نوسان عملکرد از طریق پایش هفتگی KPIهای فردی',
+        dev: 'طراحی الگوهای کاری استاندارد برای سایر همکاران'
       },
       personality: {
         urgent: 'تطبیق سبک کاری با نقاط ضعف ثبت‌شده در آزمون شخصیت',
-        midterm: 'افزایش انعطاف‌پذیری بین فردی و گروهی بر اساس نتیجه آزمون شخصیت',
-        dev: 'بهره‌برداری حداکثری از تیپ غالب ثبت‌شده در آزمون شخصیت'
+        midterm: 'تمرین کار تیمی بین‌رشته‌ای و دریافت بازخورد ۳۶۰ درجه',
+        dev: 'بهره‌برداری حداکثری از تیپ غالب در پروژه‌های کلیدی'
       }
     };
 
@@ -291,8 +315,8 @@
         { id: 'd6', name: 'کنترل کیفیت خط تولید سالن فلزکاری و جوشکاری', manager: 'محمود دریجانی' }
       ],
       majors: [
-        { id: 'mech', name: 'مهندسی مکانیک' },
-        { id: 'ie', name: 'مهندسی صنایع' }
+        { id: 'technical', name: 'فنی' },
+        { id: 'non_technical', name: 'غیرفنی' }
       ],
       questions: INITIAL_QUESTIONS,
       experts: [],
@@ -320,6 +344,7 @@
           return {
             ...DEFAULT_DATA,
             ...parsed,
+            majors: DEFAULT_DATA.majors,
             questions: (parsed.questions && parsed.questions.length >= 10) ? parsed.questions : INITIAL_QUESTIONS
           };
         }
@@ -654,7 +679,11 @@
       if (!norm || norm === 'all') return 'همه واحدها (عمومی)';
       return (db.departments.find(x => x.id === norm) || {}).name || id;
     }
-    function getMajorName(id) { return (db.majors.find(x => x.id === id) || {}).name || 'نامشخص'; }
+    function getMajorName(id) {
+      if (id === 'non_technical' || id === 'ie') return 'غیرفنی';
+      if (id === 'technical' || id === 'mech') return 'فنی';
+      return (db.majors.find(x => x.id === id) || {}).name || 'نامشخص';
+    }
 
     function getVisibleExperts() {
       if (!currentUser) return [];
@@ -707,15 +736,22 @@
             score: getNumericScore(s.score, 0),
             result: s.result || '',
             timestamp: s.timestamp || '',
-            questionCount: s.questionCount || 0
+            questionCount: s.questionCount || 0,
+            lowItems: Array.isArray(s.lowItems) ? s.lowItems : []
           };
         }
       }
       return latestByCat;
     }
 
+    function getExpertSoftwareList(e) {
+      const raw = Array.isArray(e?.softwareSkills) ? e.softwareSkills : [];
+      return [...new Set(raw.map(x => String(x || '').trim()).filter(Boolean))];
+    }
+
     function analyzeExpert(e) {
       const latest = getLatestTestScores(e.id);
+      const software = getExpertSoftwareList(e);
       const dimsMeta = [
         { key: 'job_role', label: 'شغلی' },
         { key: 'major', label: 'رشته' },
@@ -729,7 +765,8 @@
         const hasTest = Boolean(fromSub);
         const score = hasTest ? fromSub.score : null;
         const tag = hasTest ? fromSub.result : '';
-        return { ...d, hasTest, score, tag };
+        const lowItems = hasTest ? fromSub.lowItems : [];
+        return { ...d, hasTest, score, tag, lowItems };
       });
 
       const taken = tests.filter(t => t.hasTest && typeof t.score === 'number');
@@ -742,6 +779,11 @@
           missingCount: tests.length,
           avgScore: null,
           spread: null,
+          perfScore: null,
+          perfLabel: 'در انتظار آزمون',
+          perfBadge: 'b-amber',
+          software,
+          missingSoftware: ['Excel پیشرفته / Pivot'],
           personaTitle: 'در انتظار آزمون',
           personaDesc: 'هنوز هیچ نتیجه‌ای در submissions برای این فرد ثبت نشده است.',
           strongestDim: null,
@@ -749,10 +791,10 @@
           skillFit: 'نامشخص (بدون آزمون)', skillBadge: 'b-amber',
           moodFit: 'نامشخص (بدون آزمون)', moodBadge: 'b-amber',
           promo: 'نیازمند تکمیل آزمون‌ها', promoBadge: 'b-amber',
-          urgent: ['ثبت آزمون‌های ۵بُعدی برای استخراج نیاز آموزشی واقعی'],
+          urgent: ['ثبت آزمون‌های ۵بُعدی و نرم‌افزارهای بلد برای محاسبه نمره عملکرد'],
           midterm: [],
           development: [],
-          trainings: ['ثبت آزمون‌های ۵بُعدی برای استخراج نیاز آموزشی واقعی'],
+          trainings: ['ثبت آزمون‌های ۵بُعدی و نرم‌افزارهای بلد برای محاسبه نمره عملکرد'],
           tests
         };
       }
@@ -763,24 +805,32 @@
       const avgScore = Math.round(taken.reduce((acc, x) => acc + x.score, 0) / taken.length);
       const spread = strongestDim.score - weakestDim.score;
 
+      // نرم‌افزارهای مرتبط با بُعد ضعیف که فرد هنوز ثبت نکرده است
+      const reqSoft = CAT_REQUIRED_SOFTWARE[weakestDim.key] || ['Excel پیشرفته / Pivot'];
+      const softSetLower = new Set(software.map(s => s.toLowerCase()));
+      const missingSoftware = reqSoft.filter(s => !softSetLower.has(s.toLowerCase()));
+      const softCoverage = reqSoft.length ? ((reqSoft.length - missingSoftware.length) / reqSoft.length) * 100 : 100;
+      const stabilityScore = Math.max(0, 100 - spread);
+
+      // نمره پیشنهادی ارزیابی عملکرد از ۱۰۰ (۶۰٪ آزمون + ۲۰٪ پوشش نرم‌افزار + ۲۰٪ پایداری)
+      const perfScore = Math.round(avgScore * 0.6 + softCoverage * 0.2 + stabilityScore * 0.2);
+      let perfLabel = 'نیازمند بازنگری', perfBadge = 'b-red';
+      if (perfScore >= 85) { perfLabel = 'عالی / فراتر از انتظار'; perfBadge = 'b-green'; }
+      else if (perfScore >= 72) { perfLabel = 'قابل قبول / رو به رشد'; perfBadge = 'b-blue'; }
+      else if (perfScore >= 58) { perfLabel = 'متوسط / نیازمند اقدام'; perfBadge = 'b-amber'; }
+
       const bpTag = tests.find(t => t.key === 'behavior_pattern')?.tag || '';
       const persTag = tests.find(t => t.key === 'personality')?.tag || '';
 
       let personaTitle = `الگوی ${strongestDim.label}`;
-      let personaDesc = `میانگین آزمون‌ها ${avgScore}% با نوسان ${spread} واحد.`;
+      let personaDesc = `میانگین آزمون‌ها ${avgScore}% • نمره پیشنهادی عملکرد: ${perfScore} از ۱۰۰.`;
 
       if (spread >= 25) {
         personaTitle = `نوسانی (${strongestDim.label} ↑ / ${weakestDim.label} ↓)`;
-        personaDesc = `اختلاف ${spread} امتیازی بین آزمون‌ها نشان می‌دهد عملکرد فرد به نوع آزمون وابسته است.`;
+        personaDesc = `اختلاف ${spread} امتیازی بین آزمون‌ها • نمره پیشنهادی: ${perfScore} از ۱۰۰.`;
       } else if (bpTag || persTag) {
         personaTitle = [bpTag, persTag].filter(Boolean).join(' • ');
-        personaDesc = `بر اساس برچسب‌های واقعیِ ثبت‌شده در آزمون‌ها (میانگین ${avgScore}%).`;
-      } else if (avgScore >= 85) {
-        personaTitle = 'تراز بالا و یکدست در آزمون';
-        personaDesc = 'تمام آزمون‌های ثبت‌شده در سطح بالا و هم‌تراز هستند.';
-      } else if (avgScore < 60) {
-        personaTitle = 'نیازمند تقویت پایه در آزمون';
-        personaDesc = 'میانگین آزمون‌های ثبت‌شده پایین‌تر از حد مطلوب است.';
+        personaDesc = `بر اساس برچسب واقعی آزمون • نمره پیشنهادی: ${perfScore} از ۱۰۰.`;
       }
 
       let skillFit = 'پایین‌تر از حد انتظار آزمون', skillBadge = 'b-red';
@@ -796,8 +846,8 @@
       }
 
       let promo = 'پایش مستمر نتایج آزمون', promoBadge = 'b-amber';
-      if (taken.length >= 3 && avgScore >= 85 && weakestDim.score >= 78) {
-        promo = 'آماده ارزیابی ارتقا (مبتنی بر آزمون)'; promoBadge = 'b-green';
+      if (taken.length >= 3 && perfScore >= 84 && weakestDim.score >= 78) {
+        promo = 'آماده ارزیابی ارتقا'; promoBadge = 'b-green';
       } else if (weakestDim.score < 60) {
         promo = `اولویت اصلاح روی «${weakestDim.label}»`; promoBadge = 'b-red';
       }
@@ -809,11 +859,15 @@
       if (missing.length) {
         urgent.push(`تکمیل آزمون‌های باقی‌مانده: ${missing.map(m => m.label).join('، ')}`);
       }
+      if (missingSoftware.length) {
+        urgent.push(`آموزش و تمرین نرم‌افزارهای مرتبط با شکاف: ${missingSoftware.join('، ')}`);
+      }
 
       sorted.forEach(t => {
         const tpl = TEST_TRAINING_BY_CAT[t.key];
         if (!tpl) return;
-        if (t.score < 65) urgent.push(`${tpl.urgent} (${t.score}%)`);
+        const lowSnippet = (t.lowItems && t.lowItems.length) ? ` [موارد ضعیف: ${t.lowItems.slice(0, 2).join('؛ ')}]` : '';
+        if (t.score < 65) urgent.push(`${tpl.urgent} (${t.score}%)${lowSnippet}`);
         else if (t.score < 80) midterm.push(`${tpl.midterm} (${t.score}%)`);
         else development.push(`${tpl.dev} (${t.score}%)`);
       });
@@ -826,6 +880,11 @@
         missingCount: missing.length,
         avgScore,
         spread,
+        perfScore,
+        perfLabel,
+        perfBadge,
+        software,
+        missingSoftware,
         personaTitle,
         personaDesc,
         strongestDim,
@@ -833,7 +892,7 @@
         skillFit, skillBadge,
         moodFit, moodBadge,
         promo, promoBadge,
-        urgent: urgent.slice(0, 2),
+        urgent: urgent.slice(0, 3),
         midterm: midterm.slice(0, 2),
         development: development.slice(0, 2),
         trainings,
@@ -851,11 +910,11 @@
       document.getElementById('sidebar').classList.remove('open');
       clearCharts();
       const titles = {
-        dashboard: ['داشبورد مجزای واحدها', 'تحلیل مبتنی بر نتایج آزمون بدون پیش‌داوری'],
-        experts: ['مدیریت کارشناسان', 'ثبت، ویرایش، حذف و بررسی پرونده کارشناسان'],
-        assessments: ['ارزیابی ۵بُعدی و آزمون‌ها', 'انتخاب نام کارشناس و اجرای آزمون‌های کامل'],
-        growth: ['رشد، تناسب و ارتقا', 'تحلیل ۱۰۰٪ تست‌محور (پروفایل، نوسان و آمادگی)'],
-        training: ['نیازسنجی آموزشی', 'پیشنهاد دوره‌های آموزشی صرفاً بر اساس نتایج آزمون'],
+        dashboard: ['داشبورد مجزای واحدها', 'تحلیل مبتنی بر نتایج آزمون، مهارت نرم‌افزاری و نمره عملکرد'],
+        experts: ['مدیریت کارشناسان', 'ثبت، ویرایش، حذف، نرم‌افزارهای بلد و نمره پیشنهادی'],
+        assessments: ['ارزیابی ۵بُعدی و آزمون‌ها', 'انتخاب نام کارشناس، ثبت نرم‌افزارهای بلد و اجرای آزمون'],
+        growth: ['رشد، تناسب و نمره عملکرد', 'نمره پیشنهادی از ۱۰۰ بر اساس آزمون، نرم‌افزار و پایداری'],
+        training: ['نیازسنجی آموزشی واقع‌گرا', 'دوره‌های متصل به نرم‌افزارهای بلد و سؤالات کم‌امتیاز'],
         qbank: ['مدیریت بانک سؤالات', 'افزودن، ویرایش و حذف سؤالات عمومی و اختصاصی واحد'],
         reports: ['گزارش‌ها و خروجی اکسل', 'گزارش‌گیری و خروجی XLSX / چاپ'],
         settings: ['تنظیمات و مدیریت کاربران', 'مدیریت نقش‌ها، واحدها و سوابق ممیزی']
@@ -874,7 +933,7 @@
       const unitExperts = selectedUnit === 'all' ? allVisible : allVisible.filter(e => getDocUnitId(e) === selectedUnit);
       const analyzed = unitExperts.map(e => ({ e, an: analyzeExpert(e) }));
       const withTests = analyzed.filter(x => x.an.hasAnyTest);
-      const avgAll = withTests.length ? Math.round(withTests.reduce((s, x) => s + x.an.avgScore, 0) / withTests.length) : 0;
+      const avgPerf = withTests.length ? Math.round(withTests.reduce((s, x) => s + x.an.perfScore, 0) / withTests.length) : 0;
       const missingTotal = analyzed.filter(x => x.an.missingCount > 0).length;
       const lowGapCount = analyzed.filter(x => x.an.hasAnyTest && x.an.weakestDim.score < 65).length;
 
@@ -885,7 +944,7 @@
       });
 
       const actionRows = analyzed
-        .filter(x => !x.an.hasAnyTest || x.an.missingCount > 0 || x.an.weakestDim.score < 65)
+        .filter(x => !x.an.hasAnyTest || x.an.missingCount > 0 || x.an.weakestDim.score < 65 || x.an.missingSoftware.length > 0)
         .slice(0, 12);
 
       const unitsForCompare = isMgr
@@ -897,7 +956,7 @@
           <div class="flex-between">
             <div>
               <strong>واحد فعال در داشبورد: ${selectedUnit === 'all' ? 'همه واحدها (نمای مقایسه‌ای)' : getDeptName(selectedUnit)}</strong>
-              <div class="muted" style="font-size:12px;">تمام شاخص‌ها فقط از روی نتایج ثبت‌شده در submissions محاسبه می‌شوند.</div>
+              <div class="muted" style="font-size:12px;">نمره عملکرد از ۱۰۰ = ۶۰٪ آزمون + ۲۰٪ پوشش نرم‌افزارهای مرتبط + ۲۰٪ پایداری.</div>
             </div>
             ${!isMgr ? `
               <select class="select" style="width:auto; min-width:240px;" onchange="dashboardUnitFilter=this.value;renderDashboard()">
@@ -910,7 +969,7 @@
 
         <div class="grid grid-4" style="margin-bottom:16px;">
           <div class="card"><div class="kpi-label">کارشناسان این واحد</div><div class="kpi-value">${unitExperts.length}</div></div>
-          <div class="card"><div class="kpi-label">میانگین آزمون‌های ثبت‌شده</div><div class="kpi-value">${avgAll}%</div></div>
+          <div class="card"><div class="kpi-label">میانگین نمره عملکرد (از ۱۰۰)</div><div class="kpi-value">${avgPerf}</div></div>
           <div class="card"><div class="kpi-label">پرونده‌های دارای آزمون ناقص</div><div class="kpi-value">${missingTotal}</div></div>
           <div class="card"><div class="kpi-label">شکاف زیر ۶۵٪ در آزمون</div><div class="kpi-value">${lowGapCount}</div></div>
         </div>
@@ -929,25 +988,25 @@
         </div>
 
         <div class="grid grid-2" style="margin-bottom:16px;">
-          <div class="card"><h3 style="margin-top:0;font-size:15px;">مقایسه میانگین آزمون بین واحدها</h3><canvas id="deptChart" height="210"></canvas></div>
+          <div class="card"><h3 style="margin-top:0;font-size:15px;">مقایسه میانگین نمره عملکرد بین واحدها</h3><canvas id="deptChart" height="210"></canvas></div>
           <div class="card"><h3 style="margin-top:0;font-size:15px;">وضعیت تکمیل آزمون در واحد</h3><canvas id="trackChart" height="210"></canvas></div>
         </div>
 
         <div class="card">
           <div class="flex-between" style="margin-bottom:12px;">
-            <strong>صف اقدام فوریِ واحد (آزمون ناقص یا شکاف زیر ۶۵٪)</strong>
-            <button class="btn btn-outline btn-sm" onclick="navigate('training')">مشاهده برنامه آموزشی کامل</button>
+            <strong>صف اقدام واقع‌گرایانه واحد (آزمون ناقص، شکاف یا نرم‌افزار مغفول)</strong>
+            <button class="btn btn-outline btn-sm" onclick="navigate('training')">مشاهده نیازسنجی آموزشی</button>
           </div>
-          <div class="table-wrap"><table><thead><tr><th>نام</th><th>واحد</th><th>تعداد آزمون</th><th>بزرگ‌ترین شکاف</th><th>وضعیت</th></tr></thead><tbody>
+          <div class="table-wrap"><table><thead><tr><th>نام</th><th>نمره پیشنهادی</th><th>نرم‌افزارهای بلد</th><th>شکاف / نرم‌افزار مورد نیاز</th><th>وضعیت</th></tr></thead><tbody>
             ${actionRows.map(({ e, an }) => `
               <tr>
-                <td><strong>${e.fullName}</strong></td>
-                <td>${getDeptName(e.deptId)}</td>
-                <td>${an.testCount} از ۵</td>
-                <td>${an.hasAnyTest ? `${an.weakestDim.label} (${an.weakestDim.score}%)` : 'بدون آزمون'}</td>
-                <td><span class="badge ${an.hasAnyTest ? 'b-amber' : 'b-red'}">${an.hasAnyTest ? an.promo : 'نیاز به شروع آزمون'}</span></td>
+                <td><strong>${e.fullName}</strong><div class="muted" style="font-size:11px;">${getDeptName(e.deptId)}</div></td>
+                <td>${an.hasAnyTest ? `<span class="badge ${an.perfBadge}">${an.perfScore} / ۱۰۰</span>` : '—'}</td>
+                <td>${an.software.length ? an.software.slice(0, 3).join('، ') : '<span class="muted">ثبت نشده</span>'}</td>
+                <td>${an.hasAnyTest ? `${an.weakestDim.label} (${an.weakestDim.score}%)${an.missingSoftware.length ? ' • ' + an.missingSoftware.join('، ') : ''}` : 'بدون آزمون'}</td>
+                <td><span class="badge ${an.hasAnyTest ? 'b-amber' : 'b-red'}">${an.perfLabel}</span></td>
               </tr>
-            `).join('') || '<tr><td colspan="5" style="text-align:center;">مورد نیازمند اقدام فوری ثبت نشده است.</td></tr>'}
+            `).join('') || '<tr><td colspan="5" style="text-align:center;">مورد نیازمند اقدام ثبت نشده است.</td></tr>'}
           </tbody></table></div>
         </div>`;
 
@@ -956,10 +1015,10 @@
         data: {
           labels: unitsForCompare.map(d => d.id.toUpperCase()),
           datasets: [{
-            label: 'میانگین آزمون (%)',
+            label: 'میانگین نمره عملکرد (از ۱۰۰)',
             data: unitsForCompare.map(d => {
               const items = allVisible.filter(e => getDocUnitId(e) === d.id).map(e => analyzeExpert(e)).filter(a => a.hasAnyTest);
-              return items.length ? Math.round(items.reduce((s, x) => s + x.avgScore, 0) / items.length) : 0;
+              return items.length ? Math.round(items.reduce((s, x) => s + x.perfScore, 0) / items.length) : 0;
             }),
             backgroundColor: '#2563eb',
             borderRadius: 8
@@ -996,25 +1055,42 @@
               <button class="btn btn-outline btn-sm" onclick="exportExpertsExcel()">📥 اکسل</button>
             </div>
           </div>
-          <div class="table-wrap"><table><thead><tr><th>نام</th><th>واحد</th><th>پروفایل آزمون</th><th>تعداد آزمون</th><th>میانگین</th><th>تناسب</th><th>عملیات</th></tr></thead><tbody>
+          <div class="table-wrap"><table><thead><tr><th>نام</th><th>رشته / واحد</th><th>نمره پیشنهادی</th><th>نرم‌افزارهای بلد</th><th>تناسب</th><th>عملیات</th></tr></thead><tbody>
           ${list.map(e => {
             const an = analyzeExpert(e);
             const canTouchExp = isAdminRole(currentUser.role) || (isManagerRole(currentUser.role) && getDocUnitId(e) === currentUser.deptId);
             return `<tr>
               <td><strong>${e.fullName || '—'}</strong><div class="muted" style="font-size:11px;">${e.email || ''}</div></td>
-              <td>${getDeptName(e.deptId)}</td>
-              <td><span class="badge b-blue">${an.personaTitle}</span></td>
-              <td>${an.testCount} از ۵</td>
-              <td>${an.hasAnyTest ? an.avgScore + '%' : '—'}</td>
+              <td>${getMajorName(e.majorId)}<div class="muted" style="font-size:11px;">${getDeptName(e.deptId)}</div></td>
+              <td>${an.hasAnyTest ? `<span class="badge ${an.perfBadge}">${an.perfScore} / ۱۰۰</span>` : '<span class="badge b-amber">در انتظار آزمون</span>'}</td>
+              <td>${an.software.length ? an.software.join('، ') : '<span class="muted">ثبت نشده</span>'}</td>
               <td><span class="badge ${an.skillBadge}">${an.skillFit}</span></td>
               <td><div class="flex">
                 ${canTouchExp ? `<button class="btn btn-outline btn-sm" onclick="openExpertModal('${e.id}')">ویرایش</button>` : ''}
                 ${canTouchExp ? `<button class="btn btn-danger btn-sm" onclick="deleteExpert('${e.id}')">حذف</button>` : ''}
               </div></td>
             </tr>`;
-          }).join('') || '<tr><td colspan="7" style="text-align:center;">پرونده‌ای ثبت نشده است.</td></tr>'}
+          }).join('') || '<tr><td colspan="6" style="text-align:center;">پرونده‌ای ثبت نشده است.</td></tr>'}
           </tbody></table></div>
         </div>`;
+    }
+
+    function renderSoftwareCheckboxes(selectedList = []) {
+      const selectedSet = new Set(selectedList.map(s => s.toLowerCase()));
+      const customExtras = selectedList.filter(s => !SOFTWARE_CATALOG.some(c => c.toLowerCase() === s.toLowerCase()));
+      const allChips = [...SOFTWARE_CATALOG, ...customExtras];
+      return `
+        <div class="soft-grid">
+          ${allChips.map(name => {
+            const checked = selectedSet.has(name.toLowerCase());
+            return `
+              <label class="soft-chip ${checked ? 'checked' : ''}" onclick="this.classList.toggle('checked', this.querySelector('input').checked)">
+                <input type="checkbox" name="softSkill" value="${name}" ${checked ? 'checked' : ''} />
+                <span>${name}</span>
+              </label>`;
+          }).join('')}
+        </div>
+      `;
     }
 
     function openExpertModal(id = null) {
@@ -1024,6 +1100,8 @@
       const mgrUnit = normalizeUnitId(currentUser.deptId) || (emailMatch ? emailMatch[1].toLowerCase() : 'd4');
       const defaultDept = item ? getDocUnitId(item) : (isManagerRole(currentUser.role) ? mgrUnit : 'd1');
       const lockDept = isManagerRole(currentUser.role);
+      const currentMajor = (item?.majorId === 'ie' || item?.majorId === 'non_technical') ? 'non_technical' : 'technical';
+      const existingSoft = getExpertSoftwareList(item);
       document.getElementById('modalTitle').textContent = item ? 'ویرایش پرونده کارشناس' : 'افزودن پرونده کارشناس';
       document.getElementById('modalBody').innerHTML = `
         <form onsubmit="saveExpert(event, '${id || ''}')">
@@ -1031,10 +1109,14 @@
             <div class="form-group"><label>نام و نام خانوادگی</label><input id="expName" class="input" required value="${item ? (item.fullName || '') : ''}" /></div>
             <div class="form-group"><label>ایمیل / شناسه (اختیاری)</label><input id="expEmail" class="input" value="${item ? (item.email || '') : ''}" placeholder="name@armanmotor.local" /></div>
             <div class="form-group"><label>واحد (برای جداسازی داشبورد)</label><select id="expDept" class="select" ${lockDept ? 'disabled' : ''}>${db.departments.map(d => `<option value="${d.id}" ${defaultDept===d.id?'selected':''}>${d.name}</option>`).join('')}</select></div>
-            <div class="form-group"><label>رشته تحصیلی (ثبت اداری)</label><select id="expMajor" class="select">${db.majors.map(m => `<option value="${m.id}" ${item && item.majorId===m.id?'selected':''}>${m.name}</option>`).join('')}</select></div>
+            <div class="form-group"><label>رشته تحصیلی</label><select id="expMajor" class="select">${db.majors.map(m => `<option value="${m.id}" ${currentMajor===m.id?'selected':''}>${m.name}</option>`).join('')}</select></div>
             <div class="form-group"><label>مسیر علاقه‌مندی (ثبت اداری)</label><select id="expTrack" class="select"><option value="تخصصی" ${item && item.interestTrack==='تخصصی'?'selected':''}>تخصصی</option><option value="مدیریتی" ${item && item.interestTrack==='مدیریتی'?'selected':''}>مدیریتی</option></select></div>
           </div>
-          <div class="muted" style="font-size:12px; margin-top:4px;">تحلیل شخصیت، تناسب و نیاز آموزشی فقط از طریق نتایج آزمون‌های ۵بُعدی محاسبه می‌شود.</div>
+          <div class="form-group">
+            <label>نرم‌افزارهای مرتبط با شغل که کارشناس بلد است</label>
+            ${renderSoftwareCheckboxes(existingSoft)}
+            <input id="expCustomSoft" class="input" style="margin-top:8px;" placeholder="سایر نرم‌افزارها (با کاما جدا کنید، مثلاً: PowerMill, Abaqus)" />
+          </div>
           <div class="flex" style="justify-content:flex-end; margin-top:14px;">
             <button type="button" class="btn btn-outline" onclick="closeModal()">انصراف</button>
             <button type="submit" class="btn btn-primary">ذخیره در Firebase</button>
@@ -1060,14 +1142,19 @@
       const selectedDept = normalizeUnitId(document.getElementById('expDept')?.value);
       const finalDeptId = isManagerRole(roleNorm) ? fallbackMgrUnit : (selectedDept || 'd1');
 
+      const checkedSoft = Array.from(document.querySelectorAll('input[name="softSkill"]:checked')).map(el => el.value);
+      const customRaw = (document.getElementById('expCustomSoft')?.value || '').split(',').map(s => s.trim()).filter(Boolean);
+      const softwareSkills = [...new Set([...checkedSoft, ...customRaw])];
+
       const record = {
         id: docId,
         fullName: nameVal,
         email: (document.getElementById('expEmail')?.value || '').trim().toLowerCase(),
         deptId: finalDeptId,
         unitId: finalDeptId,
-        majorId: document.getElementById('expMajor')?.value || 'mech',
+        majorId: document.getElementById('expMajor')?.value || 'technical',
         interestTrack: document.getElementById('expTrack')?.value || 'تخصصی',
+        softwareSkills,
         scores: existing?.scores || {},
         createdByUid: existing?.createdByUid || currentUser.uid,
         updatedAt: new Date().toISOString()
@@ -1085,7 +1172,7 @@
 
         await addAuditLog(id ? 'update_expert' : 'create_expert', `${record.fullName} (${finalDeptId})`);
         closeModal();
-        toast(`پرونده «${record.fullName}» در واحد ${finalDeptId} ثبت شد.`);
+        toast(`پرونده «${record.fullName}» با ${softwareSkills.length} نرم‌افزار ثبت شد.`);
         if (document.querySelector('.nav-btn.active')?.dataset.page === 'experts') renderExperts();
       } catch (err) {
         console.error('saveExpert failed:', err);
@@ -1116,6 +1203,7 @@
         const matchSearch = !examSearchQuery || String(e.fullName || '').toLowerCase().includes(examSearchQuery.toLowerCase());
         return matchUnit && matchSearch;
       });
+      const pickedExp = db.experts.find(x => x.id === selectedQuizExpertId);
       const isExam = isExamRole(currentUser.role);
       const visibleSubs = getVisibleSubmissions();
       document.getElementById('pageContent').innerHTML = `
@@ -1131,11 +1219,23 @@
           <div class="expert-pick-list">
             ${filteredExperts.map(e => `
               <label class="expert-pick-card ${selectedQuizExpertId===e.id?'selected':''}">
-                <input type="radio" name="pickExpert" value="${e.id}" ${selectedQuizExpertId===e.id?'checked':''} onchange="selectedQuizExpertId='${e.id}';document.querySelectorAll('.expert-pick-card').forEach(c=>c.classList.remove('selected'));this.closest('.expert-pick-card').classList.add('selected');" />
-                <div><div style="font-weight:700;font-size:13px;">${e.fullName}</div><div class="muted" style="font-size:11px;">${getDeptName(e.deptId)}</div></div>
+                <input type="radio" name="pickExpert" value="${e.id}" ${selectedQuizExpertId===e.id?'checked':''} onchange="selectedQuizExpertId='${e.id}';renderAssessments();" />
+                <div><div style="font-weight:700;font-size:13px;">${e.fullName}</div><div class="muted" style="font-size:11px;">${getMajorName(e.majorId)} • ${getDeptName(e.deptId)}</div></div>
               </label>
             `).join('') || '<div class="muted" style="padding:10px;">کارشناسی با این فیلتر یافت نشد.</div>'}
           </div>
+
+          ${pickedExp ? `
+            <div style="margin-top:16px; padding:14px; border:1px solid var(--border); border-radius:14px; background:var(--surface-alt);">
+              <div class="flex-between" style="margin-bottom:8px;">
+                <strong>نرم‌افزارهای مرتبط با شغل که «${pickedExp.fullName}» بلد است</strong>
+                <button class="btn btn-outline btn-sm" onclick="savePickedSoftware()">💾 ذخیره نرم‌افزارها</button>
+              </div>
+              <div id="pickedSoftBox">${renderSoftwareCheckboxes(getExpertSoftwareList(pickedExp))}</div>
+              <input id="pickedCustomSoft" class="input" style="margin-top:8px;" placeholder="نرم‌افزار دیگر (با کاما جدا کنید)" />
+            </div>
+          ` : ''}
+
           <h3 style="margin:18px 0 10px;">۲. بُعد ارزیابی را انتخاب و شروع کنید</h3>
           <div class="grid grid-2">
             <div class="form-group" style="margin:0;"><select id="quizCat" class="select">${Object.entries(CAT_LABELS).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
@@ -1153,6 +1253,22 @@
           }).join('')||'<tr><td colspan="9" style="text-align:center;">موردی ثبت نشده</td></tr>'}
           </tbody></table></div>
         </div>` : ''}`;
+    }
+
+    async function savePickedSoftware() {
+      const exp = db.experts.find(x => x.id === selectedQuizExpertId);
+      if (!exp) return toast('ابتدا کارشناس را انتخاب کنید.', true);
+      const checked = Array.from(document.querySelectorAll('#pickedSoftBox input[name="softSkill"]:checked')).map(el => el.value);
+      const custom = (document.getElementById('pickedCustomSoft')?.value || '').split(',').map(s => s.trim()).filter(Boolean);
+      const softwareSkills = [...new Set([...checked, ...custom])];
+      try {
+        await dbCloud.collection('experts').doc(exp.id).set({ softwareSkills, updatedAt: new Date().toISOString() }, { merge: true });
+        exp.softwareSkills = softwareSkills;
+        saveLocalDB();
+        toast(`نرم‌افزارهای «${exp.fullName}» ذخیره شد.`);
+      } catch (err) {
+        toast('خطای ذخیره نرم‌افزارها: ' + (err.code || err.message), true);
+      }
     }
 
     function startQuiz() {
@@ -1185,12 +1301,14 @@
         const qUnit = normalizeUnitId(q.unitId);
         return !qUnit || qUnit === 'all' || qUnit === expUnit;
       });
-      let total = 0, tags = [];
+      let total = 0, tags = [], lowItems = [];
       qs.forEach(q => {
         const chosen = document.querySelector(`input[name="q_${q.id}"]:checked`);
         const opt = (q.options || [])[Number(chosen ? chosen.value : 0)] || { score: 0, tag: '' };
-        total += getNumericScore(opt.score, 0);
+        const sc = getNumericScore(opt.score, 0);
+        total += sc;
         if (opt.tag) tags.push(opt.tag);
+        if (sc < 65) lowItems.push(q.text.slice(0, 45));
       });
       const avg = qs.length ? Math.round(total / qs.length) : 0;
       const topTag = tags.sort((a,b) => tags.filter(v=>v===a).length - tags.filter(v=>v===b).length).pop() || `${avg}%`;
@@ -1203,6 +1321,7 @@
         category: cat,
         score: avg,
         result: topTag,
+        lowItems,
         questionCount: qs.length,
         submittedVia: isExamRole(currentUser.role) ? 'exam_kiosk' : 'panel',
         timestamp: new Date().toISOString()
@@ -1210,7 +1329,7 @@
       try {
         await dbCloud.collection('submissions').doc(sub.id).set(sub);
         document.getElementById('quizRunner').innerHTML = '';
-        toast(`آزمون با موفقیت ثبت شد! امتیاز: ${avg}% (${topTag})`);
+        toast(`آزمون ثبت شد! امتیاز: ${avg}% (${topTag})`);
       } catch (err) {
         toast('خطای ثبت آزمون در Firebase: ' + (err.code || err.message), true);
       }
@@ -1236,10 +1355,14 @@
         const takenTests = an.tests.filter(t => t.hasTest);
         return `
           <div class="card">
-            <div class="flex-between"><strong>${e.fullName}</strong><span class="badge b-blue">${an.personaTitle}</span></div>
-            <div class="muted" style="font-size:12px; margin:4px 0 8px;">${an.hasAnyTest ? `${an.testCount} از ۵ آزمون • میانگین ${an.avgScore}%` : 'هیچ آزمونی ثبت نشده'}</div>
+            <div class="flex-between">
+              <strong>${e.fullName}</strong>
+              <span class="badge ${an.perfBadge}">${an.hasAnyTest ? `${an.perfScore} / ۱۰۰` : 'در انتظار آزمون'}</span>
+            </div>
+            <div class="muted" style="font-size:12px; margin:4px 0 8px;">${getMajorName(e.majorId)} • ${an.hasAnyTest ? `${an.testCount} از ۵ آزمون • میانگین ${an.avgScore}%` : 'بدون آزمون'}</div>
             <div class="muted" style="font-size:12px; margin-bottom:10px;">${an.personaDesc}</div>
             ${takenTests.length ? `<div class="mini-bars">${takenTests.map(t => `<div class="mini-bar"><div class="muted" style="font-size:11px;">${t.label}: ${t.score}%</div><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${t.score}%"></div></div></div>`).join('')}</div>` : ''}
+            <div style="font-size:12px; margin-bottom:8px;"><strong>نرم‌افزارهای بلد:</strong> ${an.software.length ? an.software.join('، ') : '<span class="muted">ثبت نشده</span>'}</div>
             <div class="flex" style="margin-bottom:8px;"><span class="badge ${an.skillBadge}">${an.skillFit}</span><span class="badge ${an.moodBadge}">${an.moodFit}</span></div>
             <span class="badge ${an.promoBadge}">${an.promo}</span>
           </div>`;
@@ -1253,7 +1376,7 @@
       document.getElementById('pageContent').innerHTML = `
         <div class="card" style="margin-bottom:16px;">
           <div class="flex-between">
-            <strong>نیازسنجی آموزشی مبتنی بر آزمون (${list.length} نفر)</strong>
+            <strong>نیازسنجی آموزشی واقع‌گرا (${list.length} نفر)</strong>
             ${!isMgr ? `
               <select class="select" style="width:auto; min-width:220px;" onchange="trainingUnitFilter=this.value;renderTraining()">
                 <option value="all" ${unitFilter==='all'?'selected':''}>همه واحدها</option>
@@ -1269,17 +1392,20 @@
               <div class="flex-between" style="margin-bottom:8px;">
                 <div>
                   <strong>${e.fullName}</strong>
-                  <div class="muted" style="font-size:12px;">${an.hasAnyTest ? `${an.testCount} از ۵ آزمون (میانگین ${an.avgScore}%)` : 'بدون سابقه آزمون'}</div>
+                  <div class="muted" style="font-size:12px;">${getMajorName(e.majorId)} • ${an.hasAnyTest ? `نمره پیشنهادی: ${an.perfScore} از ۱۰۰` : 'بدون آزمون'}</div>
                 </div>
-                <span class="badge b-blue">${an.personaTitle}</span>
+                <span class="badge ${an.perfBadge}">${an.perfLabel}</span>
+              </div>
+              <div class="muted" style="font-size:12px; margin-bottom:8px;">
+                نرم‌افزارهای بلد: <strong>${an.software.length ? an.software.join('، ') : 'ثبت نشده'}</strong>
               </div>
               ${an.hasAnyTest ? `<div class="muted" style="font-size:12px; margin-bottom:10px;">
                 قوت آزمون: <strong>${an.strongestDim.label} (${an.strongestDim.score}%)</strong> |
                 شکاف آزمون: <strong>${an.weakestDim.label} (${an.weakestDim.score}%)</strong>
               </div>` : ''}
-              ${an.urgent.length ? `<div style="margin-bottom:6px;"><span class="badge b-red">فوری (۰ تا ۳ ماه)</span> <span style="font-size:12.5px;">${an.urgent.join('، ')}</span></div>` : ''}
-              ${an.midterm.length ? `<div style="margin-bottom:6px;"><span class="badge b-amber">میان‌مدت (۳ تا ۶ ماه)</span> <span style="font-size:12.5px;">${an.midterm.join('، ')}</span></div>` : ''}
-              ${an.development.length ? `<div><span class="badge b-green">توسعه‌ای</span> <span style="font-size:12.5px;">${an.development.join('، ')}</span></div>` : ''}
+              ${an.urgent.length ? `<div style="margin-bottom:6px;"><span class="badge b-red">فوری</span> <span style="font-size:12.5px;">${an.urgent.join(' | ')}</span></div>` : ''}
+              ${an.midterm.length ? `<div style="margin-bottom:6px;"><span class="badge b-amber">میان‌مدت</span> <span style="font-size:12.5px;">${an.midterm.join(' | ')}</span></div>` : ''}
+              ${an.development.length ? `<div><span class="badge b-green">توسعه‌ای</span> <span style="font-size:12.5px;">${an.development.join(' | ')}</span></div>` : ''}
             </div>`;
         }).join('') || '<div class="card">پرونده‌ای موجود نیست.</div>'}</div>`;
     }
@@ -1398,21 +1524,20 @@
         const an = analyzeExpert(e);
         return {
           نام: e.fullName,
-          ایمیل: e.email,
+          رشته: getMajorName(e.majorId),
           واحد: getDeptName(e.deptId),
-          پروفایل_آزمون: an.personaTitle,
+          نمره_پیشنهادی_از_۱۰۰: an.hasAnyTest ? an.perfScore : '',
           تعداد_آزمون: `${an.testCount} از ۵`,
           میانگین_آزمون: an.hasAnyTest ? an.avgScore : '',
-          بزرگترین_شکاف: an.hasAnyTest ? `${an.weakestDim.label} (${an.weakestDim.score}%)` : 'بدون آزمون',
-          تناسب: an.skillFit,
-          ارتقا: an.promo,
-          آموزش_مبتنی_بر_آزمون: an.trainings.join(' | ')
+          نرم_افزارهای_بلد: an.software.join('، '),
+          نرم_افزار_مورد_نیاز: an.missingSoftware.join('، '),
+          آموزش_واقع_گرا: an.trainings.join(' | ')
         };
       });
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Experts');
-      XLSX.writeFile(wb, 'ArmanMotor_Experts.xlsx');
+      XLSX.writeFile(wb, 'ArmanMotor_Experts_v31.xlsx');
     }
 
     function renderReports() {
