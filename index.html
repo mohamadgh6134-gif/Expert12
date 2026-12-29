@@ -339,14 +339,14 @@
     }
 
     const PAGE_PERMISSIONS = {
-      dashboard: (r) => isAdminRole(r) || isManagerRole(r),
-      experts: (r) => isAdminRole(r) || isManagerRole(r),
+      dashboard:   (r) => isAdminRole(r) || isManagerRole(r),
+      experts:     (r) => isAdminRole(r) || isManagerRole(r),
       assessments: (r) => ['super_admin', 'admin', 'hr', 'manager', 'exam', 'expert'].includes(normalizeRole(r)),
-      growth: (r) => isAdminRole(r) || isManagerRole(r),
-      training: (r) => isAdminRole(r) || isManagerRole(r),
-      qbank: (r) => isAdminRole(r) || isManagerRole(r),
-      reports: (r) => isAdminRole(r) || isManagerRole(r),
-      settings: (r) => ['super_admin', 'admin', 'hr', 'manager', 'exam', 'expert'].includes(normalizeRole(r))
+      growth:      (r) => isAdminRole(r) || isManagerRole(r),
+      training:    (r) => isAdminRole(r) || isManagerRole(r),
+      qbank:       (r) => isAdminRole(r) || isManagerRole(r),
+      reports:     (r) => isAdminRole(r) || isManagerRole(r),
+      settings:    (r) => isSuperAdminRole(r)
     };
 
     function canAccessPage(page, role = currentUser?.role) {
@@ -437,7 +437,11 @@
         updateHealth();
       };
 
-      const u1 = dbCloud.collection('experts').onSnapshot(snap => {
+      const expertsQuery = (isManagerRole(role) && currentUser.deptId)
+        ? dbCloud.collection('experts').where('deptId', '==', currentUser.deptId)
+        : dbCloud.collection('experts');
+
+      const u1 = expertsQuery.onSnapshot(snap => {
         const rows = snap.docs.map(d => {
           const data = d.data() || {};
           return { id: d.id, ...data, deptId: normalizeUnitId(data.deptId || data.unitId) || 'd1' };
@@ -449,7 +453,7 @@
         health.experts = 'ok';
         updateHealth();
         rerenderIfNeeded(['dashboard', 'experts', 'growth', 'training', 'assessments']);
-      }, onSnapErr('experts'));
+      }, onSnapErr('experts', () => { db.experts = []; }));
 
       const u2 = dbCloud.collection('questions').onSnapshot(snap => {
         if (!snap.empty) {
@@ -491,8 +495,12 @@
       const canReadSubs = isAdminRole(role) || isManagerRole(role);
       const canReadUsers = isSuperAdminRole(role);
       try {
+        const expertsQuery = (isManagerRole(role) && currentUser.deptId)
+          ? dbCloud.collection('experts').where('deptId', '==', currentUser.deptId)
+          : dbCloud.collection('experts');
+
         const [expSnap, subSnap, qSnap, usersSnap, hrUsersSnap] = await Promise.all([
-          dbCloud.collection('experts').get().catch(() => null),
+          expertsQuery.get().catch(() => null),
           canReadSubs ? dbCloud.collection('submissions').orderBy('timestamp', 'desc').limit(300).get().catch(() => null) : Promise.resolve(null),
           dbCloud.collection('questions').get().catch(() => null),
           canReadUsers ? dbCloud.collection('users').get().catch(() => null) : Promise.resolve(null),
@@ -745,7 +753,7 @@
               <td><span class="badge ${an.skillBadge}">${an.skillFit}</span></td>
               <td><div class="flex">
                 ${canTouchExp ? `<button class="btn btn-outline btn-sm" onclick="openExpertModal('${e.id}')">ویرایش</button>` : ''}
-                ${isAdminRole(currentUser.role) ? `<button class="btn btn-danger btn-sm" onclick="deleteExpert('${e.id}')">حذف</button>` : ''}
+                ${isSuperAdminRole(currentUser.role) ? `<button class="btn btn-danger btn-sm" onclick="deleteExpert('${e.id}')">حذف</button>` : ''}
               </div></td>
             </tr>`;
           }).join('') || '<tr><td colspan="7" style="text-align:center;">پرونده‌ای ثبت نشده است.</td></tr>'}
@@ -817,7 +825,7 @@
     }
 
     async function deleteExpert(id) {
-      assertRole(isAdminRole(currentUser.role), 'فقط ادمین امکان حذف پرونده را دارد.');
+      assertRole(isSuperAdminRole(currentUser.role), 'فقط مدیر کل امکان حذف پرونده را دارد.');
       if (!confirm('این پرونده از Firebase حذف شود؟')) return;
       try {
         await dbCloud.collection('experts').doc(id).delete();
