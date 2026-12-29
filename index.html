@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سامانه مدیریت، ارزیابی و توسعه کارشناسان آرمان موتور (نسخه ۳ - کامل و همگام)</title>
+  <title>سامانه مدیریت، ارزیابی و توسعه کارشناسان آرمان موتور (نسخه ۳ - نهایی)</title>
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
@@ -74,8 +74,12 @@
     .expert-pick-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; max-height: 240px; overflow-y: auto; padding: 4px; }
     .expert-pick-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-alt); cursor: pointer; }
     .expert-pick-card.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .mini-bars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+    .mini-bar { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+    .mini-bar-track { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 5px; }
+    .mini-bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
     @media (max-width: 1024px) { .grid-4, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 768px) { .sidebar { transform: translateX(100%); } .sidebar.open { transform: translateX(0); } .main-area { margin-right: 0; padding: 14px; } .mobile-menu-btn { display: inline-flex; } .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) { .sidebar { transform: translateX(100%); } .sidebar.open { transform: translateX(0); } .main-area { margin-right: 0; padding: 14px; } .mobile-menu-btn { display: inline-flex; } .grid-4, .grid-3, .grid-2, .mini-bars { grid-template-columns: 1fr; } }
     @media print { .sidebar, .topbar, .no-print { display: none !important; } .main-area { margin: 0 !important; padding: 0 !important; } .card { box-shadow: none !important; break-inside: avoid; } }
   </style>
 </head>
@@ -203,6 +207,39 @@
       major: 'رشته تحصیلی'
     };
 
+    const TRAINING_CATALOG = {
+      d1: {
+        job: ['مهندسی ارزش (VA/VE) و بهینه‌سازی BOM', 'زمان‌سنجی، بالانسینگ خط و تحلیل گلوگاه'],
+        major: ['تحلیل آماری پیشرفته و شبیه‌سازی فرآیند', 'مدل‌سازی هزینه‌های تولید و سربار'],
+        org: ['تسهیل‌گری جلسات بین‌واحدی و مدیریت ذی‌نفعان', 'مستندسازی تغییرات مهندسی (ECN) با رویکرد تعاملی']
+      },
+      d2: {
+        job: ['طراحی فلوچارت فرآیند، PFMEA و کنترل‌پلان', 'کاهش زمان ستاپ (SMED) و پایدارسازی خط'],
+        major: ['تحلیل تلورانس‌های ساخت و قابلیت فرآیند (Cp/Cpk)', 'اصول ارگونومی و ایستگاه‌های کاری'],
+        org: ['هماهنگی مؤثر با اپراتورها و سرپرستان خط', 'گزارش‌دهی ریشه‌ای و شفاف انحرافات فرآیندی']
+      },
+      d3: {
+        job: ['طراحی و بازرسی قالب، فیکسچر و گیج‌های کنترلی', 'اصول MSA، تکرارپذیری و بازتولیدپذیری ابزار'],
+        major: ['تحلیل تنش، خستگی و انتخاب آلیاژ ابزار', 'مترولوژی صنعتی و کالیبراسیون دقیق'],
+        org: ['مدیریت اولویت تعمیرات اضطراری با تولید', 'مستندسازی شناسنامه ابزار و عمر مفید']
+      },
+      d4: {
+        job: ['نمونه‌برداری AQL، طرح بازرسی ورودی و SCAR', 'ارزیابی تأمین‌کنندگان و ممیزی دوم‌شخص'],
+        major: ['خوانش پیشرفته نقشه، GD&T و انطباق ابعادی', 'آشنایی با مواد اولیه پلیمری و فلزی خودرویی'],
+        org: ['مذاکره فنی و قاطع با تأمین‌کنندگان ناراضی', 'مدیریت قرنطینه و تصمیم‌گیری مستند در ردِ محموله']
+      },
+      d5: {
+        job: ['کنترل عیوب ظاهری، ابعادی و عملکردی صندلی/روکش', 'ممیزی لایه‌ای (LPA) و پایش ایستگاه‌های فوم و مونتاژ'],
+        major: ['تحلیل خطاهای مونتاژ و Poka-Yoke', 'استانداردهای دوخت، چسب‌کاری و فوم‌ریزی'],
+        org: ['مدیریت تعارض کیفیت و سرعت خط در شیفت', 'آموزش نقطه‌ای (OPL) به اپراتورهای خط']
+      },
+      d6: {
+        job: ['بازرسی جوش نقطه‌ای/CO2، تست‌های مخرب و غیرمخرب', 'کنترل اعوجاج و فیکسچرهای پرس‌کاری و جوش'],
+        major: ['متالورژی جوش، عیوب متداول و قابلیت فرآیند', 'تحلیل ریشه ترک، بریدگی و ضایعات پرسی'],
+        org: ['انضباط ایمنی (EHS) و توقف کنترل‌شده خط', 'هم‌راستاسازی گزارش‌های کیفی با سرپرستان سالن']
+      }
+    };
+
     const INITIAL_QUESTIONS = [
       { id: 'bp1', category: 'behavior_pattern', unitId: 'all', text: 'در مواجهه با مغایرت ناگهانی در خط تولید چه واکنشی دارید؟', options: [{ label: 'ثبت سریع داده‌ها، ریشه‌یابی ساختارمند و توقف کنترل‌شده', score: 95, tag: 'ساختارمند و تحلیلی' },{ label: 'هماهنگی فوری با سرپرست و تیم برای رفع موقت', score: 80, tag: 'تعاملی و عملیاتی' },{ label: 'بررسی چند سناریو پیش از تصمیم‌گیری', score: 75, tag: 'محتاط' },{ label: 'انتظار برای دستور صریح مافوق', score: 45, tag: 'منفعل' }]},
       { id: 'bp2', category: 'behavior_pattern', unitId: 'all', text: 'وقتی حجم کار در یک روز به‌شدت زیاد می‌شود، چگونه اولویت‌بندی می‌کنید؟', options: [{ label: 'مرتب‌سازی بر اساس اثر بر کیفیت، ایمنی و زمان تحویل', score: 95, tag: 'ساختارمند' },{ label: 'انجام کارهای سریع‌تر برای کم کردن صف', score: 75, tag: 'چابک' },{ label: 'کمک گرفتن از همکاران و تقسیم کار', score: 82, tag: 'تیم‌محور' },{ label: 'شروع از اولین کاری که به دستم برسد', score: 50, tag: 'واکنشی' }]},
@@ -325,6 +362,10 @@
 
     function normalizeUnitId(u) { return u ? String(u).trim().toLowerCase() : null; }
     function getDocUnitId(d) { return normalizeUnitId(d?.deptId || d?.unitId) || ''; }
+    function getNumericScore(val, fallback = 0) {
+      const n = Number(val);
+      return Number.isNaN(n) ? fallback : Math.max(0, Math.min(100, n));
+    }
     function isSuperAdminRole(role) { return ['super_admin', 'admin'].includes(normalizeRole(role)); }
     function isHrRole(role) { return normalizeRole(role) === 'hr'; }
     function isAdminRole(role) { return isSuperAdminRole(role) || isHrRole(role); }
@@ -647,24 +688,101 @@
 
     function analyzeExpert(e) {
       const s = e.scores || {};
-      const job = Number(s.job_role || 0), org = Number(s.org_behavior || 0), maj = Number(s.major || 0);
-      const pattern = s.behavior_pattern || 'نامشخص', pers = s.personality || 'نامشخص';
-      const skillAvg = Math.round(job * 0.65 + maj * 0.35);
+      const unitId = getDocUnitId(e) || 'd1';
+      const job = getNumericScore(s.job_role, 0);
+      const org = getNumericScore(s.org_behavior, 0);
+      const maj = getNumericScore(s.major, 0);
+      const bpScore = getNumericScore(s.behavior_pattern_score, job || org ? Math.round((job + org) / 2) : 0);
+      const persScore = getNumericScore(s.personality_score, org || maj ? Math.round((org + maj) / 2) : 0);
+
+      const patternText = String(s.behavior_pattern || '');
+      const persText = String(s.personality || '');
+
+      let personaTitle = 'تحلیل‌گر متعادل';
+      let personaDesc = 'ترکیب نسبتاً هم‌سنگ از دقت اجرایی و تعامل.';
+      if (job >= 82 && org < 68) {
+        personaTitle = 'متخصصِ کم‌تعامل';
+        personaDesc = 'دانش فنی بالایی دارد اما در تعامل بین‌واحدی یا انتقال دانش نیازمند تقویت است.';
+      } else if (org >= 82 && job < 68) {
+        personaTitle = 'هماهنگ‌کنندهِ نیازمند عمق فنی';
+        personaDesc = 'روحیه تیمی و انضباط رفتاری خوبی دارد ولی در ابزارهای تخصصی رسته عقب‌تر است.';
+      } else if (job >= 85 && org >= 85 && maj >= 80) {
+        personaTitle = 'ستون فنی و مرجع واحد';
+        personaDesc = 'هم‌راستایی بالا در تخصص، فرهنگ سازمانی و مبانی مهندسی.';
+      } else if (patternText.includes('ساختارمند') || persText.includes('دقت')) {
+        personaTitle = 'کنترل‌گرِ دقیق و مستندمحور';
+        personaDesc = 'حساس به خطا، استاندارد و انطباق با چک‌لیست‌ها.';
+      } else if (persText.includes('رهبری') || e.interestTrack === 'مدیریتی') {
+        personaTitle = 'پیشرانِ عمل‌گرا و هدایت‌گر';
+        personaDesc = 'تمایل به تصمیم‌گیری، پیگیری و هدایت تیم.';
+      } else if (job < 60 && org < 60) {
+        personaTitle = 'نیازمند بازآرایی مسیر و کوچینگ';
+        personaDesc = 'در هر دو بُعد فنی و رفتاری شکاف قابل‌توجه دارد.';
+      }
+
+      const dims = [
+        { key: 'job_role', label: 'شغلی/رسته', score: job },
+        { key: 'org_behavior', label: 'رفتار سازمانی', score: org },
+        { key: 'major', label: 'رشته تحصیلی', score: maj }
+      ].sort((a, b) => a.score - b.score);
+      const weakestDim = dims[0];
+      const strongestDim = dims[dims.length - 1];
+
+      const skillAvg = Math.round(job * 0.6 + maj * 0.4);
       let skillFit = 'ناهمگون / نیازمند بازنگری', skillBadge = 'b-red';
-      if (skillAvg >= 78) { skillFit = 'هم‌راستا و قوی'; skillBadge = 'b-green'; }
-      else if (skillAvg >= 60) { skillFit = 'نیازمند تطبیق و آموزش'; skillBadge = 'b-amber'; }
-      let moodFit = 'نیازمند بررسی در مصاحبه', moodBadge = 'b-amber';
-      if (['d4','d5','d6'].includes(getDocUnitId(e)) && (String(pattern).includes('ساختارمند') || String(pattern).includes('تحلیل') || String(pers).includes('دقت'))) { moodFit = 'بسیار مناسب ماهیت کنترل کیفیت'; moodBadge = 'b-green'; }
-      else if (org >= 75) { moodFit = 'قابل انطباق با فرهنگ واحد'; moodBadge = 'b-blue'; }
-      let promo = 'مناسب حفظ جایگاه فعلی و پایش ۶ماهه', promoBadge = 'b-amber';
-      if (job >= 82 && org >= 82 && (e.interestTrack === 'مدیریتی' || String(pers).includes('رهبری'))) { promo = 'آماده ارزیابی ارتقا به مسیر مدیریتی/سرپرستی'; promoBadge = 'b-green'; }
-      else if (job >= 80 && maj >= 75) { promo = 'آماده ارتقا به مسیر تخصصی'; promoBadge = 'b-blue'; }
-      const trainings = [];
-      if (job < 75) trainings.push(`دوره تخصصی تکمیلی ${getDeptName(e.deptId)}`);
-      if (maj < 75) trainings.push(`بازآموزی مبانی ${getMajorName(e.majorId)}`);
-      if (org < 75) trainings.push('کارگاه رفتار سازمانی و تعامل تیمی');
-      if (!trainings.length) trainings.push('دوره پیشرفته ممیزی داخلی و منتورینگ');
-      return { skillAvg, skillFit, skillBadge, moodFit, moodBadge, promo, promoBadge, trainings };
+      if (skillAvg >= 80) { skillFit = 'هم‌راستا و قوی'; skillBadge = 'b-green'; }
+      else if (skillAvg >= 62) { skillFit = 'نیازمند تطبیق و آموزش'; skillBadge = 'b-amber'; }
+
+      let moodFit = 'نیازمند پایش رفتاری', moodBadge = 'b-amber';
+      if (['d4', 'd5', 'd6'].includes(unitId) && org >= 78 && (patternText.includes('ساختارمند') || persText.includes('دقت') || job >= 75)) {
+        moodFit = 'هم‌خوان با ماهیت کنترل کیفیت'; moodBadge = 'b-green';
+      } else if (org >= 75) {
+        moodFit = 'قابل انطباق با فرهنگ واحد'; moodBadge = 'b-blue';
+      }
+
+      let promo = 'تثبیت نقش فعلی و پایش ۶ماهه', promoBadge = 'b-amber';
+      if (job >= 83 && org >= 82 && (e.interestTrack === 'مدیریتی' || persText.includes('رهبری'))) {
+        promo = 'کاندیدای ارزیابی سرپرستی / مدیریت'; promoBadge = 'b-green';
+      } else if (job >= 80 && maj >= 75) {
+        promo = 'آماده ارتقا به کارشناس ارشد'; promoBadge = 'b-blue';
+      } else if (Math.max(job, org, maj) < 55) {
+        promo = 'دوره آزمایشی/اصلاحی ۳ماهه پیش از تصمیم'; promoBadge = 'b-red';
+      }
+
+      const unitCat = TRAINING_CATALOG[unitId] || TRAINING_CATALOG.d1;
+      const urgent = [];
+      const midterm = [];
+      const development = [];
+
+      if (job < 65) urgent.push(unitCat.job[0], 'کارگاه 8D، 5Why و تحلیل ریشه‌ای مغایرت');
+      else if (job < 80) midterm.push(unitCat.job[1] || unitCat.job[0]);
+
+      if (maj < 65) urgent.push(unitCat.major[0]);
+      else if (maj < 80) midterm.push(unitCat.major[1] || unitCat.major[0]);
+
+      if (org < 65) urgent.push(unitCat.org[0], 'مدیریت تعارض و فن بیان حرفه‌ای');
+      else if (org < 80) midterm.push(unitCat.org[1] || unitCat.org[0]);
+
+      if (e.interestTrack === 'مدیریتی' && job >= 75 && org >= 75) {
+        development.push('رهبری تیم‌های فنی، تفویض اختیار و کوچینگ');
+      } else if (skillAvg >= 78) {
+        development.push('ممیزی داخلی IATF 16949 و منتورینگ نفرات تازه‌وارد');
+      } else {
+        development.push('مطالعه موردی استانداردهای صنعت خودرو');
+      }
+
+      const trainings = [...urgent, ...midterm, ...development].slice(0, 4);
+
+      return {
+        skillAvg, skillFit, skillBadge,
+        moodFit, moodBadge,
+        promo, promoBadge,
+        personaTitle, personaDesc,
+        weakestDim, strongestDim,
+        urgent, midterm, development,
+        trainings,
+        scores: { job, org, maj, bpScore, persScore }
+      };
     }
 
     function navigate(page) {
@@ -696,8 +814,8 @@
     function renderDashboard() {
       const list = getVisibleExperts();
       const total = list.length;
-      const avgJob = total ? Math.round(list.reduce((s, e) => s + Number((e.scores||{}).job_role || 0), 0) / total) : 0;
-      const avgOrg = total ? Math.round(list.reduce((s, e) => s + Number((e.scores||{}).org_behavior || 0), 0) / total) : 0;
+      const avgJob = total ? Math.round(list.reduce((s, e) => s + getNumericScore((e.scores||{}).job_role, 0), 0) / total) : 0;
+      const avgOrg = total ? Math.round(list.reduce((s, e) => s + getNumericScore((e.scores||{}).org_behavior, 0), 0) / total) : 0;
       const deptsForChart = isManagerRole(currentUser.role) && currentUser.deptId
         ? db.departments.filter(d => d.id === currentUser.deptId)
         : db.departments;
@@ -714,7 +832,7 @@
         </div>`;
       charts.push(new Chart(document.getElementById('deptChart'), {
         type: 'bar',
-        data: { labels: deptsForChart.map(d => d.name.slice(0, 22)), datasets: [{ label: 'میانگین شغلی (%)', data: deptsForChart.map(d => { const items = list.filter(e => getDocUnitId(e) === d.id); return items.length ? Math.round(items.reduce((s, x) => s + Number((x.scores||{}).job_role||0), 0)/items.length) : 0; }), backgroundColor: '#2563eb', borderRadius: 8 }] },
+        data: { labels: deptsForChart.map(d => d.name.slice(0, 22)), datasets: [{ label: 'میانگین شغلی (%)', data: deptsForChart.map(d => { const items = list.filter(e => getDocUnitId(e) === d.id); return items.length ? Math.round(items.reduce((s, x) => s + getNumericScore((x.scores||{}).job_role, 0), 0)/items.length) : 0; }), backgroundColor: '#2563eb', borderRadius: 8 }] },
         options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
       }));
       charts.push(new Chart(document.getElementById('trackChart'), {
@@ -735,16 +853,16 @@
               <button class="btn btn-outline btn-sm" onclick="exportExpertsExcel()">📥 اکسل</button>
             </div>
           </div>
-          <div class="table-wrap"><table><thead><tr><th>نام</th><th>واحد</th><th>رسته/مسیر</th><th>شغلی</th><th>رفتاری</th><th>تناسب</th><th>عملیات</th></tr></thead><tbody>
+          <div class="table-wrap"><table><thead><tr><th>نام</th><th>واحد</th><th>پروفایل</th><th>شغلی</th><th>رفتاری</th><th>تناسب</th><th>عملیات</th></tr></thead><tbody>
           ${list.map(e => {
             const an = analyzeExpert(e);
             const canTouchExp = isAdminRole(currentUser.role) || (isManagerRole(currentUser.role) && getDocUnitId(e) === currentUser.deptId);
             return `<tr>
               <td><strong>${e.fullName || '—'}</strong><div class="muted" style="font-size:11px;">${e.email || ''}</div></td>
               <td>${getDeptName(e.deptId)}</td>
-              <td>${e.interestTrack || 'تخصصی'}</td>
-              <td>${(e.scores||{}).job_role||0}%</td>
-              <td>${(e.scores||{}).org_behavior||0}%</td>
+              <td><span class="badge b-blue">${an.personaTitle}</span></td>
+              <td>${an.scores.job}%</td>
+              <td>${an.scores.org}%</td>
               <td><span class="badge ${an.skillBadge}">${an.skillFit}</span></td>
               <td><div class="flex">
                 ${canTouchExp ? `<button class="btn btn-outline btn-sm" onclick="openExpertModal('${e.id}')">ویرایش</button>` : ''}
@@ -798,6 +916,7 @@
       if (!nameVal) return toast('نام کارشناس را وارد کنید.', true);
 
       const docId = id || ('exp_' + Date.now());
+      const existing = id ? db.experts.find(x => x.id === id) : null;
       const emailMatch = String(currentUser.email || '').match(/^(d\d+)\./i);
       const fallbackMgrUnit = normalizeUnitId(currentUser.deptId) || (emailMatch ? emailMatch[1].toLowerCase() : 'd4');
       const selectedDept = normalizeUnitId(document.getElementById('expDept')?.value);
@@ -812,13 +931,14 @@
         majorId: document.getElementById('expMajor')?.value || 'mech',
         interestTrack: document.getElementById('expTrack')?.value || 'تخصصی',
         scores: {
-          job_role: Number(document.getElementById('expJob')?.value) || 0,
-          org_behavior: Number(document.getElementById('expOrg')?.value) || 0,
-          major: Number(document.getElementById('expMajScore')?.value) || 0,
+          ...(existing?.scores || {}),
+          job_role: getNumericScore(document.getElementById('expJob')?.value, 0),
+          org_behavior: getNumericScore(document.getElementById('expOrg')?.value, 0),
+          major: getNumericScore(document.getElementById('expMajScore')?.value, 0),
           behavior_pattern: (document.getElementById('expPattern')?.value || 'ساختارمند و تحلیلی').trim(),
           personality: (document.getElementById('expPers')?.value || 'دقت بالا').trim()
         },
-        createdByUid: currentUser.uid,
+        createdByUid: existing?.createdByUid || currentUser.uid,
         updatedAt: new Date().toISOString()
       };
 
@@ -938,7 +1058,7 @@
       qs.forEach(q => {
         const chosen = document.querySelector(`input[name="q_${q.id}"]:checked`);
         const opt = (q.options || [])[Number(chosen ? chosen.value : 0)] || { score: 0, tag: '' };
-        total += Number(opt.score || 0);
+        total += getNumericScore(opt.score, 0);
         if (opt.tag) tags.push(opt.tag);
       });
       const avg = qs.length ? Math.round(total / qs.length) : 0;
@@ -961,8 +1081,14 @@
         if (exp && !isExamRole(currentUser.role) && (isAdminRole(currentUser.role) || (isManagerRole(currentUser.role) && expUnit === currentUser.deptId))) {
           const updatedScores = { ...(exp.scores || {}) };
           updatedScores[cat] = avg;
-          if (cat === 'behavior_pattern') updatedScores.behavior_pattern = topTag;
-          if (cat === 'personality') updatedScores.personality = topTag;
+          if (cat === 'behavior_pattern') {
+            updatedScores.behavior_pattern = topTag;
+            updatedScores.behavior_pattern_score = avg;
+          }
+          if (cat === 'personality') {
+            updatedScores.personality = topTag;
+            updatedScores.personality_score = avg;
+          }
           await dbCloud.collection('experts').doc(exp.id).set({ scores: updatedScores, updatedAt: new Date().toISOString() }, { merge: true });
         }
         document.getElementById('quizRunner').innerHTML = '';
@@ -989,12 +1115,43 @@
     function renderGrowth() {
       document.getElementById('pageContent').innerHTML = `<div class="grid grid-3">${getVisibleExperts().map(e => {
         const an = analyzeExpert(e);
-        return `<div class="card"><strong>${e.fullName}</strong><div class="muted" style="margin:6px 0;">${getDeptName(e.deptId)}</div><div class="flex" style="margin-bottom:8px;"><span class="badge ${an.skillBadge}">${an.skillFit}</span><span class="badge ${an.moodBadge}">${an.moodFit}</span></div><span class="badge ${an.promoBadge}">${an.promo}</span></div>`;
+        return `
+          <div class="card">
+            <div class="flex-between"><strong>${e.fullName}</strong><span class="badge b-blue">${an.personaTitle}</span></div>
+            <div class="muted" style="font-size:12px; margin:4px 0 8px;">${getDeptName(e.deptId)} • ${getMajorName(e.majorId)}</div>
+            <div class="muted" style="font-size:12px; margin-bottom:10px;">${an.personaDesc}</div>
+            <div class="mini-bars">
+              <div class="mini-bar"><div class="muted" style="font-size:11px;">شغلی: ${an.scores.job}%</div><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${an.scores.job}%"></div></div></div>
+              <div class="mini-bar"><div class="muted" style="font-size:11px;">رفتاری: ${an.scores.org}%</div><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${an.scores.org}%"></div></div></div>
+              <div class="mini-bar"><div class="muted" style="font-size:11px;">تخصصی: ${an.scores.maj}%</div><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${an.scores.maj}%"></div></div></div>
+            </div>
+            <div class="flex" style="margin-bottom:8px;"><span class="badge ${an.skillBadge}">${an.skillFit}</span><span class="badge ${an.moodBadge}">${an.moodFit}</span></div>
+            <span class="badge ${an.promoBadge}">${an.promo}</span>
+          </div>`;
       }).join('') || '<div class="card">پرونده‌ای موجود نیست.</div>'}</div>`;
     }
 
     function renderTraining() {
-      document.getElementById('pageContent').innerHTML = `<div class="card"><h3 style="margin-top:0;">نیازسنجی آموزشی</h3>${getVisibleExperts().map(e => `<div style="padding:10px 0;border-bottom:1px solid var(--border);"><strong>${e.fullName}:</strong> ${analyzeExpert(e).trainings.join('، ')}</div>`).join('') || 'پرونده‌ای موجود نیست.'}</div>`;
+      document.getElementById('pageContent').innerHTML = `<div class="grid grid-2">${getVisibleExperts().map(e => {
+        const an = analyzeExpert(e);
+        return `
+          <div class="card">
+            <div class="flex-between" style="margin-bottom:8px;">
+              <div>
+                <strong>${e.fullName}</strong>
+                <div class="muted" style="font-size:12px;">${getDeptName(e.deptId)} • ${getMajorName(e.majorId)}</div>
+              </div>
+              <span class="badge b-blue">${an.personaTitle}</span>
+            </div>
+            <div class="muted" style="font-size:12px; margin-bottom:10px;">
+              قوت: <strong>${an.strongestDim.label} (${an.strongestDim.score}%)</strong> |
+              بزرگ‌ترین شکاف: <strong>${an.weakestDim.label} (${an.weakestDim.score}%)</strong>
+            </div>
+            ${an.urgent.length ? `<div style="margin-bottom:6px;"><span class="badge b-red">فوری (۰ تا ۳ ماه)</span> <span style="font-size:12.5px;">${an.urgent.join('، ')}</span></div>` : ''}
+            ${an.midterm.length ? `<div style="margin-bottom:6px;"><span class="badge b-amber">میان‌مدت (۳ تا ۶ ماه)</span> <span style="font-size:12.5px;">${an.midterm.join('، ')}</span></div>` : ''}
+            <div><span class="badge b-green">توسعه‌ای</span> <span style="font-size:12.5px;">${an.development.join('، ')}</span></div>
+          </div>`;
+      }).join('') || '<div class="card">پرونده‌ای موجود نیست.</div>'}</div>`;
     }
 
     function renderQBank() {
@@ -1109,7 +1266,19 @@
     function exportExpertsExcel() {
       const rows = getVisibleExperts().map(e => {
         const an = analyzeExpert(e);
-        return { نام: e.fullName, ایمیل: e.email, واحد: getDeptName(e.deptId), مسیر: e.interestTrack, شغلی: (e.scores||{}).job_role||0, رفتاری: (e.scores||{}).org_behavior||0, تناسب: an.skillFit, ارتقا: an.promo };
+        return {
+          نام: e.fullName,
+          ایمیل: e.email,
+          واحد: getDeptName(e.deptId),
+          پروفایل: an.personaTitle,
+          مسیر: e.interestTrack,
+          شغلی: an.scores.job,
+          رفتاری: an.scores.org,
+          تخصصی: an.scores.maj,
+          تناسب: an.skillFit,
+          ارتقا: an.promo,
+          آموزش_پیشنهادی: an.trainings.join(' | ')
+        };
       });
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
