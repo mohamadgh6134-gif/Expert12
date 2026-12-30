@@ -826,7 +826,6 @@
 
       const bpTag = tests.find(t => t.key === 'behavior_pattern')?.tag || '';
       const persTag = tests.find(t => t.key === 'personality')?.tag || '';
-      const pScore = tests.find(t => t.key === 'personality')?.score ?? null;
       const bScore = tests.find(t => t.key === 'behavior_pattern')?.score ?? null;
       const oScore = tests.find(t => t.key === 'org_behavior')?.score ?? null;
 
@@ -943,7 +942,7 @@
       document.getElementById('sidebar').classList.remove('open');
       clearCharts();
       const titles = {
-        dashboard: ['داشبورد مجزای واحدها', 'تحلیل مبتنی بر نتایج آزمون، مهارت نرم‌افزاری و نمره عملکرد'],
+        dashboard: ['داشبورد مجزای واحدها', 'تحلیل مبتنی بر نتایج آزمون، نرم‌افزارهای بلد و نمره عملکرد'],
         experts: ['مدیریت کارشناسان', 'ثبت، ویرایش، حذف، نرم‌افزارهای بلد و نمره پیشنهادی'],
         assessments: ['ارزیابی ۵بُعدی و آزمون‌ها', 'انتخاب نام کارشناس، ثبت نرم‌افزارهای بلد و اجرای آزمون'],
         growth: ['رشد، تناسب و نمره عملکرد', 'تحلیل شخصیت، وضعیت ارتقا و نمره پیشنهادی از ۱۰۰'],
