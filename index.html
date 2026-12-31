@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سامانه مدیریت، ارزیابی و توسعه کارشناسان آرمان موتور (نسخه ۳.۲ - کامل)</title>
+  <title>سامانه مدیریت، ارزیابی و توسعه کارشناسان آرمان موتور (نسخه ۳.۳ - استاندارد)</title>
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
@@ -93,7 +93,7 @@
     <div class="login-card">
       <div class="brand-badge">AM</div>
       <h2 style="text-align:center; margin:0 0 6px;">سامانه توسعه کارشناسان آرمان موتور</h2>
-      <p class="muted" style="text-align:center; font-size:13px; margin:0 0 24px;">ارزیابی ۵بُعدی، تحلیل تست‌محور، مهارت نرم‌افزاری و نمره عملکرد از ۱۰۰</p>
+      <p class="muted" style="text-align:center; font-size:13px; margin:0 0 24px;">ارزیابی ۵بُعدی استاندارد، نرم‌سازی وزنی آزمون‌ها و نمره ارزیابی از ۱۰۰</p>
       <div class="form-group">
         <label>شناسه کاربری یا ایمیل</label>
         <input id="loginUsername" class="input" type="text" placeholder="مثلاً: d1.havoshki یا exam یا ایمیل کامل" autocomplete="username" />
@@ -118,13 +118,13 @@
         <div class="brand-badge" style="width:40px;height:40px;margin:0;font-size:15px;">AM</div>
         <div>
           <div style="font-weight:800;font-size:14px;">آرمان موتور</div>
-          <div class="muted" style="font-size:11px;">پورتال توسعه کارشناسان v3.2</div>
+          <div class="muted" style="font-size:11px;">پورتال توسعه کارشناسان v3.3</div>
         </div>
       </div>
       <button class="nav-btn active" data-page="dashboard" onclick="navigate('dashboard')">📊 داشبورد مجزای واحدها</button>
       <button class="nav-btn" data-page="experts" onclick="navigate('experts')">👥 مدیریت کارشناسان</button>
       <button class="nav-btn" data-page="assessments" onclick="navigate('assessments')">📝 ارزیابی ۵بُعدی و آزمون‌ها</button>
-      <button class="nav-btn" data-page="growth" onclick="navigate('growth')">🚀 رشد، تناسب و نمره عملکرد</button>
+      <button class="nav-btn" data-page="growth" onclick="navigate('growth')">🚀 رشد، تناسب و نمره ارزیابی</button>
       <button class="nav-btn" data-page="training" onclick="navigate('training')">🎓 نیازسنجی آموزشی واقع‌گرا</button>
       <button class="nav-btn" data-page="qbank" onclick="navigate('qbank')">🗂️ مدیریت بانک سؤالات</button>
       <button class="nav-btn" data-page="reports" onclick="navigate('reports')">📑 گزارش‌ها و خروجی اکسل</button>
@@ -145,7 +145,7 @@
           <button class="btn btn-outline btn-sm mobile-menu-btn" onclick="toggleSidebar()">☰ منو</button>
           <div>
             <h2 id="pageTitle" style="margin:0; font-size:18px;">داشبورد مجزای واحدها</h2>
-            <div id="pageSubtitle" class="muted" style="font-size:12px;">تحلیل مبتنی بر نتایج آزمون، نرم‌افزارهای بلد و نمره پیشنهادی از ۱۰۰</div>
+            <div id="pageSubtitle" class="muted" style="font-size:12px;">نرم‌سازی وزنی صرفاً بر اساس آزمون‌های ۵بُعدی و نمره ارزیابی از ۱۰۰</div>
           </div>
         </div>
         <div class="flex">
@@ -189,7 +189,7 @@
     const dbCloud = firebase.firestore();
 
     const DEFAULT_EMAIL_DOMAIN = 'armanmotor.local';
-    const STORAGE_KEY = 'arman_talent_hub_v32_data';
+    const STORAGE_KEY = 'arman_talent_hub_v33_data';
     const THEME_KEY = 'arman_talent_hub_v3_theme';
 
     const ROLES = {
@@ -212,6 +212,15 @@
       major: 'رشته تحصیلی'
     };
 
+    // وزن استاندارد ۵ بُعد آزمون (مجموع = 1.00)
+    const DIMENSION_WEIGHTS = {
+      job_role: 0.30,
+      major: 0.20,
+      org_behavior: 0.20,
+      behavior_pattern: 0.15,
+      personality: 0.15
+    };
+
     const SOFTWARE_CATALOG = [
       'Excel پیشرفته / Pivot',
       'Power BI / داشبوردسازی',
@@ -224,14 +233,6 @@
       'Visio / فلوچارت',
       'PowerPoint حرفه‌ای'
     ];
-
-    const CAT_REQUIRED_SOFTWARE = {
-      job_role: ['Excel پیشرفته / Pivot', 'Visio / فلوچارت', 'Power BI / داشبوردسازی'],
-      major: ['Minitab / SPC', 'SolidWorks / CAD 3D', 'AutoCAD / نقشه ۲ بعدی'],
-      org_behavior: ['PowerPoint حرفه‌ای', 'Microsoft Project / MSP'],
-      behavior_pattern: ['Microsoft Project / MSP', 'Excel پیشرفته / Pivot'],
-      personality: ['PowerPoint حرفه‌ای']
-    };
 
     const TEST_TRAINING_BY_CAT = {
       job_role: {
@@ -753,6 +754,7 @@
       return [...new Set(raw.map(x => String(x || '').trim()).filter(Boolean))];
     }
 
+    // استانداردسازی صرفاً بر اساس آزمون‌های ۵بُعدی (بدون تاثیر نرم‌افزار در نمره)
     function analyzeExpert(e) {
       const latest = getLatestTestScores(e.id);
       const software = getExpertSoftwareList(e);
@@ -782,14 +784,14 @@
           testCount: 0,
           missingCount: tests.length,
           avgScore: null,
+          weightedAvgScore: null,
           spread: null,
           perfScore: null,
           perfLabel: 'در انتظار آزمون',
           perfBadge: 'b-amber',
           software,
-          missingSoftware: ['Excel پیشرفته / Pivot'],
           personaTitle: 'در انتظار آزمون',
-          personaDesc: 'هنوز هیچ نتیجه‌ای در submissions برای این فرد ثبت نشده است.',
+          personaDesc: 'هنوز هیچ نتیجه‌ای برای این فرد ثبت نشده است.',
           personalityNarrative: 'هنوز آزمونی ثبت نشده است؛ بنابراین تیپ شخصیتی و الگوی رفتاری این کارشناس قابل استخراج نیست و پس از تکمیل آزمون‌ها تحلیل می‌شود.',
           strongestDim: null,
           weakestDim: null,
@@ -798,10 +800,10 @@
           promoVerdict: 'فعلاً مناسب ارتقا نیست',
           promoReason: 'هیچ آزمونی ثبت نشده است؛ امکان قضاوت درباره ارتقا وجود ندارد.',
           promo: 'نیازمند تکمیل آزمون‌ها', promoBadge: 'b-amber',
-          urgent: ['ثبت آزمون‌های ۵بُعدی و نرم‌افزارهای بلد برای محاسبه نمره عملکرد'],
+          urgent: ['ثبت آزمون‌های ۵بُعدی برای محاسبه نمره ارزیابی'],
           midterm: [],
           development: [],
-          trainings: ['ثبت آزمون‌های ۵بُعدی و نرم‌افزارهای بلد برای محاسبه نمره عملکرد'],
+          trainings: ['ثبت آزمون‌های ۵بُعدی برای محاسبه نمره ارزیابی'],
           tests
         };
       }
@@ -812,13 +814,15 @@
       const avgScore = Math.round(taken.reduce((acc, x) => acc + x.score, 0) / taken.length);
       const spread = strongestDim.score - weakestDim.score;
 
-      const reqSoft = CAT_REQUIRED_SOFTWARE[weakestDim.key] || ['Excel پیشرفته / Pivot'];
-      const softSetLower = new Set(software.map(s => s.toLowerCase()));
-      const missingSoftware = reqSoft.filter(s => !softSetLower.has(s.toLowerCase()));
-      const softCoverage = reqSoft.length ? ((reqSoft.length - missingSoftware.length) / reqSoft.length) * 100 : 100;
-      const stabilityScore = Math.max(0, 100 - spread);
+      // نرم‌سازی وزنی صرفاً بر اساس آزمون‌های انجام‌شده
+      const totalWeight = taken.reduce((sum, t) => sum + (DIMENSION_WEIGHTS[t.key] || 0.2), 0);
+      const weightedSum = taken.reduce((sum, t) => sum + t.score * (DIMENSION_WEIGHTS[t.key] || 0.2), 0);
+      const weightedAvgScore = totalWeight > 0 ? weightedSum / totalWeight : avgScore;
 
-      const perfScore = Math.round(avgScore * 0.6 + softCoverage * 0.2 + stabilityScore * 0.2);
+      // تعدیل کنترل‌شده نوسان (صرفاً بر اساس آزمون)
+      const stabilityFactor = 1 - (spread / 100) * 0.10;
+      const perfScore = Math.max(0, Math.min(100, Math.round(weightedAvgScore * stabilityFactor)));
+
       let perfLabel = 'نیازمند بازنگری', perfBadge = 'b-red';
       if (perfScore >= 85) { perfLabel = 'عالی / فراتر از انتظار'; perfBadge = 'b-green'; }
       else if (perfScore >= 72) { perfLabel = 'قابل قبول / رو به رشد'; perfBadge = 'b-blue'; }
@@ -830,14 +834,14 @@
       const oScore = tests.find(t => t.key === 'org_behavior')?.score ?? null;
 
       let personaTitle = `الگوی ${strongestDim.label}`;
-      let personaDesc = `میانگین آزمون‌ها ${avgScore}% • نمره پیشنهادی عملکرد: ${perfScore} از ۱۰۰.`;
+      let personaDesc = `میانگین وزنی آزمون‌ها ${Math.round(weightedAvgScore)}% • نمره ارزیابی: ${perfScore} از ۱۰۰.`;
 
       if (spread >= 25) {
         personaTitle = `نوسانی (${strongestDim.label} ↑ / ${weakestDim.label} ↓)`;
-        personaDesc = `اختلاف ${spread} امتیازی بین آزمون‌ها • نمره پیشنهادی: ${perfScore} از ۱۰۰.`;
+        personaDesc = `اختلاف ${spread} امتیازی بین آزمون‌ها • نمره ارزیابی: ${perfScore} از ۱۰۰.`;
       } else if (bpTag || persTag) {
         personaTitle = [bpTag, persTag].filter(Boolean).join(' • ');
-        personaDesc = `بر اساس برچسب واقعی آزمون • نمره پیشنهادی: ${perfScore} از ۱۰۰.`;
+        personaDesc = `بر اساس برچسب واقعی آزمون • نمره ارزیابی: ${perfScore} از ۱۰۰.`;
       }
 
       const personalityNarrative = [
@@ -866,18 +870,18 @@
       const hasEnoughForPromo = taken.length >= 3;
       let promoVerdict = 'فعلاً مناسب ارتقا نیست';
       let promoBadge = 'b-red';
-      let promoReason = `نمره عملکرد ${perfScore}/100 و پایین‌ترین بُعد «${weakestDim.label}» (${weakestDim.score}%) نیازمند اصلاح است.`;
+      let promoReason = `نمره ارزیابی ${perfScore}/100 و پایین‌ترین بُعد «${weakestDim.label}» (${weakestDim.score}%) نیازمند اصلاح است.`;
 
-      if (hasEnoughForPromo && perfScore >= 84 && weakestDim.score >= 78 && spread < 22) {
+      if (hasEnoughForPromo && perfScore >= 84 && weakestDim.score >= 75 && spread < 22) {
         promoVerdict = 'مناسب ارتقا';
         promoBadge = 'b-green';
-        promoReason = `${taken.length} آزمون تکمیل شده، نمره عملکرد ${perfScore}/100 است و کمترین بُعد (${weakestDim.label}: ${weakestDim.score}%) در سطح مطلوب قرار دارد.`;
+        promoReason = `${taken.length} آزمون تکمیل شده، نمره ارزیابی ${perfScore}/100 است و کمترین بُعد (${weakestDim.label}: ${weakestDim.score}%) در سطح مطلوب قرار دارد.`;
       } else if (perfScore >= 70 && weakestDim.score >= 62) {
         promoVerdict = 'مشروط (نیازمند تکمیل/تثبیت)';
         promoBadge = 'b-amber';
         promoReason = !hasEnoughForPromo
           ? `فقط ${taken.length} از ۵ آزمون ثبت شده است؛ برای تصمیم قطعی ارتقا حداقل ۳ آزمون لازم است.`
-          : `نمره عملکرد ${perfScore}/100 است اما «${weakestDim.label}» (${weakestDim.score}%) یا نوسان (${spread}) نیاز به تثبیت دارد.`;
+          : `نمره ارزیابی ${perfScore}/100 است اما «${weakestDim.label}» (${weakestDim.score}%) یا نوسان (${spread}) نیاز به تثبیت دارد.`;
       }
 
       const urgent = [];
@@ -886,9 +890,6 @@
 
       if (missing.length) {
         urgent.push(`تکمیل آزمون‌های باقی‌مانده: ${missing.map(m => m.label).join('، ')}`);
-      }
-      if (missingSoftware.length) {
-        urgent.push(`آموزش و تمرین نرم‌افزارهای مرتبط با شکاف: ${missingSoftware.join('، ')}`);
       }
 
       sorted.forEach(t => {
@@ -907,12 +908,12 @@
         testCount: taken.length,
         missingCount: missing.length,
         avgScore,
+        weightedAvgScore: Math.round(weightedAvgScore),
         spread,
         perfScore,
         perfLabel,
         perfBadge,
         software,
-        missingSoftware,
         personaTitle,
         personaDesc,
         personalityNarrative,
@@ -942,11 +943,11 @@
       document.getElementById('sidebar').classList.remove('open');
       clearCharts();
       const titles = {
-        dashboard: ['داشبورد مجزای واحدها', 'تحلیل مبتنی بر نتایج آزمون، نرم‌افزارهای بلد و نمره عملکرد'],
-        experts: ['مدیریت کارشناسان', 'ثبت، ویرایش، حذف، نرم‌افزارهای بلد و نمره پیشنهادی'],
+        dashboard: ['داشبورد مجزای واحدها', 'نرم‌سازی وزنی صرفاً بر اساس آزمون‌های ۵بُعدی و نمره ارزیابی از ۱۰۰'],
+        experts: ['مدیریت کارشناسان', 'ثبت، ویرایش، حذف، نرم‌افزارهای ثبتی و نمره ارزیابی'],
         assessments: ['ارزیابی ۵بُعدی و آزمون‌ها', 'انتخاب نام کارشناس، ثبت نرم‌افزارهای بلد و اجرای آزمون'],
-        growth: ['رشد، تناسب و نمره عملکرد', 'تحلیل شخصیت، وضعیت ارتقا و نمره پیشنهادی از ۱۰۰'],
-        training: ['نیازسنجی آموزشی واقع‌گرا', 'دوره‌های متصل به نرم‌افزارهای بلد و سؤالات کم‌امتیاز'],
+        growth: ['رشد، تناسب و نمره ارزیابی', 'تحلیل شخصیت، وضعیت ارتقا و نمره ارزیابی از ۱۰۰'],
+        training: ['نیازسنجی آموزشی واقع‌گرا', 'دوره‌های متصل به نتایج آزمون و سؤالات کم‌امتیاز'],
         qbank: ['مدیریت بانک سؤالات', 'افزودن، ویرایش و حذف سؤالات عمومی و اختصاصی واحد'],
         reports: ['گزارش‌ها و خروجی اکسل', 'گزارش‌گیری و خروجی XLSX / چاپ'],
         settings: ['تنظیمات و مدیریت کاربران', 'مدیریت نقش‌ها، واحدها و سوابق ممیزی']
@@ -976,7 +977,7 @@
       });
 
       const actionRows = analyzed
-        .filter(x => !x.an.hasAnyTest || x.an.missingCount > 0 || x.an.weakestDim.score < 65 || x.an.missingSoftware.length > 0)
+        .filter(x => !x.an.hasAnyTest || x.an.missingCount > 0 || x.an.weakestDim.score < 65)
         .slice(0, 12);
 
       const unitsForCompare = isMgr
@@ -988,7 +989,7 @@
           <div class="flex-between">
             <div>
               <strong>واحد فعال در داشبورد: ${selectedUnit === 'all' ? 'همه واحدها (نمای مقایسه‌ای)' : getDeptName(selectedUnit)}</strong>
-              <div class="muted" style="font-size:12px;">نمره عملکرد از ۱۰۰ = ۶۰٪ آزمون + ۲۰٪ پوشش نرم‌افزارهای مرتبط + ۲۰٪ پایداری.</div>
+              <div class="muted" style="font-size:12px;">نمره ارزیابی از ۱۰۰ = میانگین وزنی نرمال‌شده ۵ بُعد آزمون (۳۰٪ شغلی، ۲۰٪ رشته، ۲۰٪ رفتار سازمانی، ۱۵٪ الگوی رفتاری، ۱۵٪ شخصیت) با تعدیل پایداری.</div>
             </div>
             ${!isMgr ? `
               <select class="select" style="width:auto; min-width:240px;" onchange="dashboardUnitFilter=this.value;renderDashboard()">
@@ -1001,7 +1002,7 @@
 
         <div class="grid grid-4" style="margin-bottom:16px;">
           <div class="card"><div class="kpi-label">کارشناسان این واحد</div><div class="kpi-value">${unitExperts.length}</div></div>
-          <div class="card"><div class="kpi-label">میانگین نمره عملکرد (از ۱۰۰)</div><div class="kpi-value">${avgPerf}</div></div>
+          <div class="card"><div class="kpi-label">میانگین نمره ارزیابی (از ۱۰۰)</div><div class="kpi-value">${avgPerf}</div></div>
           <div class="card"><div class="kpi-label">پرونده‌های دارای آزمون ناقص</div><div class="kpi-value">${missingTotal}</div></div>
           <div class="card"><div class="kpi-label">شکاف زیر ۶۵٪ در آزمون</div><div class="kpi-value">${lowGapCount}</div></div>
         </div>
@@ -1020,22 +1021,22 @@
         </div>
 
         <div class="grid grid-2" style="margin-bottom:16px;">
-          <div class="card"><h3 style="margin-top:0;font-size:15px;">مقایسه میانگین نمره عملکرد بین واحدها</h3><canvas id="deptChart" height="210"></canvas></div>
+          <div class="card"><h3 style="margin-top:0;font-size:15px;">مقایسه میانگین نمره ارزیابی بین واحدها</h3><canvas id="deptChart" height="210"></canvas></div>
           <div class="card"><h3 style="margin-top:0;font-size:15px;">وضعیت تکمیل آزمون در واحد</h3><canvas id="trackChart" height="210"></canvas></div>
         </div>
 
         <div class="card">
           <div class="flex-between" style="margin-bottom:12px;">
-            <strong>صف اقدام واقع‌گرایانه واحد (آزمون ناقص، شکاف یا نرم‌افزار مغفول)</strong>
+            <strong>صف اقدام واقع‌گرایانه واحد (آزمون ناقص یا شکاف زیر ۶۵٪)</strong>
             <button class="btn btn-outline btn-sm" onclick="navigate('training')">مشاهده نیازسنجی آموزشی</button>
           </div>
-          <div class="table-wrap"><table><thead><tr><th>نام</th><th>نمره پیشنهادی</th><th>نرم‌افزارهای بلد</th><th>شکاف / نرم‌افزار مورد نیاز</th><th>وضعیت ارتقا</th></tr></thead><tbody>
+          <div class="table-wrap"><table><thead><tr><th>نام</th><th>نمره ارزیابی</th><th>تعداد آزمون</th><th>کمترین بُعد آزمون</th><th>وضعیت ارتقا</th></tr></thead><tbody>
             ${actionRows.map(({ e, an }) => `
               <tr>
                 <td><strong>${e.fullName}</strong><div class="muted" style="font-size:11px;">${getDeptName(e.deptId)}</div></td>
                 <td>${an.hasAnyTest ? `<span class="badge ${an.perfBadge}">${an.perfScore} / ۱۰۰</span>` : '—'}</td>
-                <td>${an.software.length ? an.software.slice(0, 3).join('، ') : '<span class="muted">ثبت نشده</span>'}</td>
-                <td>${an.hasAnyTest ? `${an.weakestDim.label} (${an.weakestDim.score}%)${an.missingSoftware.length ? ' • ' + an.missingSoftware.join('، ') : ''}` : 'بدون آزمون'}</td>
+                <td>${an.testCount} از ۵</td>
+                <td>${an.hasAnyTest ? `${an.weakestDim.label} (${an.weakestDim.score}%)` : 'بدون آزمون'}</td>
                 <td><span class="badge ${an.promoBadge}">${an.promoVerdict}</span></td>
               </tr>
             `).join('') || '<tr><td colspan="5" style="text-align:center;">مورد نیازمند اقدام ثبت نشده است.</td></tr>'}
@@ -1047,7 +1048,7 @@
         data: {
           labels: unitsForCompare.map(d => d.id.toUpperCase()),
           datasets: [{
-            label: 'میانگین نمره عملکرد (از ۱۰۰)',
+            label: 'میانگین نمره ارزیابی (از ۱۰۰)',
             data: unitsForCompare.map(d => {
               const items = allVisible.filter(e => getDocUnitId(e) === d.id).map(e => analyzeExpert(e)).filter(a => a.hasAnyTest);
               return items.length ? Math.round(items.reduce((s, x) => s + x.perfScore, 0) / items.length) : 0;
@@ -1087,7 +1088,7 @@
               <button class="btn btn-outline btn-sm" onclick="exportExpertsExcel()">📥 اکسل</button>
             </div>
           </div>
-          <div class="table-wrap"><table><thead><tr><th>نام</th><th>رشته / واحد</th><th>نمره پیشنهادی</th><th>وضعیت ارتقا</th><th>نرم‌افزارهای بلد</th><th>عملیات</th></tr></thead><tbody>
+          <div class="table-wrap"><table><thead><tr><th>نام</th><th>رشته / واحد</th><th>نمره ارزیابی</th><th>وضعیت ارتقا</th><th>نرم‌افزارهای ثبتی</th><th>عملیات</th></tr></thead><tbody>
           ${list.map(e => {
             const an = analyzeExpert(e);
             const canTouchExp = isAdminRole(currentUser.role) || (isManagerRole(currentUser.role) && getDocUnitId(e) === currentUser.deptId);
@@ -1145,7 +1146,7 @@
             <div class="form-group"><label>مسیر علاقه‌مندی (ثبت اداری)</label><select id="expTrack" class="select"><option value="تخصصی" ${item && item.interestTrack==='تخصصی'?'selected':''}>تخصصی</option><option value="مدیریتی" ${item && item.interestTrack==='مدیریتی'?'selected':''}>مدیریتی</option></select></div>
           </div>
           <div class="form-group">
-            <label>نرم‌افزارهای مرتبط با شغل که کارشناس بلد است</label>
+            <label>نرم‌افزارهای بلد (ثبت اطلاعاتی — بدون تاثیر در نمره ارزیابی)</label>
             ${renderSoftwareCheckboxes(existingSoft)}
             <input id="expCustomSoft" class="input" style="margin-top:8px;" placeholder="سایر نرم‌افزارها (با کاما جدا کنید، مثلاً: PowerMill, Abaqus)" />
           </div>
@@ -1204,7 +1205,7 @@
 
         await addAuditLog(id ? 'update_expert' : 'create_expert', `${record.fullName} (${finalDeptId})`);
         closeModal();
-        toast(`پرونده «${record.fullName}» با ${softwareSkills.length} نرم‌افزار ثبت شد.`);
+        toast(`پرونده «${record.fullName}» ثبت شد.`);
         if (document.querySelector('.nav-btn.active')?.dataset.page === 'experts') renderExperts();
       } catch (err) {
         console.error('saveExpert failed:', err);
@@ -1260,7 +1261,7 @@
           ${pickedExp ? `
             <div style="margin-top:16px; padding:14px; border:1px solid var(--border); border-radius:14px; background:var(--surface-alt);">
               <div class="flex-between" style="margin-bottom:8px;">
-                <strong>نرم‌افزارهای مرتبط با شغل که «${pickedExp.fullName}» بلد است</strong>
+                <strong>نرم‌افزارهای بلد «${pickedExp.fullName}» (ثبت اطلاعاتی — بدون تاثیر در نمره)</strong>
                 <button class="btn btn-outline btn-sm" onclick="savePickedSoftware()">💾 ذخیره نرم‌افزارها</button>
               </div>
               <div id="pickedSoftBox">${renderSoftwareCheckboxes(getExpertSoftwareList(pickedExp))}</div>
@@ -1391,7 +1392,7 @@
               <strong>${e.fullName}</strong>
               <span class="badge ${an.perfBadge}">${an.hasAnyTest ? `${an.perfScore} / ۱۰۰` : 'در انتظار آزمون'}</span>
             </div>
-            <div class="muted" style="font-size:12px; margin:4px 0 10px;">${getMajorName(e.majorId)} • ${an.hasAnyTest ? `${an.testCount} از ۵ آزمون • میانگین ${an.avgScore}%` : 'بدون آزمون'}</div>
+            <div class="muted" style="font-size:12px; margin:4px 0 10px;">${getMajorName(e.majorId)} • ${an.hasAnyTest ? `${an.testCount} از ۵ آزمون • میانگین وزنی ${an.weightedAvgScore}%` : 'بدون آزمون'}</div>
 
             <div style="padding:10px 12px; border-radius:12px; background:var(--surface-alt); border:1px solid var(--border); margin-bottom:10px; font-size:12.5px; line-height:1.7;">
               <div style="font-weight:700; margin-bottom:3px;">تحلیل شخصیت و رفتار</div>
@@ -1407,7 +1408,7 @@
             </div>
 
             ${takenTests.length ? `<div class="mini-bars">${takenTests.map(t => `<div class="mini-bar"><div class="muted" style="font-size:11px;">${t.label}: ${t.score}%</div><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${t.score}%"></div></div></div>`).join('')}</div>` : ''}
-            <div style="font-size:12px; margin-bottom:8px;"><strong>نرم‌افزارهای بلد:</strong> ${an.software.length ? an.software.join('، ') : '<span class="muted">ثبت نشده</span>'}</div>
+            <div style="font-size:12px; margin-bottom:8px;"><strong>نرم‌افزارهای ثبتی:</strong> ${an.software.length ? an.software.join('، ') : '<span class="muted">ثبت نشده</span>'}</div>
             <div class="flex"><span class="badge ${an.skillBadge}">${an.skillFit}</span><span class="badge ${an.moodBadge}">${an.moodFit}</span></div>
           </div>`;
       }).join('') || '<div class="card">پرونده‌ای موجود نیست.</div>'}</div>`;
@@ -1436,12 +1437,12 @@
               <div class="flex-between" style="margin-bottom:8px;">
                 <div>
                   <strong>${e.fullName}</strong>
-                  <div class="muted" style="font-size:12px;">${getMajorName(e.majorId)} • ${an.hasAnyTest ? `نمره پیشنهادی: ${an.perfScore} از ۱۰۰` : 'بدون آزمون'}</div>
+                  <div class="muted" style="font-size:12px;">${getMajorName(e.majorId)} • ${an.hasAnyTest ? `نمره ارزیابی: ${an.perfScore} از ۱۰۰` : 'بدون آزمون'}</div>
                 </div>
                 <span class="badge ${an.promoBadge}">${an.promoVerdict}</span>
               </div>
               <div class="muted" style="font-size:12px; margin-bottom:8px;">
-                نرم‌افزارهای بلد: <strong>${an.software.length ? an.software.join('، ') : 'ثبت نشده'}</strong>
+                نرم‌افزارهای ثبتی: <strong>${an.software.length ? an.software.join('، ') : 'ثبت نشده'}</strong>
               </div>
               ${an.hasAnyTest ? `<div class="muted" style="font-size:12px; margin-bottom:10px;">
                 قوت آزمون: <strong>${an.strongestDim.label} (${an.strongestDim.score}%)</strong> |
@@ -1570,21 +1571,21 @@
           نام: e.fullName,
           رشته: getMajorName(e.majorId),
           واحد: getDeptName(e.deptId),
-          نمره_پیشنهادی_از_۱۰۰: an.hasAnyTest ? an.perfScore : '',
+          نمره_ارزیابی_از_۱۰۰: an.hasAnyTest ? an.perfScore : '',
+          میانگین_وزنی_آزمون: an.hasAnyTest ? an.weightedAvgScore : '',
           وضعیت_ارتقا: an.promoVerdict,
           دلیل_ارتقا: an.promoReason,
           تحلیل_شخصیت_و_رفتار: an.personalityNarrative,
           تعداد_آزمون: `${an.testCount} از ۵`,
-          میانگین_آزمون: an.hasAnyTest ? an.avgScore : '',
-          نرم_افزارهای_بلد: an.software.join('، '),
-          نرم_افزار_مورد_نیاز: an.missingSoftware.join('، '),
+          میانگین_ساده_آزمون: an.hasAnyTest ? an.avgScore : '',
+          نرم_افزارهای_ثبتی: an.software.join('، '),
           آموزش_واقع_گرا: an.trainings.join(' | ')
         };
       });
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Experts');
-      XLSX.writeFile(wb, 'ArmanMotor_Experts_v32.xlsx');
+      XLSX.writeFile(wb, 'ArmanMotor_Experts_v33.xlsx');
     }
 
     function renderReports() {
